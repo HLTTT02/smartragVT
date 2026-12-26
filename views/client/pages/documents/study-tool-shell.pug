@@ -1,0 +1,92 @@
+//- =========================================================
+//- Mixins dùng chung cho các trang "Công cụ ôn tập" (luồng Tài liệu)
+//- - studyToolHeader: thanh tiêu đề gọn + tab chuyển công cụ
+//- - studySource: thẻ "Tài liệu nguồn" + menu đổi tài liệu
+//- CSS: /css/study-tool.css · JS: /js/study-tool.js
+//- =========================================================
+
+mixin studyToolHeader(opts)
+  -
+    const stDoc = opts.document;
+    const stBase = stDoc ? `/documents/${stDoc.id}` : null;
+    const stTabs = [
+      { key: 'quiz', icon: 'assignment', label: 'Kiểm tra', full: 'Tạo bài kiểm tra', href: stBase ? `${stBase}/quiz` : '/documents/quiz' },
+      { key: 'flashcards', icon: 'style', label: 'Flashcard', full: 'Flashcard', href: stBase ? `${stBase}/flashcards` : '/documents/flashcards' },
+      { key: 'qa', icon: 'chat_bubble_outline', label: 'Hỏi đáp', full: 'Hỏi đáp tài liệu', href: stBase ? `${stBase}/read` : '/documents' },
+      { key: 'summary', icon: 'auto_awesome', label: 'Tóm tắt', full: 'Tóm tắt nhanh', href: stBase ? `${stBase}/read?tab=summary` : '/documents' },
+    ];
+  header.st-toolbar
+    a.st-back(href="/documents" title="Quay lại tài liệu" aria-label="Quay lại tài liệu")
+      span.material-symbols-outlined(aria-hidden="true") arrow_back
+    .st-title
+      span.st-title__icon
+        span.material-symbols-outlined(aria-hidden="true")= opts.icon
+      .st-title__text
+        h1.st-title__h= opts.title
+        p.st-title__sub= opts.subtitle
+    nav.st-tabs(role="tablist" aria-label="Công cụ ôn tập")
+      each tab in stTabs
+        - const isActiveTab = tab.key === opts.active;
+        a.st-tab(
+          href=tab.href
+          class=(isActiveTab ? 'is-active' : '')
+          role="tab"
+          aria-selected=(isActiveTab ? 'true' : 'false')
+          title=tab.full
+        )
+          span.material-symbols-outlined(aria-hidden="true")= tab.icon
+          span.st-tab__label= tab.label
+
+mixin studySource(opts)
+  -
+    const srcDoc = opts.document;
+    const srcList = Array.isArray(opts.documents) ? opts.documents : [];
+    const srcMeta = srcDoc
+      ? [srcDoc.subject_name, srcDoc.chapter_title, srcDoc.total_pages ? `${srcDoc.total_pages} trang` : ''].filter(Boolean).join(' · ')
+      : 'Chọn một tài liệu để bắt đầu';
+  section.st-card.st-source(aria-label="Tài liệu nguồn")
+    .st-source__head
+      span.st-eyebrow Tài liệu nguồn
+      span.st-count #{srcList.length} tài liệu
+    button#doc-picker-btn.st-source__doc(
+      type="button"
+      aria-haspopup="listbox"
+      aria-expanded="false"
+      aria-controls="doc-picker-menu"
+      title="Nhấn để đổi tài liệu"
+    )
+      span.st-badge= srcDoc ? (srcDoc.doc_type || 'PDF') : '—'
+      span.st-source__info
+        span.st-source__title= srcDoc ? srcDoc.title : 'Chưa chọn tài liệu'
+        span.st-source__meta= srcMeta
+      span.material-symbols-outlined.st-source__swap(aria-hidden="true") unfold_more
+
+    #doc-picker-menu.st-picker(hidden role="listbox" aria-label="Chọn tài liệu")
+      .st-picker__search
+        span.material-symbols-outlined(aria-hidden="true") search
+        input#doc-picker-search(type="search" placeholder="Tìm tài liệu, môn học..." autocomplete="off")
+      .st-picker__list
+        if srcList.length
+          each item in srcList
+            -
+              const isCur = srcDoc && String(item.id) === String(srcDoc.id);
+              const itemMeta = [item.subject_name, item.chapter_title].filter(Boolean).join(' · ');
+            a.st-picker__item(
+              href=`/documents/${item.id}/${opts.route}`
+              class=(isCur ? 'is-selected' : '')
+              role="option"
+              aria-selected=(isCur ? 'true' : 'false')
+              data-search-text=`${item.title || ''} ${item.subject_name || ''} ${item.chapter_title || ''}`.toLowerCase()
+            )
+              span.st-badge= item.doc_type || 'PDF'
+              span.st-picker__info
+                span.st-picker__title= item.title
+                if itemMeta
+                  span.st-picker__meta= itemMeta
+              if isCur
+                span.material-symbols-outlined.st-picker__check(aria-hidden="true") check
+          p#doc-picker-noresult.st-picker__empty(hidden) Không tìm thấy tài liệu phù hợp.
+        else
+          p.st-picker__empty
+            | Chưa có tài liệu nào.
+            a(href="/documents") Tải lên ngay

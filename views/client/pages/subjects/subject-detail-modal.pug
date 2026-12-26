@@ -1,0 +1,122 @@
+-
+  const detailColorOptions = [
+    { key: "violet", label: "Tím" },
+    { key: "blue", label: "Xanh dương" },
+    { key: "teal", label: "Xanh ngọc" },
+    { key: "emerald", label: "Xanh lá" },
+    { key: "amber", label: "Vàng" },
+    { key: "orange", label: "Cam" },
+    { key: "red", label: "Đỏ" },
+    { key: "pink", label: "Hồng" },
+    { key: "slate", label: "Xám" }
+  ]
+
+  const detailIconOptions = [
+    "book-open", "code-2", "calculator", "database", "languages", "flask-conical",
+    "atom", "globe", "brain", "cpu", "pen-tool", "graduation-cap"
+  ]
+
+#subject-detail-modal.modal-overlay.is-hidden(role="dialog" aria-modal="true" aria-labelledby="detail-subject-title")
+  .modal-card.detail-card
+    //- Header
+    header.detail-head
+      .detail-head__left
+        span#detail-subject-icon.detail-head__icon.theme-tint--violet(aria-hidden="true")
+          i(data-lucide="book-open")
+        .detail-head__titles
+          .detail-head__row
+            h3#detail-subject-title.modal-card__title Chi tiết môn học
+            span#detail-subject-status.status-tag.status-tag--not-started Chưa học
+          p#detail-subject-meta.detail-head__meta Mã môn #0
+
+      button#close-detail-modal-btn.modal-card__close(type="button" aria-label="Đóng")
+        i(data-lucide="x" aria-hidden="true")
+
+    //- Tabs: Tổng quan & Tài liệu | Chỉnh sửa
+    .detail-tabs(role="tablist")
+      button.detail-tab.is-active(type="button" role="tab" data-detail-tab="overview")
+        i(data-lucide="layout-list" aria-hidden="true")
+        span Thông tin &amp; Tài liệu
+      button.detail-tab(type="button" role="tab" data-detail-tab="edit")
+        i(data-lucide="pencil" aria-hidden="true")
+        span Chỉnh sửa môn học
+
+    //- Tab 1: Thông tin & Tài liệu
+    #detail-panel-overview.detail-panel
+      .detail-stats
+        .detail-stat-box
+          span.detail-stat-box__label Tiến độ học tập
+          .detail-stat-box__progress-row
+            strong#detail-progress-val.detail-stat-box__val 0%
+            span#detail-chapters-val.detail-stat-box__sub 0 chương
+          .course-item__track
+            #detail-progress-bar.course-item__bar(style="width: 0%; background: var(--brand-violet);")
+
+        .detail-stat-box
+          span.detail-stat-box__label Thời gian tạo
+          strong#detail-created-at.detail-stat-box__date —
+          span.detail-stat-box__sub Ngày khởi tạo môn
+
+        .detail-stat-box
+          span.detail-stat-box__label Học gần nhất
+          strong#detail-last-studied.detail-stat-box__date Chưa bắt đầu
+          span#detail-docs-count-sub.detail-stat-box__sub 0 tài liệu đã tải
+
+      .detail-docs-section
+        .detail-docs-head
+          h4.detail-section-title
+            | Tài liệu của môn học 
+            span#detail-docs-badge.detail-count-pill 0
+          a.detail-upload-link(href="/documents")
+            i(data-lucide="upload" aria-hidden="true")
+            span Tải thêm tài liệu
+
+        #detail-docs-list.detail-docs-list
+          .detail-docs-empty Đang tải danh sách tài liệu...
+
+    //- Tab 2: Chỉnh sửa môn học
+    #detail-panel-edit.detail-panel.is-hidden
+      form#edit-subject-form.modal-form(novalidate)
+        input#edit-subject-id(type="hidden")
+
+        label.form-field(for="edit-subject-name")
+          span.form-field__label
+            | Tên môn học 
+            span.form-field__req *
+          input#edit-subject-name.form-field__input(type="text" required placeholder="Nhập tên môn học")
+
+        label.form-field(for="edit-subject-status")
+          span.form-field__label Trạng thái học tập
+          select#edit-subject-status.form-field__input
+            option(value="IN_PROGRESS") Đang học / Chưa hoàn thành
+            option(value="COMPLETED") Đã hoàn thành (100%)
+
+        .form-field
+          span.form-field__label Biểu tượng môn học
+          .icon-picker__grid#edit-icon-grid
+            each ic in detailIconOptions
+              button.icon-option.js-edit-icon(type="button" data-icon=ic title=ic)
+                i(data-lucide=ic aria-hidden="true")
+
+        .form-field
+          span.form-field__label Màu nhận diện
+          .color-pills#edit-color-pills
+            each opt in detailColorOptions
+              button.color-pill.js-edit-color(type="button" class=`color-pill--${opt.key}` data-theme=opt.key)
+                span.color-pill__dot(aria-hidden="true")
+                span.color-pill__text= opt.label
+                svg.color-pill__check(viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true")
+                  path(d="M3.5 8.5L6.5 11.5L12.5 5")
+
+        .detail-edit-actions
+          button#save-edit-subject-btn.modal-btn.modal-btn--submit(type="submit") Lưu thay đổi
+
+    //- Footer chung
+    footer.detail-footer
+      button#delete-subject-btn.modal-btn.modal-btn--danger(type="button")
+        i(data-lucide="trash-2" aria-hidden="true")
+        span Xóa môn học
+      .modal-form__actions
+        button#detail-study-btn.modal-btn.modal-btn--submit(type="button")
+          span#detail-study-label Bắt đầu học
+          i(data-lucide="arrow-right" aria-hidden="true")

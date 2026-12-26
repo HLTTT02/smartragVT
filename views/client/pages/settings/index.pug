@@ -1,0 +1,61 @@
+extends ../../layouts/default.pug
+include ../../mixins/box-head.pug
+
+block styles
+  link(rel="stylesheet" href="/css/settings.css")
+
+block main
+  section#cai-dat-content.settings-page
+    //- 1. Tiêu đề trang
+    +box-head("Cài đặt", "Quản lý thông tin tài khoản, tùy chọn AI và trải nghiệm học tập.")
+
+    //- 2. Lưới 2 cột: Hồ sơ & Tài khoản (trái) / Cấu hình học tập & AI (phải)
+    section.settings-grid
+      article.set-card
+        header.set-card__head
+          span.set-card__icon.set-card__icon--violet(aria-hidden="true")
+            i(data-lucide="user-round")
+          div
+            h2.set-card__title Thông tin cá nhân
+            p.set-card__sub Cập nhật tên hiển thị và học kỳ hiện tại.
+
+        form#profile-settings-form.set-form
+          label.set-field
+            span.set-field__label Họ và tên
+            input#set-fullname.set-field__input(type="text" value=user ? user.name : "" placeholder="Nhập họ và tên của bạn")
+          label.set-field
+            span.set-field__label Học kỳ hiện tại
+            input#set-semester.set-field__input(type="text" value=semester || "Học kỳ I, 2026 – 2027" placeholder="VD: Học kỳ I, 2026 – 2027")
+          .set-form__foot
+            span#profile-save-msg.set-msg
+            button.set-btn.set-btn--primary(type="submit") Lưu thay đổi
+
+      article.set-card
+        header.set-card__head
+          span.set-card__icon.set-card__icon--emerald(aria-hidden="true")
+            i(data-lucide="sparkles")
+          div
+            h2.set-card__title Tùy chọn học tập &amp; AI
+            p.set-card__sub Cấu hình nhắc nhở ôn tập SM-2 và trích dẫn nguồn RAG.
+
+        .set-toggles
+          label.set-toggle-row
+            div
+              span.set-toggle__title Luôn hiển thị trích dẫn số trang
+              span.set-toggle__desc Kèm tên file và số trang [File, p.X] khi chat RAG.
+            input#opt-citations(type="checkbox" checked)
+
+          label.set-toggle-row
+            div
+              span.set-toggle__title Nhắc nhở ôn tập Flashcard (SM-2)
+              span.set-toggle__desc Hiện thông báo khi có thẻ đến hạn ôn trong ngày.
+            input#opt-sm2-reminder(type="checkbox" checked)
+
+          label.set-toggle-row
+            div
+              span.set-toggle__title Cảnh báo chương yếu tự động
+              span.set-toggle__desc Đánh dấu chương có tỷ lệ đúng Quiz dưới 60%.
+            input#opt-weak-alert(type="checkbox" checked)
+
+block scripts
+  script(src="/js/settings.js")

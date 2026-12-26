@@ -1,0 +1,134 @@
+extends ../../layouts/default.pug
+
+block styles
+  link(href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet")
+  link(rel="stylesheet" href="/css/study-tool.css")
+  link(rel="stylesheet" href="/css/quiz-overview.css")
+
+block main
+  include study-tool-shell.pug
+  -
+    const ov = overview || {
+      hasAnyQuizzes: false,
+      activeSubjectId: null,
+      stats: { totalQuizzes: 0, totalAttempts: 0, avgScore: null, bestScore: null },
+      scoreHistory: [],
+      weakChapters: [],
+      quizzes: [],
+      subjects: [],
+      documents: [],
+    };
+    const createUrl = document ? `/documents/${document.id}/quiz/new` : '/documents/quiz/new';
+
+  section#quiz-overview-page.st-page.st-page--quiz(
+    data-active-subject=(ov.activeSubjectId || '')
+    data-create-url=createUrl
+  )
+    +studyToolHeader({ document: document, active: 'quiz', icon: 'assignment', title: 'Bài kiểm tra', subtitle: 'Theo dõi điểm số, ôn lại chương yếu và luyện đề từ tài liệu.' })
+
+    //- ===========================================================
+    //- MÀN 1: TRẠNG THÁI TRỐNG (khi chưa có bài kiểm tra nào)
+    //- ===========================================================
+    if !ov.hasAnyQuizzes
+      section#quiz-empty-state.st-card.qo-empty(aria-label="Chưa có bài kiểm tra")
+        .qo-empty__icon
+          span.material-symbols-outlined(aria-hidden="true") assignment
+        h2.qo-empty__title Chưa có bài kiểm tra nào
+        p.qo-empty__desc Tạo bộ câu hỏi trắc nghiệm từ tài liệu của bạn để tự kiểm tra, chấm điểm và phát hiện nhanh chương kiến thức cần ôn.
+        a#open-create-quiz-btn.st-primary-btn.qo-empty__btn(href=createUrl data-open-create-quiz)
+          span.material-symbols-outlined(aria-hidden="true") add
+          span Tạo bài kiểm tra
+
+    //- ===========================================================
+    //- MÀN 2: TỔNG QUAN BÀI KIỂM TRA (khi đã có ít nhất 1 bài)
+    //- ===========================================================
+    else
+      //- Thanh lọc theo môn + nút Tạo bài kiểm tra luôn dễ thấy
+      .qo-actionbar
+        .qo-filter-bar(role="tablist" aria-label="Lọc bài kiểm tra theo môn học")
+          button.qo-filter-pill(
+            type="button"
+            class=(!ov.activeSubjectId ? 'is-active' : '')
+            data-subject-id=""
+            aria-selected=(!ov.activeSubjectId ? 'true' : 'false')
+          ) Tất cả môn
+          each sub in ov.subjects
+            - const isCurSub = ov.activeSubjectId && String(ov.activeSubjectId) === String(sub.id);
+            button.qo-filter-pill(
+              type="button"
+              class=(isCurSub ? 'is-active' : '')
+              data-subject-id=sub.id
+              aria-selected=(isCurSub ? 'true' : 'false')
+            )= sub.name
+
+        a#open-create-quiz-btn.st-primary-btn.qo-create-btn(href=createUrl data-open-create-quiz)
+          span.material-symbols-outlined(aria-hidden="true") add
+          span Tạo bài kiểm tra
+
+      //- 4 chỉ số tổng quan
+      section.qo-kpi-grid(aria-label="Chỉ số bài kiểm tra")
+        article.st-card.qo-kpi
+          .qo-kpi__head
+            span.qo-kpi__label Số bài kiểm tra
+            span.qo-kpi__icon.qo-kpi__icon--brand
+              span.material-symbols-outlined(aria-hidden="true") quiz
+          strong#kpi-total-quizzes.qo-kpi__value= ov.stats.totalQuizzes
+          span.qo-kpi__sub Bộ đề đã tạo
+
+        article.st-card.qo-kpi
+          .qo-kpi__head
+            span.qo-kpi__label Số lượt làm
+            span.qo-kpi__icon.qo-kpi__icon--blue
+              span.material-symbols-outlined(aria-hidden="true") history
+          strong#kpi-total-attempts.qo-kpi__value= ov.stats.totalAttempts
+          span.qo-kpi__sub Lượt đã nộp bài
+
+        article.st-card.qo-kpi
+          .qo-kpi__head
+            span.qo-kpi__label Điểm trung bình
+            span.qo-kpi__icon.qo-kpi__icon--amber
+              span.material-symbols-outlined(aria-hidden="true") trending_up
+          strong#kpi-avg-score.qo-kpi__value= ov.stats.avgScore !== null ? `${ov.stats.avgScore}%` : '—'
+          span.qo-kpi__sub Trung bình các lượt
+
+        article.st-card.qo-kpi
+          .qo-kpi__head
+            span.qo-kpi__label Điểm cao nhất
+            span.qo-kpi__icon.qo-kpi__icon--mint
+              span.material-symbols-outlined(aria-hidden="true") emoji_events
+          strong#kpi-best-score.qo-kpi__value= ov.stats.bestScore !== null ? `${ov.stats.bestScore}%` : '—'
+          span.qo-kpi__sub Thành tích tốt nhất
+
+      //- Hàng phân tích: Biểu đồ điểm (trái) + Chương yếu cần ôn (phải)
+      .qo-analytics-grid
+        section.st-card.qo-chart-card(aria-label="Biểu đồ điểm qua các lượt làm")
+          header.qo-card-head
+            .qo-card-head__text
+              h2.st-card-title Biểu đồ điểm qua các lượt làm
+              p.st-card-desc Theo dõi tiến bộ qua tối đa 12 lượt làm bài gần nhất.
+            span#chart-count-badge.qo-chip #{ov.scoreHistory.length} lượt
+          #score-chart-box.qo-chart-box
+            //- Render SVG bởi quiz-overview.js
+
+        section.st-card.qo-weak-card(aria-label="Chương yếu cần ôn")
+          header.qo-card-head
+            .qo-card-head__text
+              h2.st-card-title Chương cần ôn lại
+              p.st-card-desc Các chương có tỷ lệ trả lời sai cao nhất.
+            span.qo-chip.qo-chip--danger Ưu tiên
+          #weak-chapters-list.qo-weak-list
+            //- Render bởi quiz-overview.js
+
+      //- Danh sách bài kiểm tra đã tạo
+      section.st-card.qo-list-card(aria-label="Danh sách bài kiểm tra đã tạo")
+        header.qo-card-head
+          .qo-card-head__text
+            h2.st-card-title Bài kiểm tra của bạn
+            p#quiz-list-subtitle.st-card-desc #{ov.quizzes.length} bài kiểm tra sẵn sàng ôn tập.
+        #quiz-list-container.qo-quiz-list
+          //- Render bởi quiz-overview.js
+
+    script#quiz-overview-data(type="application/json")!= JSON.stringify(ov).replace(/</g, '\\u003c')
+
+block scripts
+  script(src="/js/quiz-overview.js")

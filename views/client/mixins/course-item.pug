@@ -1,0 +1,16 @@
+mixin course-item(subject)
+  - const themeClass = `course-item--${subject.theme || 'violet'}`
+  - const btnClass = subject.primaryCta ? "btn--primary" : "btn--soft"
+  .course-item(class=themeClass)
+    .course-item__info
+      span.course-item__icon
+        span.material-symbols-outlined(aria-hidden="true")= subject.icon || "menu_book"
+      .course-item__text
+        span.course-item__name= subject.name
+        span.course-item__chapter= subject.chapter
+    .course-item__right
+      .course-item__progress
+        span.course-item__percent #{subject.progress}%
+        .course-item__track
+          .course-item__bar(style=`width: ${subject.progress}%`)
+      button.btn(type="button" class=btnClass) Học tiếp

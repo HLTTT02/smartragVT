@@ -1,0 +1,215 @@
+extends ../../layouts/default.pug
+
+block styles
+  link(href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet")
+  link(rel="stylesheet" href="/css/study-tool.css")
+  link(rel="stylesheet" href="/css/document-quiz.css")
+
+block main
+  include study-tool-shell.pug
+  -
+    const docList = Array.isArray(documents) ? documents : [];
+    const docPages = document && document.total_pages ? `Trang 1–${document.total_pages}` : 'Tất cả trang';
+    const quizTypes = [
+      { value: 'single', icon: 'radio_button_checked', title: 'Một đáp án', desc: 'Chọn 1 trong 4 phương án' },
+      { value: 'multiple', icon: 'library_add_check', title: 'Nhiều đáp án', desc: 'Đúng từ 2 phương án trở lên' },
+      { value: 'boolean', icon: 'rule', title: 'Đúng / Sai', desc: 'Nhận định nhanh, ôn tốc độ' },
+    ];
+    const quizCounts = [5, 10, 15, 20];
+    const quizDiffs = [
+      { value: 'easy', label: 'Cơ bản' },
+      { value: 'medium', label: 'Vừa' },
+      { value: 'hard', label: 'Nâng cao' },
+    ];
+
+  section#document-quiz-page.st-page.st-page--quiz(data-document-id=(document ? document.id : ''))
+    +studyToolHeader({ document: document, active: 'quiz', icon: 'assignment', title: 'Tạo bài kiểm tra', subtitle: 'Tạo câu hỏi luyện tập dựa trên tài liệu bạn chọn.' })
+
+    .st-layout
+      //- Tài liệu nguồn (cột phải trên desktop, đầu trang trên mobile)
+      .st-source-slot
+        +studySource({ document: document, documents: docList, route: 'quiz' })
+
+      //- Khung cấu hình bài kiểm tra
+      section.st-main.st-card.dq-builder
+        header.dq-builder__head
+          .dq-builder__heading
+            h2.dq-builder__title Cấu hình bài kiểm tra
+            p.dq-builder__desc Chọn tài liệu, phạm vi và kiểu câu hỏi để tạo đề ôn tập sát nội dung.
+          span#quiz-estimate.dq-estimate
+            span.material-symbols-outlined(aria-hidden="true") schedule
+            span#quiz-estimate-text ~10 phút
+
+        form#quiz-config-form.dq-form(novalidate)
+          //- 1. Tên bài kiểm tra
+          .dq-section
+            .dq-section__head
+              label.dq-label(for="quiz-name")
+                span.dq-step 1
+                span Tên bài kiểm tra
+            input#quiz-name.dq-input(
+              type="text"
+              value=(document ? `Ôn tập: ${document.title}` : 'Bài kiểm tra ôn tập')
+              placeholder="Nhập tên bài kiểm tra..."
+              maxlength="150"
+            )
+
+          //- 2. Phạm vi kiến thức — Thanh chọn tài liệu xổ xuống
+          .dq-section
+            .dq-section__head
+              span.dq-label
+                span.dq-step 2
+                span Phạm vi kiến thức &amp; Tài liệu nguồn
+              span.dq-section__meta #{docList.length} tài liệu đã tải lên
+
+            if docList.length
+              -
+                const curDocMeta = document
+                  ? [document.subject_name, document.chapter_title, document.total_pages ? `${document.total_pages} trang` : ''].filter(Boolean).join(' · ')
+                  : 'Nhấn để chọn tài liệu đã tải lên';
+              .dq-doc-select-wrap
+                input#quiz-selected-doc-id(type="hidden" name="quiz-doc-id" value=(document ? document.id : ''))
+                button#quiz-doc-trigger.dq-doc-bar(
+                  type="button"
+                  aria-haspopup="listbox"
+                  aria-expanded="false"
+                  aria-controls="quiz-doc-dropdown"
+                )
+                  span.dq-doc-bar__tag Chọn tài liệu
+                  span#quiz-doc-bar-badge.st-badge= document ? (document.doc_type || 'PDF') : 'PDF'
+                  span.dq-doc-bar__info
+                    span#quiz-doc-bar-title.dq-doc-bar__title= document ? document.title : 'Chọn tài liệu từ thư viện...'
+                    span#quiz-doc-bar-meta.dq-doc-bar__meta= curDocMeta
+                  span.material-symbols-outlined.dq-doc-bar__arrow(aria-hidden="true") expand_more
+
+                #quiz-doc-dropdown.dq-doc-dropdown(hidden role="listbox" aria-label="Danh sách tài liệu đã tải lên")
+                  .dq-doc-dropdown__search
+                    span.material-symbols-outlined(aria-hidden="true") search
+                    input#quiz-doc-search(type="search" placeholder="Tìm nhanh tài liệu đã tải lên..." autocomplete="off")
+                  .dq-doc-dropdown__list
+                    each item in docList
+                      -
+                        const isCur = document && String(item.id) === String(document.id);
+                        const itemMeta = [item.subject_name, item.chapter_title, item.total_pages ? `${item.total_pages} trang` : ''].filter(Boolean).join(' · ');
+                      button.dq-doc-option(
+                        type="button"
+                        role="option"
+                        class=(isCur ? 'is-selected' : '')
+                        aria-selected=(isCur ? 'true' : 'false')
+                        data-doc-id=item.id
+                        data-doc-title=item.title
+                        data-doc-type=(item.doc_type || 'PDF')
+                        data-doc-subject=(item.subject_name || '')
+                        data-doc-chapter=(item.chapter_title || '')
+                        data-doc-pages=(item.total_pages || 1)
+                        data-search-text=`${item.title || ''} ${item.subject_name || ''} ${item.chapter_title || ''}`.toLowerCase()
+                      )
+                        span.st-badge= item.doc_type || 'PDF'
+                        span.dq-doc-option__info
+                          span.dq-doc-option__title= item.title
+                          if itemMeta
+                            span.dq-doc-option__meta= itemMeta
+                        span.material-symbols-outlined.dq-doc-option__check(aria-hidden="true") check_circle
+                    p#quiz-doc-noresult.dq-doc-dropdown__empty(hidden) Không tìm thấy tài liệu phù hợp.
+
+              //- Phạm vi chi tiết trong tài liệu đang chọn
+              .dq-scope-sub(role="radiogroup" aria-label="Phạm vi trong tài liệu")
+                span.dq-scope-sub__label Phạm vi:
+                label.dq-chip-opt
+                  input(type="radio" name="quiz-scope" value="all" checked)
+                  span
+                    span.material-symbols-outlined(aria-hidden="true") menu_book
+                    span#scope-all-label Toàn bộ tài liệu · #{docPages}
+                label#scope-chapter-wrap.dq-chip-opt(hidden=!(document && document.chapter_title))
+                  input(type="radio" name="quiz-scope" value="chapter")
+                  span
+                    span.material-symbols-outlined(aria-hidden="true") bookmark
+                    span#scope-chapter-label= (document && document.chapter_title) ? document.chapter_title : ''
+            else
+              .dq-doc-empty
+                span.material-symbols-outlined(aria-hidden="true") upload_file
+                .dq-doc-empty__text
+                  strong Chưa có tài liệu nào được tải lên
+                  span Hãy tải lên tài liệu PDF hoặc ghi chú để tạo bài kiểm tra.
+                a.st-soft-btn(href="/documents") Tải tài liệu ngay
+
+          //- 3. Loại câu hỏi
+          .dq-section
+            .dq-section__head
+              span.dq-label
+                span.dq-step 3
+                span Loại câu hỏi
+            .dq-tiles(role="radiogroup" aria-label="Loại câu hỏi")
+              each t in quizTypes
+                label.dq-tile
+                  input(type="radio" name="quiz-type" value=t.value checked=(t.value === 'single'))
+                  span.dq-tile__body
+                    span.dq-tile__icon
+                      span.material-symbols-outlined(aria-hidden="true")= t.icon
+                    span.dq-tile__text
+                      span.dq-tile__title= t.title
+                      span.dq-tile__desc= t.desc
+                    span.material-symbols-outlined.dq-tile__check(aria-hidden="true") check_circle
+
+          //- 4 & 5. Số câu hỏi + Độ khó
+          .dq-row-2
+            .dq-section
+              .dq-section__head
+                span.dq-label
+                  span.dq-step 4
+                  span Số câu hỏi
+              .st-seg.dq-seg-lg(role="radiogroup" aria-label="Số câu hỏi")
+                each n in quizCounts
+                  label.st-seg__opt
+                    input(type="radio" name="quiz-count" value=n checked=(n === 10))
+                    span= n
+            .dq-section
+              .dq-section__head
+                span.dq-label
+                  span.dq-step 5
+                  span Độ khó
+              .st-seg.dq-seg-lg(role="radiogroup" aria-label="Độ khó")
+                each d in quizDiffs
+                  label.st-seg__opt
+                    input(type="radio" name="quiz-diff" value=d.value checked=(d.value === 'medium'))
+                    span
+                      span.dq-dot(class=`dq-dot--${d.value}`)
+                      | #{d.label}
+
+        //- Phần tối ưu phía dưới: Giải thích + Tóm tắt + Nút tạo
+        footer.dq-footer-panel
+          label.dq-switch-bar(for="explain-toggle")
+            span.dq-switch-bar__icon
+              span.material-symbols-outlined(aria-hidden="true") lightbulb
+            span.dq-switch-bar__text
+              span.dq-switch-bar__title Hiện giải thích đáp án
+              span.dq-switch-bar__desc Hiển thị lý do đúng và trích dẫn trang sau khi nộp bài.
+            input#explain-toggle.dq-switch(type="checkbox" role="switch" checked)
+
+          .dq-action-bar
+            .dq-summary-wrap
+              span.dq-summary-eyebrow Tóm tắt đề
+              p#quiz-summary.dq-summary 10 câu · Một đáp án · Vừa · Có giải thích
+            button#create-quiz-btn.st-primary-btn.dq-cta-btn(type="button" disabled=(!docList.length))
+              span.material-symbols-outlined(aria-hidden="true") auto_awesome
+              span#create-quiz-label Tạo 10 câu hỏi
+
+          #quiz-create-feedback.dq-feedback(hidden role="status" aria-live="polite")
+            span#quiz-create-feedback-text
+            button#quiz-retry-btn.st-soft-btn.dq-retry-inline(type="button" hidden) Thử lại
+
+      //- Cột phải: Xem trước định dạng câu hỏi
+      aside.st-rail
+        section.st-card.dq-preview
+          .dq-preview__head
+            span.st-eyebrow Xem trước
+            span#preview-type-pill.dq-pill MỘT ĐÁP ÁN
+          p#preview-question.dq-preview__q Câu hỏi được sinh trực tiếp từ các ý chính và định nghĩa quan trọng trong tài liệu?
+          #preview-options.dq-preview__opts
+          .dq-grounded
+            span.material-symbols-outlined(aria-hidden="true") verified
+            span Câu hỏi bám theo tài liệu bạn chọn và trích dẫn nguồn sau khi nộp bài.
+
+block scripts
+  script(src="/js/study-tool.js")
+  script(src="/js/document-quiz.js")

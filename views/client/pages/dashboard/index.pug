@@ -1,0 +1,86 @@
+extends ../../layouts/default.pug
+include ../../mixins/box-head.pug
+
+block styles
+  link(rel="stylesheet" href="/css/dashboard.css")
+
+block main
+  section#tong-quan-content.dash-page
+    //- 1. Tiêu đề trang
+    +box-head("Tổng quan", "Theo dõi nhanh tiến độ học tập, môn học và tài liệu của bạn.")
+
+    //- 2. Hàng thẻ thống kê nhanh (4 KPI từ DB thật /api/subjects)
+    section.dash-kpis
+      article.kpi-card.kpi-card--violet
+        span.kpi-card__icon(aria-hidden="true")
+          i(data-lucide="book-open")
+        .kpi-card__body
+          span#kpi-total-subjects.kpi-card__value 0
+          span.kpi-card__label Tổng số môn học
+
+      article.kpi-card.kpi-card--blue
+        span.kpi-card__icon(aria-hidden="true")
+          i(data-lucide="flame")
+        .kpi-card__body
+          span#kpi-active-subjects.kpi-card__value 0
+          span.kpi-card__label Môn đang học
+
+      article.kpi-card.kpi-card--amber
+        span.kpi-card__icon(aria-hidden="true")
+          i(data-lucide="clock-3")
+        .kpi-card__body
+          span#kpi-not-started.kpi-card__value 0
+          span.kpi-card__label Môn chưa học
+
+      article.kpi-card.kpi-card--emerald
+        span.kpi-card__icon(aria-hidden="true")
+          i(data-lucide="check-circle-2")
+        .kpi-card__body
+          span#kpi-completed-subjects.kpi-card__value 0
+          span.kpi-card__label Đã hoàn thành
+
+    //- 3. Lưới 2 cột: Môn học gần đây (trái) & Lối tắt học tập (phải)
+    section.dash-grid
+      article.dash-card.dash-recent-card
+        header.dash-card__head
+          div
+            h2.dash-card__title Môn học của bạn
+            p#dash-recent-sub.dash-card__sub Chưa có môn học nào
+          a.dash-link(href="/subjects")
+            span Xem tất cả
+            i(data-lucide="arrow-right" aria-hidden="true")
+
+        #dash-subjects-list.dash-list
+          .dash-empty Chưa có môn học nào. Hãy vào mục Môn học để tạo môn đầu tiên.
+
+      .dash-side
+        article.dash-card.dash-quick-card
+          h2.dash-card__title Thao tác nhanh
+          p.dash-card__sub Truy cập nhanh các tính năng chính của SmartRag.
+          .dash-actions
+            a.quick-tile.quick-tile--violet(href="/subjects")
+              span.quick-tile__icon(aria-hidden="true")
+                i(data-lucide="plus-circle")
+              .quick-tile__text
+                span.quick-tile__title Quản lý môn học
+                span.quick-tile__desc Tạo môn mới và theo dõi tiến độ
+              i.quick-tile__arrow(data-lucide="chevron-right" aria-hidden="true")
+
+            a.quick-tile.quick-tile--amber(href="/documents")
+              span.quick-tile__icon(aria-hidden="true")
+                i(data-lucide="folder-up")
+              .quick-tile__text
+                span.quick-tile__title Thư viện tài liệu
+                span.quick-tile__desc Tải PDF, DOCX, MD và xem trước
+              i.quick-tile__arrow(data-lucide="chevron-right" aria-hidden="true")
+
+            a.quick-tile.quick-tile--emerald(href="/statistics")
+              span.quick-tile__icon(aria-hidden="true")
+                i(data-lucide="bar-chart-3")
+              .quick-tile__text
+                span.quick-tile__title Thống kê &amp; Chương yếu
+                span.quick-tile__desc Xem phân tích tiến độ ôn tập
+              i.quick-tile__arrow(data-lucide="chevron-right" aria-hidden="true")
+
+block scripts
+  script(src="/js/dashboard.js")

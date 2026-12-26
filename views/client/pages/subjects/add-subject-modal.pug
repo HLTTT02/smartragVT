@@ -1,0 +1,127 @@
+-
+  const colorOptions = [
+    { key: "violet", label: "Tím", defaultSelected: true },
+    { key: "blue", label: "Xanh dương", defaultSelected: false },
+    { key: "teal", label: "Xanh ngọc", defaultSelected: false },
+    { key: "emerald", label: "Xanh lá", defaultSelected: false },
+    { key: "amber", label: "Vàng", defaultSelected: false },
+    { key: "orange", label: "Cam", defaultSelected: false },
+    { key: "red", label: "Đỏ", defaultSelected: false },
+    { key: "pink", label: "Hồng", defaultSelected: false },
+    { key: "slate", label: "Xám", defaultSelected: false }
+  ]
+
+  const iconOptions = [
+    { key: "book-open", label: "Sách" },
+    { key: "code-2", label: "Lập trình" },
+    { key: "calculator", label: "Toán học" },
+    { key: "database", label: "Cơ sở dữ liệu" },
+    { key: "languages", label: "Ngoại ngữ" },
+    { key: "flask-conical", label: "Hóa học" },
+    { key: "atom", label: "Vật lý" },
+    { key: "globe", label: "Địa lý / Xã hội" },
+    { key: "brain", label: "AI / Tư duy" },
+    { key: "cpu", label: "Phần cứng / Mạng" },
+    { key: "pen-tool", label: "Thiết kế" },
+    { key: "graduation-cap", label: "Đại cương" }
+  ]
+
+#add-subject-modal.modal-overlay.is-hidden(role="dialog" aria-modal="true" aria-labelledby="modal-title")
+  .modal-card
+    header.modal-card__head
+      .modal-card__top
+        .modal-card__brand
+          button#icon-picker-trigger.modal-card__icon-btn.theme-tint--violet(
+            type="button"
+            title="Bấm để đổi biểu tượng môn học"
+            aria-expanded="false"
+            aria-controls="icon-picker-panel"
+          )
+            span#selected-icon-preview.modal-card__icon-preview
+              i(data-lucide="book-open" aria-hidden="true")
+            span.modal-card__icon-edit(aria-hidden="true")
+              i(data-lucide="pencil")
+          .modal-card__heading
+            h3#modal-title.modal-card__title Thêm môn học
+            span.modal-card__semester= semester || "Học kỳ I, 2026 – 2027"
+
+        button#close-add-modal-btn.modal-card__close(type="button" aria-label="Đóng")
+          i(data-lucide="x" aria-hidden="true")
+
+      p.modal-card__desc Thêm môn vào danh sách để bắt đầu theo dõi tiến độ học tập. Bấm vào biểu tượng bên cạnh để đổi logo môn học.
+
+      #icon-picker-panel.icon-picker.is-hidden(role="region" aria-label="Chọn biểu tượng môn học")
+        .icon-picker__head
+          span.icon-picker__label Chọn biểu tượng môn học
+        .icon-picker__grid
+          each ic, idx in iconOptions
+            button.icon-option(
+              type="button"
+              class=(idx === 0 ? 'is-selected' : '')
+              data-icon=ic.key
+              title=ic.label
+              aria-label=ic.label
+              aria-pressed=(idx === 0 ? 'true' : 'false')
+            )
+              i(data-lucide=ic.key aria-hidden="true")
+
+    form#add-subject-form.modal-form(novalidate)
+      input#new-subject-icon(type="hidden" name="icon" value="book-open")
+
+      label.form-field(for="new-subject-name")
+        span.form-field__label
+          | Tên môn học 
+          span.form-field__req(aria-hidden="true") *
+        input#new-subject-name.form-field__input(
+          type="text"
+          name="name"
+          required
+          autocomplete="off"
+          placeholder="Ví dụ: Xác suất và thống kê"
+        )
+
+      label.form-field(for="new-subject-code")
+        span.form-field__label
+          | Mã môn 
+          span.form-field__opt · Không bắt buộc
+        input#new-subject-code.form-field__input(
+          type="text"
+          name="code"
+          autocomplete="off"
+          placeholder="Ví dụ: MAT201"
+        )
+
+      label.form-field(for="new-subject-desc")
+        span.form-field__label
+          | Mô tả 
+          span.form-field__opt · Không bắt buộc
+        textarea#new-subject-desc.form-field__input.form-field__textarea(
+          name="description"
+          rows="4"
+          placeholder="Ghi chú ngắn về nội dung hoặc mục tiêu của môn học."
+        )
+
+      .form-field
+        span#color-picker-label.form-field__label
+          | Màu nhận diện 
+          span.form-field__opt · Có thể đổi sau
+        input#new-subject-theme(type="hidden" name="theme" value="violet")
+        .color-pills(role="radiogroup" aria-labelledby="color-picker-label")
+          each opt in colorOptions
+            button.color-pill(
+              type="button"
+              role="radio"
+              class=`color-pill--${opt.key}${opt.defaultSelected ? ' is-selected' : ''}`
+              data-theme=opt.key
+              aria-checked=opt.defaultSelected ? "true" : "false"
+            )
+              span.color-pill__dot(aria-hidden="true")
+              span.color-pill__text= opt.label
+              svg.color-pill__check(viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true")
+                path(d="M3.5 8.5L6.5 11.5L12.5 5")
+
+      footer.modal-form__footer
+        span.modal-form__req-note * Trường bắt buộc
+        .modal-form__actions
+          button#cancel-add-modal-btn.modal-btn.modal-btn--cancel(type="button") Hủy
+          button.modal-btn.modal-btn--submit(type="submit") Thêm môn học

@@ -1,0 +1,10 @@
+article.card.reminder-card
+  .reminder-card__body
+    span.reminder-card__icon
+      span.material-symbols-outlined(aria-hidden="true") notifications
+    h3.card-title= dueFlashcardsCount > 0 ? "Đến giờ ôn tập rồi!" : "Chưa có thẻ cần ôn"
+    p.reminder-card__desc= `${dueFlashcardsCount || 0} flashcard đang chờ bạn.`
+
+  button.btn.btn--soft.reminder-card__action(type="button")
+    span Ôn tập ngay
+    span.material-symbols-outlined(aria-hidden="true") arrow_forward

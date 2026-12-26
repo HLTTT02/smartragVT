@@ -1,0 +1,522 @@
+/* =========================================================
+   QUIZ OVERVIEW PAGE — Màn 1 (Trống) & Màn 2 (Tổng quan)
+   Gọn, tối ưu không gian, nền dịu, một màu nhấn (#5236E2)
+   Đúng/sai thể hiện bằng cả màu và biểu tượng
+   ========================================================= */
+
+/* ---------- Màn 1: Trạng thái trống ---------- */
+.qo-empty {
+  align-items: center;
+  text-align: center;
+  padding: clamp(40px, 7vh, 72px) 24px;
+  gap: 12px;
+  background: linear-gradient(180deg, #FFFFFF 0%, #FAF8FF 100%);
+}
+
+.qo-empty__icon {
+  width: 64px;
+  height: 64px;
+  border-radius: 18px;
+  background: var(--st-brand-soft);
+  color: var(--st-brand);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.qo-empty__icon .material-symbols-outlined {
+  font-size: 32px;
+}
+
+.qo-empty__title {
+  margin: 4px 0 0;
+  font-size: 19px;
+  font-weight: 700;
+  color: var(--st-ink);
+}
+
+.qo-empty__desc {
+  margin: 0;
+  max-width: 460px;
+  font-size: 13.5px;
+  line-height: 1.6;
+  color: var(--st-sub);
+}
+
+.qo-empty__btn {
+  margin-top: 8px;
+  padding: 11px 22px;
+  text-decoration: none;
+}
+
+/* ---------- Màn 2: Thanh lọc theo môn + nút Tạo ---------- */
+.qo-actionbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 14px;
+}
+
+.qo-filter-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding-bottom: 2px;
+  max-width: 100%;
+}
+
+.qo-filter-bar::-webkit-scrollbar {
+  display: none;
+}
+
+.qo-filter-pill {
+  cursor: pointer;
+  border: 1px solid var(--st-border);
+  border-radius: 9999px;
+  background: var(--st-surface);
+  color: var(--st-sub);
+  padding: 7px 14px;
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+}
+
+.qo-filter-pill:hover {
+  border-color: #CFC7EE;
+  color: var(--st-ink);
+}
+
+.qo-filter-pill.is-active {
+  background: var(--st-brand);
+  border-color: var(--st-brand);
+  color: #FFFFFF;
+}
+
+.qo-create-btn {
+  text-decoration: none;
+  flex-shrink: 0;
+}
+
+/* ---------- 4 chỉ số KPI ---------- */
+.qo-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+@media (min-width: 900px) {
+  .qo-kpi-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.qo-kpi {
+  padding: 14px 16px;
+  gap: 6px;
+}
+
+.qo-kpi__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.qo-kpi__label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--st-sub);
+}
+
+.qo-kpi__icon {
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.qo-kpi__icon .material-symbols-outlined {
+  font-size: 17px;
+}
+
+.qo-kpi__icon--brand {
+  background: var(--st-brand-soft);
+  color: var(--st-brand);
+}
+
+.qo-kpi__icon--blue {
+  background: #E8F2FF;
+  color: #1D5FCC;
+}
+
+.qo-kpi__icon--amber {
+  background: var(--st-amber-soft);
+  color: var(--st-amber-ink);
+}
+
+.qo-kpi__icon--mint {
+  background: var(--st-mint-soft);
+  color: var(--st-mint-ink);
+}
+
+.qo-kpi__value {
+  font-size: clamp(22px, 2.2vw, 26px);
+  line-height: 1.15;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  color: var(--st-ink);
+}
+
+.qo-kpi__sub {
+  font-size: 11.5px;
+  color: var(--st-muted);
+}
+
+/* ---------- Hàng phân tích: Biểu đồ + Chương yếu ---------- */
+.qo-analytics-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+}
+
+@media (min-width: 1024px) {
+  .qo-analytics-grid {
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  }
+}
+
+.qo-card-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.qo-card-head__text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.qo-chip {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 9999px;
+  background: var(--st-brand-soft);
+  color: var(--st-brand-ink);
+  padding: 3px 10px;
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.qo-chip--danger {
+  background: var(--st-pink-soft);
+  color: var(--st-pink-ink);
+}
+
+/* Biểu đồ SVG */
+.qo-chart-box {
+  position: relative;
+  min-height: 190px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.qo-chart-svg {
+  width: 100%;
+  height: 196px;
+  display: block;
+  overflow: visible;
+}
+
+.qo-chart-grid {
+  stroke: #ECE8F5;
+  stroke-width: 1;
+  stroke-dasharray: 3 3;
+}
+
+.qo-chart-axis-label {
+  fill: var(--st-muted);
+  font-size: 11px;
+  font-weight: 600;
+  font-family: inherit;
+}
+
+.qo-chart-line {
+  fill: none;
+  stroke: var(--st-brand);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.qo-chart-dot {
+  fill: #FFFFFF;
+  stroke: var(--st-brand);
+  stroke-width: 2.5;
+  cursor: pointer;
+  transition: r 0.14s ease;
+}
+
+.qo-chart-dot:hover {
+  r: 6.5;
+}
+
+.qo-chart-tooltip {
+  position: absolute;
+  pointer-events: none;
+  background: #1C1A24;
+  color: #FFFFFF;
+  border-radius: 9px;
+  padding: 6px 10px;
+  font-size: 11.5px;
+  line-height: 1.4;
+  box-shadow: 0 8px 20px rgba(28, 26, 36, 0.24);
+  z-index: 10;
+  white-space: nowrap;
+}
+
+.qo-sub-empty {
+  width: 100%;
+  padding: 28px 14px;
+  border-radius: 12px;
+  background: var(--st-surface-low);
+  text-align: center;
+  font-size: 12.5px;
+  color: var(--st-sub);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.qo-sub-empty .material-symbols-outlined {
+  font-size: 24px;
+  color: var(--st-muted);
+}
+
+/* Chương yếu */
+.qo-weak-list {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.qo-weak-item {
+  border: 1px solid var(--st-border);
+  border-radius: 12px;
+  background: #FCFBFF;
+  padding: 11px 13px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.qo-weak-item__info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.qo-weak-item__top {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.qo-weak-item__title {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--st-ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.qo-weak-item__meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11.5px;
+  color: var(--st-sub);
+}
+
+.qo-weak-rate {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-weight: 700;
+  color: var(--st-pink-ink);
+}
+
+.qo-weak-rate .material-symbols-outlined {
+  font-size: 14px;
+}
+
+.qo-weak-bar {
+  height: 5px;
+  width: 100%;
+  border-radius: 9999px;
+  background: #EFEBF8;
+  overflow: hidden;
+}
+
+.qo-weak-bar__fill {
+  height: 100%;
+  border-radius: 9999px;
+  background: #D93A5B;
+}
+
+.qo-retry-btn {
+  text-decoration: none;
+  padding: 7px 11px;
+  font-size: 12px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+/* ---------- Danh sách bài kiểm tra ---------- */
+.qo-quiz-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.qo-quiz-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  border: 1px solid var(--st-border);
+  border-radius: 13px;
+  background: var(--st-surface);
+  padding: 12px 15px;
+  transition: border-color 0.14s ease, box-shadow 0.14s ease;
+}
+
+.qo-quiz-row:hover {
+  border-color: #CFC7EE;
+  box-shadow: 0 4px 14px rgba(28, 26, 36, 0.05);
+}
+
+.qo-quiz-row__main {
+  flex: 1 1 260px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.qo-quiz-row__title {
+  margin: 0;
+  font-size: 14.5px;
+  font-weight: 700;
+  color: var(--st-ink);
+  overflow-wrap: anywhere;
+}
+
+.qo-quiz-row__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  font-size: 12px;
+  color: var(--st-sub);
+}
+
+.qo-subject-tag {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 6px;
+  background: var(--st-brand-soft);
+  color: var(--st-brand-ink);
+  padding: 2px 8px;
+  font-size: 11.5px;
+  font-weight: 700;
+}
+
+.qo-quiz-row__right {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+/* Badge điểm gần nhất: cả màu và biểu tượng */
+.qo-score-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border-radius: 9999px;
+  padding: 5px 11px;
+  font-size: 12px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.qo-score-badge .material-symbols-outlined {
+  font-size: 15px;
+}
+
+.qo-score-badge--pass {
+  background: var(--st-mint-soft);
+  color: var(--st-mint-ink);
+}
+
+.qo-score-badge--mid {
+  background: var(--st-amber-soft);
+  color: var(--st-amber-ink);
+}
+
+.qo-score-badge--low {
+  background: var(--st-pink-soft);
+  color: var(--st-pink-ink);
+}
+
+.qo-score-badge--none {
+  background: var(--st-surface-low);
+  color: var(--st-sub);
+}
+
+.qo-take-btn {
+  text-decoration: none;
+  padding: 8px 14px;
+  font-size: 12.5px;
+}
+
+.qo-del-btn {
+  cursor: pointer;
+  width: 34px;
+  height: 34px;
+  border: 1px solid var(--st-border);
+  border-radius: 10px;
+  background: var(--st-surface);
+  color: var(--st-sub);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: border-color 0.14s ease, background-color 0.14s ease, color 0.14s ease;
+}
+
+.qo-del-btn:hover {
+  border-color: #F2C0CB;
+  background: var(--st-pink-soft);
+  color: var(--st-pink-ink);
+}

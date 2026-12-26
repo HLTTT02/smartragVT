@@ -1,0 +1,178 @@
+/* =========================================================
+   SETTINGS PAGE — Scoped & Full-width (Đồng bộ Be Vietnam Pro)
+   ========================================================= */
+.settings-page,
+.settings-page *,
+.settings-page *::before,
+.settings-page *::after {
+  box-sizing: border-box;
+}
+
+.settings-page {
+  width: 100%;
+  max-width: none;
+  min-width: 0;
+  margin-inline: auto;
+  padding-inline: clamp(12px, 2vw, 24px);
+  padding-block: clamp(0.75rem, 1.4vh, 1.125rem);
+  display: flex;
+  flex-direction: column;
+  gap: clamp(0.75rem, 1.4vh, 1.125rem);
+  font-family: 'Be Vietnam Pro', system-ui, -apple-system, sans-serif;
+  color: #1E1B3A;
+  overflow-x: clip;
+}
+
+.settings-page > * { min-width: 0; }
+
+.settings-page .box-head {
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.settings-page .box-head__title {
+  margin: 0;
+  font-size: clamp(20px, 1.8vw, 22px);
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+  font-weight: 700;
+  color: #1E1B3A;
+}
+
+.settings-page .box-head__desc {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.45;
+  color: #5C5B73;
+}
+
+.settings-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+
+.set-card {
+  background: #FFFFFF;
+  border: 1px solid #ECECF3;
+  border-radius: 16px;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.set-card__head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid #ECECF3;
+}
+
+.set-card__icon {
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.set-card__icon .lucide { width: 20px; height: 20px; }
+.set-card__icon--violet { background: #EEEAFF; color: #5B3FD9; }
+.set-card__icon--emerald { background: #E8F8F0; color: #059669; }
+
+.set-card__title { margin: 0; font-size: 15.5px; font-weight: 700; color: #1E1B3A; }
+.set-card__sub { margin: 2px 0 0; font-size: 12.5px; color: #6B6A82; }
+
+.set-form { display: flex; flex-direction: column; gap: 14px; }
+.set-field { display: flex; flex-direction: column; gap: 6px; }
+.set-field__label { font-size: 13px; font-weight: 600; color: #1E1B3A; }
+
+.set-field__input {
+  width: 100%;
+  border-radius: 10px;
+  border: 1.5px solid #E2E2EC;
+  background: #FFFFFF;
+  padding: 10px 14px;
+  font-family: inherit;
+  font-size: 14px;
+  color: #1E1B3A;
+  outline: none;
+  transition: border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.set-field__input:focus {
+  border-color: #5B3FD9;
+  box-shadow: 0 0 0 3px rgba(91, 63, 217, 0.12);
+}
+
+.set-form__foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 6px;
+}
+
+.set-msg { font-size: 12.5px; font-weight: 500; color: #059669; }
+
+.set-btn {
+  cursor: pointer;
+  border: none;
+  border-radius: 10px;
+  padding: 9px 18px;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  transition: transform 0.16s ease, box-shadow 0.16s ease;
+}
+
+.set-btn--primary {
+  background: linear-gradient(135deg, #644AE8, #5B3FD9);
+  color: #FFFFFF;
+  box-shadow: 0 4px 12px rgba(91, 63, 217, 0.22);
+}
+
+.set-btn--primary:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 16px rgba(91, 63, 217, 0.3);
+}
+
+.set-toggles { display: flex; flex-direction: column; gap: 10px; }
+
+.set-toggle-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: #F7F7FB;
+  border: 1px solid #ECECF3;
+  cursor: pointer;
+  transition: border-color 0.16s ease;
+}
+
+.set-toggle-row:hover { border-color: #D4C9FB; }
+.set-toggle__title { display: block; font-size: 13.5px; font-weight: 600; color: #1E1B3A; }
+.set-toggle__desc { display: block; font-size: 12px; color: #6B6A82; margin-top: 2px; }
+
+.set-toggle-row input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  accent-color: #5B3FD9;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+@media (min-width: 1024px) {
+  .settings-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+}

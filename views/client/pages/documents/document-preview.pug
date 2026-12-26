@@ -1,0 +1,64 @@
+article#document-preview-panel.docs-card.docs-preview-card.is-hidden(aria-label="Bản xem trước tài liệu")
+  .preview-body
+    .preview-head-row
+      .preview-head-left
+        h2.docs-card-title Bản xem trước
+        span#preview-status-pill.status-pill.status-pill--pending.is-hidden Đang chờ xử lý
+      .preview-icon-actions
+        button#edit-doc-btn.preview-icon-btn(type="button" title="Đổi tên / Chỉnh sửa tài liệu" aria-label="Đổi tên tài liệu" disabled)
+          span.material-symbols-outlined.icon-sm(aria-hidden="true") edit
+        button#download-doc-btn.preview-icon-btn(type="button" title="Tải xuống tệp gốc" aria-label="Tải xuống tài liệu" disabled)
+          span.material-symbols-outlined.icon-sm(aria-hidden="true") download
+        button#delete-doc-btn.preview-icon-btn.preview-icon-btn--danger(type="button" title="Xóa tài liệu" aria-label="Xóa tài liệu" disabled)
+          span.material-symbols-outlined.icon-sm(aria-hidden="true") delete
+        button#close-preview-btn.preview-icon-btn(type="button" title="Đóng bản xem trước (Esc)" aria-label="Đóng bản xem trước")
+          span.material-symbols-outlined.icon-sm(aria-hidden="true") close
+
+    .preview-doc-info
+      h3#preview-title.preview-title Chưa chọn tài liệu
+      p#preview-meta.docs-label-muted Nhấn thêm 1 lần nữa vào thẻ hoặc bấm "Đọc tài liệu" để mở
+
+    .preview-meta-grid
+      .preview-meta-cell
+        span.preview-meta-cell__label Loại file
+        strong#preview-type-val.preview-meta-cell__val —
+      .preview-meta-cell
+        span.preview-meta-cell__label Dung lượng
+        strong#preview-size-val.preview-meta-cell__val —
+      .preview-meta-cell
+        span.preview-meta-cell__label Ngày upload
+        strong#preview-created-val.preview-meta-cell__val —
+      .preview-meta-cell
+        span.preview-meta-cell__label Số trang
+        strong#preview-pages-val.preview-meta-cell__val —
+      .preview-meta-cell
+        span.preview-meta-cell__label Môn học
+        strong#preview-subject-val.preview-meta-cell__val —
+      .preview-meta-cell
+        span.preview-meta-cell__label Chương
+        strong#preview-chapter-val.preview-meta-cell__val —
+
+    .preview-excerpt-card
+      span#preview-eyebrow.preview-eyebrow BẢN XEM TRƯỚC
+      h4#preview-heading.docs-card-title Chưa có nội dung hiển thị
+      p#preview-excerpt.preview-excerpt Hãy chọn một tài liệu trong thư viện bên trái để xem thông tin chi tiết.
+      span#preview-page.preview-page-badge Trống
+
+  .preview-actions
+    .preview-actions__row
+      button#open-doc-btn.btn.btn-primary.btn-sm(type="button" disabled)
+        span Đọc tài liệu
+        span.material-symbols-outlined.icon-xs(aria-hidden="true") arrow_forward
+      button#preview-rename-btn.btn.btn-outline.btn-sm(type="button" disabled)
+        span.material-symbols-outlined.icon-xs(aria-hidden="true") edit
+        span Đổi tên
+      button#preview-download-btn.btn.btn-tint.btn-sm(type="button" disabled)
+        span.material-symbols-outlined.icon-xs(aria-hidden="true") download
+        span Tải xuống
+
+    //- Hàng gọn: Ghi chú · Đánh dấu · Xóa (không chiếm chiều cao phần thông tin tài liệu)
+    .preview-actions__compact
+      #note-highlight-summary.nh-summary(aria-label="Thống kê ghi chú và đánh dấu")
+      button#preview-delete-btn.btn.btn-outline.btn-xs.btn-danger-outline(type="button" disabled)
+        span.material-symbols-outlined.icon-xs(aria-hidden="true") delete
+        span Xóa

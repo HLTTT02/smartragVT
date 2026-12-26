@@ -1,0 +1,29 @@
+extends ../../layouts/default.pug
+include ../../mixins/box-head.pug
+
+block styles
+  link(href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet")
+  link(rel="stylesheet" href="/css/documents.css")
+
+block main
+  section#tai-lieu-content.docs-page
+    //- 1. Tiêu đề trang
+    +box-head("Tài liệu", "Lưu trữ, tìm kiếm và ôn tập từ tài liệu của bạn.")
+
+    //- 2. Banner tải tài liệu lên
+    include ./upload-banner.pug
+
+    //- 3. Lưới 2 cột: Thư viện tài liệu (trái) & Bản xem trước (phải)
+    section.docs-grid
+      include ./document-library.pug
+      include ./document-preview.pug
+
+    //- 4. Công cụ ôn tập
+    include ./study-tools.pug
+
+  //- 5. Modal tải tài liệu lên & Modal chỉnh sửa tài liệu
+  include ./upload-modal.pug
+  include ./edit-modal.pug
+
+block scripts
+  script(src="/js/documents.js")

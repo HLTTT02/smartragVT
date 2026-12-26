@@ -1,0 +1,50 @@
+extends ../../layouts/default.pug
+include ../../mixins/box-head.pug
+
+block styles
+  link(rel="stylesheet" href="/css/statistics.css")
+
+block main
+  section#thong-ke-content.stats-page
+    //- 1. Tiêu đề trang
+    +box-head("Thống kê", "Phân tích tiến độ học tập và phát hiện chương kiến thức cần ôn lại.")
+
+    //- 2. Hàng chỉ số tổng quan (tính từ DB thật /api/subjects)
+    section.stats-summary
+      article.stat-tile.stat-tile--violet
+        span.stat-tile__icon(aria-hidden="true")
+          i(data-lucide="layers")
+        .stat-tile__info
+          span#stat-total.stat-tile__val 0
+          span.stat-tile__label Tổng môn học
+
+      article.stat-tile.stat-tile--blue
+        span.stat-tile__icon(aria-hidden="true")
+          i(data-lucide="activity")
+        .stat-tile__info
+          span#stat-active.stat-tile__val 0
+          span.stat-tile__label Đang học
+
+      article.stat-tile.stat-tile--emerald
+        span.stat-tile__icon(aria-hidden="true")
+          i(data-lucide="award")
+        .stat-tile__info
+          span#stat-rate.stat-tile__val 0%
+          span.stat-tile__label Tỷ lệ hoàn thành
+
+    //- 3. Lưới 2 cột: Phân bổ trạng thái (trái) & Phát hiện chương yếu (phải)
+    section.stats-grid
+      article.stats-card
+        h2.stats-card__title Phân bổ trạng thái môn học
+        p.stats-card__sub Tỷ lệ giữa các môn Chưa học, Đang học và Đã hoàn thành.
+        #stats-breakdown.breakdown-list
+          .stats-empty Chưa có dữ liệu môn học để thống kê.
+
+      article.stats-card
+        h2.stats-card__title Phát hiện chương yếu (AI)
+        p.stats-card__sub Tổng hợp từ kết quả Quiz và số lần quên Flashcards (SM-2).
+        #weak-chapters-box.weak-box
+          .stats-empty Chưa có dữ liệu bài kiểm tra hoặc flashcard. Hãy tải tài liệu và làm Quiz để AI phân tích chương yếu.
+
+block scripts
+  script(src="/js/statistics.js")

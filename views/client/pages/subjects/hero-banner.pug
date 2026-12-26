@@ -1,0 +1,21 @@
+section.subject-hero
+  .subject-hero__content
+    span#hero-badge.subject-hero__badge= featuredSubject ? "ĐANG HỌC" : "CHƯA CÓ MÔN HỌC"
+    h2#hero-title.subject-hero__title= featuredSubject ? featuredSubject.name : "Chưa có môn học nào"
+    .subject-hero__meta
+      p#hero-chapter.subject-hero__chapter= featuredSubject ? featuredSubject.chapter : "Hãy thêm môn học đầu tiên của bạn"
+      p#hero-desc.subject-hero__desc= featuredSubject ? featuredSubject.desc : "Tạo môn học và tải tài liệu lên để bắt đầu học tập cùng AI."
+    .subject-hero__actions
+      button.btn.btn--amber(type="button")
+        span Học tiếp
+        i(data-lucide="arrow-right" aria-hidden="true")
+      button.btn.btn--white(type="button")
+        span Xem các chương
+
+  .subject-hero__decor(aria-hidden="true")
+    .subject-hero__circle
+      .subject-hero__code-card &lt;/&gt;
+    svg.subject-hero__star.subject-hero__star--top(viewBox="0 0 24 24" fill="currentColor")
+      path(d="M12 2L14.2 9.8L22 12L14.2 14.2L12 22L9.8 14.2L2 12L9.8 9.8L12 2Z")
+    svg.subject-hero__star.subject-hero__star--bottom(viewBox="0 0 24 24" fill="currentColor")
+      path(d="M12 2L14.2 9.8L22 12L14.2 14.2L12 22L9.8 14.2L2 12L9.8 9.8L12 2Z")

@@ -1,0 +1,57 @@
+extends ../../layouts/default.pug
+include ../../mixins/box-head.pug
+
+block styles
+  link(rel="stylesheet" href="/css/support.css")
+
+block main
+  section#tro-giup-content.support-page
+    //- 1. Tiêu đề trang
+    +box-head("Trợ giúp & hỗ trợ", "Hướng dẫn sử dụng SmartRag và giải đáp nhanh các câu hỏi thường gặp.")
+
+    //- 2. Lưới 2 cột: Câu hỏi thường gặp (trái) & Gửi phản hồi (phải)
+    section.support-grid
+      article.sup-card
+        header.sup-card__head
+          span.sup-card__icon.sup-card__icon--violet(aria-hidden="true")
+            i(data-lucide="help-circle")
+          div
+            h2.sup-card__title Câu hỏi thường gặp
+            p.sup-card__sub Bấm vào từng mục để xem hướng dẫn chi tiết.
+
+        .faq-list
+          details.faq-item(open)
+            summary.faq-item__q Hệ thống hỗ trợ tải lên những định dạng tài liệu nào?
+            p.faq-item__a SmartRag hỗ trợ PDF, DOCX và Markdown (.md) với dung lượng tối đa 20MB mỗi file, tự động trích xuất theo từng trang để lập chỉ mục vector.
+
+          details.faq-item
+            summary.faq-item__q Thuật toán ôn tập ngắt quãng SM-2 hoạt động như thế nào?
+            p.faq-item__a Khi ôn Flashcard, bạn chấm mức độ nhớ (Again / Hard / Good / Easy). Hệ thống tự tính khoảng cách ngày ôn tiếp theo để tập trung vào các kiến thức hay quên.
+
+          details.faq-item
+            summary.faq-item__q Làm sao để chuyển môn học từ "Chưa học" sang "Đang học"?
+            p.faq-item__a Ở trang Môn học, bấm nút "Bắt đầu học →" trên môn vừa tạo. Hệ thống sẽ ghi nhận thời gian học gần nhất và chuyển môn sang mục Đang học.
+
+      article.sup-card
+        header.sup-card__head
+          span.sup-card__icon.sup-card__icon--amber(aria-hidden="true")
+            i(data-lucide="message-square-heart")
+          div
+            h2.sup-card__title Gửi yêu cầu hỗ trợ
+            p.sup-card__sub Báo lỗi hoặc góp ý tính năng cho đội ngũ phát triển.
+
+        form#support-feedback-form.sup-form
+          label.sup-field
+            span.sup-field__label Tiêu đề
+            input#sup-subject.sup-field__input(type="text" required placeholder="VD: Góp ý giao diện ôn tập Flashcard")
+          label.sup-field
+            span.sup-field__label Nội dung chi tiết
+            textarea#sup-message.sup-field__input.sup-field__textarea(rows="4" required placeholder="Mô tả vấn đề hoặc ý tưởng của bạn...")
+          .sup-form__foot
+            span#sup-msg.sup-msg
+            button.sup-btn.sup-btn--primary(type="submit")
+              span Gửi phản hồi
+              i(data-lucide="send" aria-hidden="true")
+
+block scripts
+  script(src="/js/support.js")

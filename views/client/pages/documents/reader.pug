@@ -1,0 +1,306 @@
+extends ../../layouts/default.pug
+
+block styles
+  link(rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css")
+  link(rel="stylesheet" href="/css/reader.css")
+
+block main
+  section#reader-page.reader-page(data-document-id=document.id data-theme="light")
+    //- 1. Thanh tiêu đề gọn nhẹ phía trên
+    header.reader-topbar
+      .reader-topbar__left
+        a.reader-back-btn(href="/documents" title="Quay lại Tài liệu")
+          i(data-lucide="arrow-left" aria-hidden="true")
+          span Tài liệu
+        .reader-doc-heading
+          h1.reader-doc-title= document.title
+          p.reader-doc-meta
+            | #{document.subject_name}
+            if document.chapter_title
+              |  · #{document.chapter_title}
+
+      .reader-topbar__right
+        if document.file_url
+          .reader-view-tabs(role="tablist" aria-label="Chế độ xem tài liệu")
+            button#tab-reading-view.reader-view-tab.is-active(
+              type="button"
+              role="tab"
+              data-reader-view="reading"
+              aria-selected="true"
+              title="Bản đọc Markdown + công thức KaTeX (hỗ trợ đánh dấu & ghi chú)"
+            )
+              i(data-lucide="book-open" aria-hidden="true")
+              span Bản đọc
+            button#tab-original-view.reader-view-tab(
+              type="button"
+              role="tab"
+              data-reader-view="original"
+              data-file-url=`/api/documents/${document.id}/file`
+              aria-selected="false"
+              title="Xem trực tiếp bản PDF gốc bằng PDF.js"
+            )
+              i(data-lucide="file-text" aria-hidden="true")
+              span Bản gốc
+          button#rebuild-ai-btn.reader-tool-btn(
+            type="button"
+            title="Dùng Gemini đọc lại PDF gốc thành Markdown + công thức LaTeX chuẩn"
+          )
+            i(data-lucide="sparkles" aria-hidden="true")
+            span Dựng lại bằng AI
+        button#toggle-sidebar-top-btn.reader-tool-btn.reader-focus-btn(type="button" title="Ẩn hoặc hiện khung AI & Ghi chú")
+          i(data-lucide="panel-right-close" aria-hidden="true")
+          span Ẩn bảng công cụ
+
+    //- 2. Không gian 2 cột (có thể ẩn cột phải để tập trung đọc toàn màn hình)
+    #reader-workspace.reader-workspace
+      //- Cột trái: Trang giấy PDF + Thanh điều khiển căn giữa, đồng màu, không dấu ngăn cách
+      section.reader-canvas
+        #reader-pages-scroll.reader-pages-scroll
+          #reader-article.pdf-pages-stack(lang="vi")
+            .pdf-sheet
+              p.reader-loading Đang tải và định dạng tài liệu...
+
+        //- Tab Bản gốc: render trực tiếp PDF bằng PDF.js (ẩn mặc định)
+        if document.file_url
+          #reader-original-view.reader-original-view.is-hidden
+            #pdfjs-pages-container.pdfjs-pages-container
+              p.reader-loading Đang tải bản PDF gốc bằng PDF.js...
+
+        //- Thanh điều khiển phía dưới: căn giữa, không dấu ngăn cách, đồng màu nền đọc
+        footer.reader-bottom-bar
+          .bottom-dock
+            .bottom-group
+              button#prev-page-btn.reader-tool-btn.reader-tool-btn--ghost(type="button" title="Trang trước" aria-label="Trang trước")
+                i(data-lucide="chevron-left" aria-hidden="true")
+              span#page-indicator.bottom-indicator Trang 1 / 1
+              button#next-page-btn.reader-tool-btn.reader-tool-btn--ghost(type="button" title="Trang sau" aria-label="Trang sau")
+                i(data-lucide="chevron-right" aria-hidden="true")
+
+            .bottom-group
+              button#font-dec-btn.reader-tool-btn.reader-tool-btn--ghost(type="button" title="Giảm cỡ chữ") A-
+              span#font-size-indicator.bottom-indicator 15px
+              button#font-inc-btn.reader-tool-btn.reader-tool-btn--ghost(type="button" title="Tăng cỡ chữ") A+
+
+            .bottom-group
+              button#add-text-note-btn.reader-tool-btn.reader-tool-btn--ghost(
+                type="button"
+                title="Chèn ô Text trên trang"
+                data-tooltip="Text"
+              )
+                i(data-lucide="type" aria-hidden="true")
+                span Text
+              button#theme-toggle-btn.reader-tool-btn.reader-tool-btn--ghost.reader-theme-btn(
+                type="button"
+                title="Chế độ đọc: Sáng (bấm để chuyển Tối)"
+                data-tooltip="Chế độ đọc: Sáng"
+                aria-label="Chuyển chế độ Sáng / Tối cho trình đọc"
+                aria-pressed="false"
+              )
+                i(data-lucide="sun" aria-hidden="true")
+              button#toggle-sidebar-bottom-btn.reader-tool-btn.reader-tool-btn--ghost(
+                type="button"
+                title="Ẩn khung AI & Ghi chú"
+                data-tooltip="Ẩn khung AI & Ghi chú"
+                aria-label="Ẩn khung AI & Ghi chú"
+              )
+                i(data-lucide="panel-right-close" aria-hidden="true")
+
+      //- Cột phải: Khung công cụ 3 tab (AI RAG | Tóm tắt | Ghi chú)
+      aside#reader-sidebar.reader-sidebar
+        nav.side-tabs(role="tablist" aria-label="Công cụ đọc tài liệu")
+          button.side-tab.is-active(type="button" role="tab" data-side-tab="rag" aria-selected="true")
+            i(data-lucide="sparkles" aria-hidden="true")
+            span AI RAG
+          button.side-tab(type="button" role="tab" data-side-tab="summary" aria-selected="false")
+            i(data-lucide="list-checks" aria-hidden="true")
+            span Tóm tắt
+          button.side-tab(type="button" role="tab" data-side-tab="notes" aria-selected="false")
+            i(data-lucide="sticky-note" aria-hidden="true")
+            span Ghi chú
+            span#ann-count-badge.side-tab__badge 0
+
+        //- TAB 1: AI RAG
+        section#side-panel-rag.side-panel
+          #rag-messages.rag-messages
+            .rag-welcome
+              .rag-welcome__icon
+                i(data-lucide="bot" aria-hidden="true")
+              p.rag-welcome__title Hỏi đáp AI theo tài liệu
+              p.rag-welcome__desc Đặt câu hỏi bất kỳ hoặc bôi đen một đoạn chữ rồi bấm "Hỏi AI".
+              .rag-quick-prompts
+                button.rag-chip(type="button" data-prompt="Giải thích nội dung chính của tài liệu này ngắn gọn dễ hiểu.") Giải thích nội dung chính
+                button.rag-chip(type="button" data-prompt="Liệt kê các khái niệm và định nghĩa quan trọng cần nhớ.") Khái niệm quan trọng
+
+          form#rag-chat-form.rag-composer
+            input#rag-chat-input.rag-composer__input(
+              type="text"
+              placeholder="Hỏi AI về nội dung tài liệu này..."
+              autocomplete="off"
+              required
+            )
+            button#rag-send-btn.reader-btn.reader-btn--primary(type="submit" aria-label="Gửi câu hỏi")
+              i(data-lucide="send" aria-hidden="true")
+
+        //- TAB 2: TÓM TẮT
+        section#side-panel-summary.side-panel.is-hidden
+          .summary-head
+            p.summary-head__desc Tự động rút gọn ý chính và từ khóa trọng tâm từ tài liệu đang đọc.
+            button#generate-summary-btn.reader-btn.reader-btn--primary.reader-btn--full(type="button")
+              i(data-lucide="wand-2" aria-hidden="true")
+              span Tạo tóm tắt AI
+
+          #summary-result.summary-result
+            .reader-empty Bấm "Tạo tóm tắt AI" để rút gọn ý chính của tài liệu này.
+
+        //- TAB 3: GHI CHÚ & ĐÁNH DẤU
+        section#side-panel-notes.side-panel.is-hidden
+          .reader-ann-filters
+            button.ann-filter-pill.is-active(type="button" data-ann-filter="all") Tất cả
+            button.ann-filter-pill(type="button" data-ann-filter="TEXT") Text
+            button.ann-filter-pill(type="button" data-ann-filter="HIGHLIGHT") Đánh dấu
+            button.ann-filter-pill(type="button" data-ann-filter="NOTE") Ghi chú
+            button.ann-filter-pill(type="button" data-ann-filter="yellow") Vàng
+            button.ann-filter-pill(type="button" data-ann-filter="orange") Cam
+            button.ann-filter-pill(type="button" data-ann-filter="red") Đỏ
+            button.ann-filter-pill(type="button" data-ann-filter="pink") Hồng
+            button.ann-filter-pill(type="button" data-ann-filter="violet") Tím
+            button.ann-filter-pill(type="button" data-ann-filter="blue") Xanh dương
+            button.ann-filter-pill(type="button" data-ann-filter="teal") Xanh ngọc
+            button.ann-filter-pill(type="button" data-ann-filter="green") Xanh lá
+            button.ann-filter-pill(type="button" data-ann-filter="brown") Nâu
+            button.ann-filter-pill(type="button" data-ann-filter="gray") Xám
+
+          form#general-note-form.reader-note-composer
+            textarea#general-note-input.reader-note-input(
+              rows="2"
+              placeholder="Viết ghi chú hoặc giải thích của bạn cho tài liệu này..."
+            )
+            .reader-note-composer__foot
+              .color-carousel.color-carousel--light(data-color-picker="general" aria-label="Chọn màu ghi chú")
+                button.color-carousel__nav.color-carousel__nav--prev(type="button" aria-label="Xem màu trước")
+                  i(data-lucide="chevron-left" aria-hidden="true")
+                .color-carousel__track
+                  button.hl-swatch.hl-swatch--yellow(type="button" data-note-color="yellow" title="Vàng")
+                  button.hl-swatch.hl-swatch--orange(type="button" data-note-color="orange" title="Cam")
+                  button.hl-swatch.hl-swatch--red(type="button" data-note-color="red" title="Đỏ")
+                  button.hl-swatch.hl-swatch--pink(type="button" data-note-color="pink" title="Hồng")
+                  button.hl-swatch.hl-swatch--violet.is-selected(type="button" data-note-color="violet" title="Tím")
+                  button.hl-swatch.hl-swatch--blue(type="button" data-note-color="blue" title="Xanh dương")
+                  button.hl-swatch.hl-swatch--teal(type="button" data-note-color="teal" title="Xanh ngọc")
+                  button.hl-swatch.hl-swatch--green(type="button" data-note-color="green" title="Xanh lá")
+                  button.hl-swatch.hl-swatch--brown(type="button" data-note-color="brown" title="Nâu")
+                  button.hl-swatch.hl-swatch--gray(type="button" data-note-color="gray" title="Xám")
+                button.color-carousel__nav.color-carousel__nav--next(type="button" aria-label="Xem màu tiếp")
+                  i(data-lucide="chevron-right" aria-hidden="true")
+              button.reader-btn.reader-btn--primary(type="submit")
+                i(data-lucide="plus" aria-hidden="true")
+                span Lưu ghi chú
+
+          #annotations-list.annotations-list
+            .reader-empty Chưa có đánh dấu hoặc ghi chú nào. Hãy bôi đen chữ trên trang tài liệu để đánh dấu!
+
+    //- 3. Thanh công cụ nổi khi bôi đen chữ (Đánh dấu + bộ chọn 10 màu trượt 4 ô + Ghi chú + Hỏi AI)
+    #selection-popover.selection-popover.is-hidden(role="toolbar" aria-label="Đánh dấu và ghi chú văn bản")
+      button#popover-highlight-btn.selection-popover__action.selection-popover__action--hl(type="button" title="Đánh dấu đoạn đang chọn")
+        i(data-lucide="highlighter" aria-hidden="true")
+        span Đánh dấu
+      .color-carousel.color-carousel--dark(data-color-picker="highlight" aria-label="Chọn màu đánh dấu")
+        button.color-carousel__nav.color-carousel__nav--prev(type="button" aria-label="Xem màu trước")
+          i(data-lucide="chevron-left" aria-hidden="true")
+        .color-carousel__track
+          button.hl-swatch.hl-swatch--yellow.is-selected(type="button" data-hl-color="yellow" title="Đánh dấu màu Vàng")
+          button.hl-swatch.hl-swatch--orange(type="button" data-hl-color="orange" title="Đánh dấu màu Cam")
+          button.hl-swatch.hl-swatch--red(type="button" data-hl-color="red" title="Đánh dấu màu Đỏ")
+          button.hl-swatch.hl-swatch--pink(type="button" data-hl-color="pink" title="Đánh dấu màu Hồng")
+          button.hl-swatch.hl-swatch--violet(type="button" data-hl-color="violet" title="Đánh dấu màu Tím")
+          button.hl-swatch.hl-swatch--blue(type="button" data-hl-color="blue" title="Đánh dấu màu Xanh dương")
+          button.hl-swatch.hl-swatch--teal(type="button" data-hl-color="teal" title="Đánh dấu màu Xanh ngọc")
+          button.hl-swatch.hl-swatch--green(type="button" data-hl-color="green" title="Đánh dấu màu Xanh lá")
+          button.hl-swatch.hl-swatch--brown(type="button" data-hl-color="brown" title="Đánh dấu màu Nâu")
+          button.hl-swatch.hl-swatch--gray(type="button" data-hl-color="gray" title="Đánh dấu màu Xám")
+        button.color-carousel__nav.color-carousel__nav--next(type="button" aria-label="Xem màu tiếp")
+          i(data-lucide="chevron-right" aria-hidden="true")
+      button#popover-explain-btn.selection-popover__action(type="button" title="Thêm ghi chú kèm màu sắc")
+        i(data-lucide="message-square-plus" aria-hidden="true")
+        span Ghi chú
+      button#popover-ask-ai-btn.selection-popover__action(type="button" title="Hỏi AI về đoạn này")
+        i(data-lucide="sparkles" aria-hidden="true")
+        span Hỏi AI
+
+    //- 4. Modal nhập Ghi chú / Giải thích cho đoạn bôi đen (bộ chọn 10 màu trượt 4 ô)
+    #explain-modal.reader-modal-backdrop.is-hidden(role="dialog" aria-modal="true" aria-labelledby="explain-modal-title")
+      .reader-modal-card
+        header.reader-modal-head
+          h3#explain-modal-title.reader-modal-title Thêm ghi chú &amp; đánh dấu
+          button#close-explain-modal.reader-tool-btn(type="button" aria-label="Đóng")
+            i(data-lucide="x" aria-hidden="true")
+        blockquote#explain-selected-quote.reader-quote
+        form#explain-form.reader-explain-form
+          .reader-explain-colors
+            span Màu đánh dấu &amp; ghi chú:
+            .color-carousel.color-carousel--light(data-color-picker="explain" aria-label="Chọn màu đánh dấu và ghi chú")
+              button.color-carousel__nav.color-carousel__nav--prev(type="button" aria-label="Xem màu trước")
+                i(data-lucide="chevron-left" aria-hidden="true")
+              .color-carousel__track
+                button.hl-swatch.hl-swatch--yellow.is-selected(type="button" data-modal-color="yellow" title="Vàng")
+                button.hl-swatch.hl-swatch--orange(type="button" data-modal-color="orange" title="Cam")
+                button.hl-swatch.hl-swatch--red(type="button" data-modal-color="red" title="Đỏ")
+                button.hl-swatch.hl-swatch--pink(type="button" data-modal-color="pink" title="Hồng")
+                button.hl-swatch.hl-swatch--violet(type="button" data-modal-color="violet" title="Tím")
+                button.hl-swatch.hl-swatch--blue(type="button" data-modal-color="blue" title="Xanh dương")
+                button.hl-swatch.hl-swatch--teal(type="button" data-modal-color="teal" title="Xanh ngọc")
+                button.hl-swatch.hl-swatch--green(type="button" data-modal-color="green" title="Xanh lá")
+                button.hl-swatch.hl-swatch--brown(type="button" data-modal-color="brown" title="Nâu")
+                button.hl-swatch.hl-swatch--gray(type="button" data-modal-color="gray" title="Xám")
+              button.color-carousel__nav.color-carousel__nav--next(type="button" aria-label="Xem màu tiếp")
+                i(data-lucide="chevron-right" aria-hidden="true")
+          textarea#explain-note-input.reader-note-input(
+            rows="4"
+            placeholder="Nhập lời giải thích, ví dụ hoặc ghi nhớ của bạn cho đoạn này..."
+          )
+          .reader-modal-actions
+            button#cancel-explain-modal.reader-btn.reader-btn--outline(type="button") Hủy
+            button.reader-btn.reader-btn--primary(type="submit") Lưu ghi chú
+
+    //- 5. Modal thêm ghi chú tự do của người dùng (bộ chọn 10 màu trượt 4 ô)
+    #text-note-modal.reader-modal-backdrop.is-hidden(role="dialog" aria-modal="true" aria-labelledby="text-note-modal-title")
+      .reader-modal-card
+        header.reader-modal-head
+          h3#text-note-modal-title.reader-modal-title Thêm ghi chú tự do
+          button#close-text-modal.reader-tool-btn(type="button" aria-label="Đóng")
+            i(data-lucide="x" aria-hidden="true")
+        form#text-note-form.reader-explain-form
+          .reader-explain-colors
+            span Màu thẻ ghi chú:
+            .color-carousel.color-carousel--light(data-color-picker="text" aria-label="Chọn màu thẻ ghi chú")
+              button.color-carousel__nav.color-carousel__nav--prev(type="button" aria-label="Xem màu trước")
+                i(data-lucide="chevron-left" aria-hidden="true")
+              .color-carousel__track
+                button.hl-swatch.hl-swatch--yellow(type="button" data-text-color="yellow" title="Vàng")
+                button.hl-swatch.hl-swatch--orange(type="button" data-text-color="orange" title="Cam")
+                button.hl-swatch.hl-swatch--red(type="button" data-text-color="red" title="Đỏ")
+                button.hl-swatch.hl-swatch--pink(type="button" data-text-color="pink" title="Hồng")
+                button.hl-swatch.hl-swatch--violet.is-selected(type="button" data-text-color="violet" title="Tím")
+                button.hl-swatch.hl-swatch--blue(type="button" data-text-color="blue" title="Xanh dương")
+                button.hl-swatch.hl-swatch--teal(type="button" data-text-color="teal" title="Xanh ngọc")
+                button.hl-swatch.hl-swatch--green(type="button" data-text-color="green" title="Xanh lá")
+                button.hl-swatch.hl-swatch--brown(type="button" data-text-color="brown" title="Nâu")
+                button.hl-swatch.hl-swatch--gray(type="button" data-text-color="gray" title="Xám")
+              button.color-carousel__nav.color-carousel__nav--next(type="button" aria-label="Xem màu tiếp")
+                i(data-lucide="chevron-right" aria-hidden="true")
+          textarea#text-note-input.reader-note-input(
+            rows="5"
+            placeholder="Nhập ghi chú, công thức, tóm ý hoặc bất kỳ lời giải thích nào bạn muốn lưu lại..."
+            required
+          )
+          .reader-modal-actions
+            button#cancel-text-modal.reader-btn.reader-btn--outline(type="button") Hủy
+            button.reader-btn.reader-btn--primary(type="submit") Lưu ghi chú
+
+block scripts
+  script(src="https://cdn.jsdelivr.net/npm/markdown-it@14.1.0/dist/markdown-it.min.js")
+  script(src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js")
+  script(src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js")
+  script(src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js")
+  script(src="/js/textbox.js")
+  script(src="/js/reader.js")

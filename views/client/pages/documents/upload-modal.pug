@@ -1,0 +1,108 @@
+#upload-doc-modal.modal-backdrop.is-hidden(role="dialog" aria-modal="true" aria-labelledby="upload-modal-title")
+  section#upload-modal-card.modal-dialog
+    //- Header
+    header.modal-header
+      .modal-header__brand
+        span.modal-header__icon(aria-hidden="true")
+          span.material-symbols-outlined.icon-md upload
+        .modal-header__text
+          h2#upload-modal-title.modal-header__title Tải tài liệu lên
+          p.modal-header__sub Lưu vào thư viện, tự động lập chỉ mục để tìm kiếm và ôn tập
+
+      button#close-upload-modal-btn.modal-close-btn(type="button" aria-label="Đóng hộp thoại")
+        span.material-symbols-outlined.icon-sm(aria-hidden="true") close
+
+    //- Form Body
+    form#upload-doc-form.modal-form(novalidate)
+      //- Dropzone
+      label#dropzone-area.upload-dropzone(for="file-picker-input")
+        input#file-picker-input.sr-only(type="file" accept=".pdf,.docx,.md,.markdown,.txt")
+        span.upload-dropzone__icon(aria-hidden="true")
+          span.material-symbols-outlined.icon-md upload
+        p.upload-dropzone__text
+          | Kéo thả tệp vào đây hoặc 
+          span.upload-dropzone__link chọn từ máy
+        span.upload-dropzone__hint Hỗ trợ PDF, DOCX, MD · Tối đa 20 MB
+
+      //- Selected File Card (ẩn mặc định cho đến khi user chọn tệp)
+      #uploaded-file-card.file-card.is-hidden
+        span#uploaded-file-badge.file-card__badge PDF
+        .file-card__info
+          .file-card__top
+            span#uploaded-file-name.file-card__name
+            span#uploaded-file-size.file-card__size
+          .file-card__track
+            #uploaded-file-bar.file-card__bar
+          span#uploaded-file-status.file-card__status Sẵn sàng tải lên · 100%
+        button#remove-file-btn.file-card__remove(type="button" aria-label="Xóa tệp đã chọn")
+          span.material-symbols-outlined.icon-xs(aria-hidden="true") close
+
+      //- Subject & Chapter Row
+      .modal-row-2
+        label.form-field(for="subject-select")
+          span.form-label
+            | Môn học 
+            span.form-req(aria-hidden="true") *
+          select#subject-select.form-control(name="subjectId" required)
+            option(value="") Đang tải danh sách môn học...
+
+        label.form-field(for="chapter-input")
+          span.form-label
+            | Chương 
+            span.form-opt · Không bắt buộc
+          input#chapter-input.form-control(
+            type="text"
+            name="chapter"
+            placeholder="VD: Chương 03 · Tích phân"
+          )
+
+      //- Document Title
+      label.form-field(for="doc-title-input")
+        span.form-label
+          | Tiêu đề tài liệu 
+          span.form-req(aria-hidden="true") *
+        input#doc-title-input.form-control(
+          type="text"
+          name="title"
+          required
+          placeholder="Ví dụ: Bài tập tích phân chương 3"
+        )
+
+      //- Document Type Segmented Control + Preview Page
+      .modal-row-type
+        .form-field
+          span.form-label
+            | Loại tài liệu 
+            span.form-req(aria-hidden="true") *
+          #doc-type-group.doc-type-group(role="radiogroup" aria-label="Loại tài liệu")
+            button.doc-type-btn.is-active(type="button" data-doc-type="PDF" aria-checked="true") PDF
+            button.doc-type-btn(type="button" data-doc-type="NOTE" aria-checked="false") Ghi chú
+            button.doc-type-btn(type="button" data-doc-type="EXERCISE" aria-checked="false") Bài tập
+
+        label.form-field(for="preview-page-input")
+          span.form-label Trang xem trước
+          input#preview-page-input.form-control.form-control--num(type="number" min="1" value="1")
+
+      //- Post-Upload Status Info Box
+      .upload-status-box
+        .upload-status-box__head
+          span.upload-status-box__title Trạng thái sau khi tải lên
+          span#status-badge.status-pill.status-pill--pending Đang chờ xử lý
+
+        .upload-status-box__flow
+          span.status-pill.status-pill--pending 1 · Đang chờ xử lý
+          span.upload-status-box__arrow(aria-hidden="true") →
+          span.status-pill.status-pill--indexed 2 · Đã lập chỉ mục
+          span.upload-status-box__or hoặc
+          span.status-pill.status-pill--error Lỗi
+
+        p.upload-status-box__desc Nội dung được trích xuất để tìm kiếm, tạo bản xem trước và tóm tắt. Nếu xử lý lỗi, bạn có thể thử lại từ thư viện.
+
+      //- Footer Actions
+      footer.modal-footer
+        span.modal-footer__note * Trường bắt buộc
+        .modal-actions
+          button#cancel-upload-modal-btn.btn.btn-outline.btn-modal(type="button") Hủy
+          button#submit-upload-btn.btn.btn-primary.btn-modal(type="submit")
+            span.material-symbols-outlined.icon-xs(aria-hidden="true") upload
+            span Tải tài liệu lên

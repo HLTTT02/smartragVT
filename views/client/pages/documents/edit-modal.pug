@@ -1,0 +1,52 @@
+#edit-doc-modal.modal-backdrop.is-hidden(role="dialog" aria-modal="true" aria-labelledby="edit-doc-modal-title")
+  section.modal-dialog
+    header.modal-header
+      .modal-header__brand
+        span.modal-header__icon(aria-hidden="true")
+          span.material-symbols-outlined.icon-md edit
+        .modal-header__text
+          h2#edit-doc-modal-title.modal-header__title Chỉnh sửa tài liệu
+          p.modal-header__sub Cập nhật tiêu đề, môn học, chương hoặc phân loại tài liệu
+
+      button#close-edit-doc-btn.modal-close-btn(type="button" aria-label="Đóng hộp thoại")
+        span.material-symbols-outlined.icon-sm(aria-hidden="true") close
+
+    form#edit-doc-form.modal-form(novalidate)
+      input#edit-doc-id(type="hidden")
+
+      label.form-field(for="edit-doc-title")
+        span.form-label
+          | Tiêu đề tài liệu 
+          span.form-req(aria-hidden="true") *
+        input#edit-doc-title.form-control(type="text" required placeholder="Nhập tiêu đề tài liệu tiếng Việt có dấu")
+
+      .modal-row-2
+        label.form-field(for="edit-doc-subject")
+          span.form-label
+            | Môn học 
+            span.form-req(aria-hidden="true") *
+          select#edit-doc-subject.form-control(required)
+
+        label.form-field(for="edit-doc-chapter")
+          span.form-label
+            | Chương 
+            span.form-opt · Không bắt buộc
+          input#edit-doc-chapter.form-control(type="text" placeholder="VD: Chương 01")
+
+      .modal-row-2
+        label.form-field(for="edit-doc-type")
+          span.form-label Loại tài liệu
+          select#edit-doc-type.form-control
+            option(value="PDF") PDF
+            option(value="NOTE") Ghi chú
+            option(value="EXERCISE") Bài tập
+
+        label.form-field(for="edit-doc-page")
+          span.form-label Trang xem trước
+          input#edit-doc-page.form-control.form-control--num(type="number" min="1" value="1")
+
+      footer.modal-footer
+        span.modal-footer__note * Trường bắt buộc
+        .modal-actions
+          button#cancel-edit-doc-btn.btn.btn-outline.btn-modal(type="button") Hủy
+          button#save-edit-doc-btn.btn.btn-primary.btn-modal(type="submit") Lưu thay đổi

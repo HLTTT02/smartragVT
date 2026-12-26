@@ -1,0 +1,202 @@
+extends ../../layouts/default.pug
+
+block styles
+  link(href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet")
+  link(rel="stylesheet" href="/css/study-tool.css")
+  link(rel="stylesheet" href="/css/document-flashcards.css")
+
+block main
+  include study-tool-shell.pug
+  -
+    const docList = Array.isArray(documents) ? documents : [];
+    const initialCards = Array.isArray(cards) ? cards : [];
+    const docTitle = document ? document.title : 'Chưa chọn tài liệu';
+    const docChapter = document && document.chapter_title ? document.chapter_title : 'Toàn bộ tài liệu';
+
+  section#document-flashcards-page.st-page.st-page--flashcards(
+    data-document-id=(document ? document.id : '')
+    data-subject-id=(document ? document.subject_id : '')
+    data-document-title=docTitle
+    data-document-chapter=docChapter
+  )
+    +studyToolHeader({ document: document, active: 'flashcards', icon: 'style', title: 'Flashcard', subtitle: 'Tạo thẻ tự động bằng AI hoặc tự soạn để ghi nhớ lâu hơn.' })
+
+    .st-layout
+      //- Tài liệu nguồn (cột phải trên desktop, đầu trang trên mobile)
+      .st-source-slot
+        +studySource({ document: document, documents: docList, route: 'flashcards' })
+
+      //- Khu vực chính: Chuyển gọn giữa "Ôn tập" và "Tạo flashcard"
+      section.st-main.st-card.df-workspace
+        header.df-workspace__bar
+          .df-mode-switch(role="tablist" aria-label="Chế độ Flashcard")
+            button#mode-study-btn.df-mode-btn.is-active(type="button" role="tab" aria-selected="true" data-fc-mode="study")
+              span.material-symbols-outlined(aria-hidden="true") school
+              span Ôn tập
+              span#study-count-pill.df-mode-pill= initialCards.length
+            button#mode-create-btn.df-mode-btn(type="button" role="tab" aria-selected="false" data-fc-mode="create")
+              span.material-symbols-outlined(aria-hidden="true") add_circle
+              span Tạo flashcard
+
+          .df-workspace__meta
+            span#card-counter-badge.df-counter(hidden=!initialCards.length) THẺ 01 / #{String(initialCards.length).padStart(2, '0')}
+            button#delete-card-btn.df-icon-btn(type="button" title="Xóa thẻ đang xem" aria-label="Xóa thẻ đang xem" hidden=!initialCards.length)
+              span.material-symbols-outlined(aria-hidden="true") delete
+
+        //- ===================================================
+        //- PANEL 1: ÔN TẬP FLASHCARD
+        //- ===================================================
+        #panel-study.df-panel
+          //- Trạng thái chưa có thẻ nào cho tài liệu này
+          #study-empty.df-empty(hidden=Boolean(initialCards.length))
+            .df-empty__icon
+              span.material-symbols-outlined(aria-hidden="true") style
+            h2.df-empty__title Chưa có flashcard cho tài liệu này
+            p.df-empty__desc Bạn có thể để AI tự trích xuất thẻ hỏi – đáp từ nội dung tài liệu hoặc tự tạo thẻ ghi nhớ theo ý mình.
+            .df-empty__actions
+              button#empty-ai-btn.st-primary-btn(type="button")
+                span.material-symbols-outlined(aria-hidden="true") auto_awesome
+                span Tạo tự động bằng AI
+              button#empty-manual-btn.st-soft-btn(type="button")
+                span.material-symbols-outlined(aria-hidden="true") edit_note
+                span Tự tạo thẻ thủ công
+
+          //- Sân khấu lật thẻ khi đã có thẻ
+          #study-stage.df-stage(hidden=!initialCards.length)
+            .df-progress(role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0")
+              #card-progress-bar.df-progress__fill(style="width: 0%")
+
+            //- Mặt trước
+            #card-front.df-face.df-face--front(role="button" tabindex="0" aria-label="Nhấn để lật thẻ xem đáp án")
+              span.df-face__pill MẶT TRƯỚC · CÂU HỎI
+              h3#card-front-question.df-face__text
+              p.df-face__sub Tự trả lời trước, sau đó nhấn vào thẻ hoặc bấm Space để lật.
+
+            //- Mặt sau
+            #card-back.df-face.df-face--back(hidden role="button" tabindex="0" aria-label="Nhấn để quay lại mặt trước")
+              span.df-face__pill MẶT SAU · ĐÁP ÁN
+              h3#card-back-answer.df-face__text
+              a#card-back-page.df-face__page(href="#" hidden)
+                span.material-symbols-outlined(aria-hidden="true") menu_book
+                span#card-back-page-text TRANG 1
+
+            //- Đánh giá mức nhớ SM-2 (lưu vào flashcards + flashcard_reviews)
+            #rating-box.df-rating(hidden)
+              .df-rating__head
+                span.df-rating__title Bạn nhớ đến mức nào?
+                span#rating-hint.df-rating__req Phím tắt 1 · 3 · 5
+              .df-rating__grid
+                button.df-rate.df-rate--again(type="button" data-quality="1")
+                  span.df-rate__num 1
+                  span Chưa nhớ
+                button.df-rate.df-rate--hard(type="button" data-quality="3")
+                  span.df-rate__num 3
+                  span Nhớ mơ hồ
+                button.df-rate.df-rate--good(type="button" data-quality="5")
+                  span.df-rate__num 5
+                  span Đã nhớ
+
+            //- Thanh điều khiển gọn
+            .df-controls
+              button#prev-card-btn.st-soft-btn(type="button" title="Thẻ trước (←)")
+                span.material-symbols-outlined(aria-hidden="true") chevron_left
+                span.df-controls__label Thẻ trước
+              button#flip-btn.st-primary-btn(type="button" title="Lật thẻ (Space)")
+                span.material-symbols-outlined(aria-hidden="true") sync_alt
+                span#flip-label Lật thẻ
+              button#next-card-btn.st-soft-btn(type="button" title="Thẻ tiếp theo (→)")
+                span.df-controls__label Thẻ tiếp
+                span.material-symbols-outlined(aria-hidden="true") chevron_right
+
+        //- ===================================================
+        //- PANEL 2: TẠO FLASHCARD (AI TỰ ĐỘNG | THỦ CÔNG)
+        //- ===================================================
+        #panel-create.df-panel(hidden)
+          .df-create-tabs(role="tablist" aria-label="Cách tạo flashcard")
+            button#subtab-ai.df-create-tab.is-active(type="button" role="tab" aria-selected="true" data-create-tab="ai")
+              span.material-symbols-outlined(aria-hidden="true") auto_awesome
+              .df-create-tab__text
+                strong Tạo tự động bằng AI
+                span Trích xuất câu hỏi &amp; đáp án từ tài liệu
+            button#subtab-manual.df-create-tab(type="button" role="tab" aria-selected="false" data-create-tab="manual")
+              span.material-symbols-outlined(aria-hidden="true") edit_note
+              .df-create-tab__text
+                strong Tự tạo thẻ thủ công
+                span Tự nhập mặt trước, mặt sau và trang nguồn
+
+          //- 2A. Form tạo bằng AI
+          form#ai-create-form.df-create-form(novalidate)
+            .df-row-2
+              .df-field
+                span.df-field__label
+                  span.df-step 1
+                  span Số lượng thẻ muốn tạo
+                #ai-count-group.st-seg.df-seg-lg(role="radiogroup" aria-label="Số lượng thẻ")
+                  each n in [6, 8, 12, 20]
+                    label.st-seg__opt
+                      input(type="radio" name="ai-count" value=n checked=(n === 8))
+                      span= n
+              .df-field
+                span.df-field__label
+                  span.df-step 2
+                  span Phong cách nội dung
+                #ai-style-group.st-seg.df-seg-lg(role="radiogroup" aria-label="Phong cách")
+                  label.st-seg__opt
+                    input(type="radio" name="ai-style" value="concise" checked)
+                    span Ngắn gọn
+                  label.st-seg__opt
+                    input(type="radio" name="ai-style" value="detailed")
+                    span Chi tiết
+
+            .df-ai-note
+              span.material-symbols-outlined(aria-hidden="true") description
+              span AI sẽ đọc nội dung của <strong>#{docTitle}</strong> và tự động lưu toàn bộ thẻ vào bộ ôn tập của bạn.
+
+            .df-create-actions
+              button#ai-generate-btn.st-primary-btn.df-cta-btn(type="button" disabled=(!document))
+                span.material-symbols-outlined(aria-hidden="true") auto_awesome
+                span#ai-generate-label Tạo 8 flashcard bằng AI
+              p#ai-status.df-feedback(hidden)
+
+          //- 2B. Form tự tạo thẻ thủ công
+          form#manual-create-form.df-create-form(hidden novalidate)
+            .df-manual-grid
+              .df-field
+                label.df-field__label(for="manual-front")
+                  span.df-step 1
+                  span Mặt trước (Câu hỏi / Khái niệm)
+                textarea#manual-front.df-textarea(rows="4" placeholder="Ví dụ: Vấn đề cơ bản của triết học gồm mấy mặt?" required)
+              .df-field
+                label.df-field__label(for="manual-back")
+                  span.df-step 2
+                  span Mặt sau (Đáp án / Giải thích)
+                textarea#manual-back.df-textarea(rows="4" placeholder="Ví dụ: Gồm 2 mặt: bản thể luận và nhận thức luận." required)
+
+            .df-manual-foot
+              label.df-page-input-wrap(for="manual-page")
+                span Trang nguồn (tùy chọn)
+                input#manual-page.df-page-input(type="number" min="1" placeholder="VD: 3")
+              .df-manual-btns
+                button#manual-save-btn.st-primary-btn(type="submit" disabled=(!document))
+                  span.material-symbols-outlined(aria-hidden="true") add
+                  span Lưu thẻ vào bộ
+            p#manual-status.df-feedback(hidden)
+
+      //- Cột phải: Bộ thẻ của bạn
+      aside.st-rail
+        section.st-card.df-deck
+          .df-deck__head
+            .df-deck__head-left
+              span.st-eyebrow Bộ thẻ của bạn
+              span#rail-deck-meta.st-count #{initialCards.length} thẻ
+            button#rail-quick-add-btn.df-mini-add(type="button" title="Tạo flashcard mới")
+              span.material-symbols-outlined(aria-hidden="true") add
+              span Tạo thẻ
+          #deck-card-list.df-deck__list
+          p#deck-empty-hint.df-deck__empty(hidden=Boolean(initialCards.length)) Chưa có thẻ nào. Bấm "Tạo thẻ" để bắt đầu.
+
+    script#initial-flashcards-data(type="application/json")!= JSON.stringify(initialCards).replace(/</g, '\\u003c')
+
+block scripts
+  script(src="/js/study-tool.js")
+  script(src="/js/document-flashcards.js")

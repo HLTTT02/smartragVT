@@ -1,0 +1,21 @@
+.docs-card.docs-library-card
+  header.docs-card-header
+    h2.docs-card-title Thư viện tài liệu
+    p#doc-count-subtitle.docs-label-muted 0 tài liệu trong danh sách
+
+  .doc-search-box
+    span.material-symbols-outlined.icon-sm.icon-muted(aria-hidden="true") search
+    input#doc-search-input.doc-search-input(
+      type="search"
+      aria-label="Tìm theo tên tài liệu hoặc môn học"
+      placeholder="Tìm theo tên tài liệu hoặc môn học"
+    )
+
+  #doc-filters.doc-filters
+    button.doc-filter-pill.is-active(type="button" data-filter="all") Tất cả
+    button.doc-filter-pill(type="button" data-filter="PDF") PDF
+    button.doc-filter-pill(type="button" data-filter="NOTE") Ghi chú
+    button.doc-filter-pill(type="button" data-filter="EXERCISE") Bài tập
+
+  #documents-list.documents-list
+    //- Render động qua public/js/documents.js từ PostgreSQL (/api/documents)

@@ -1,0 +1,19 @@
+-
+  const tools = [
+    { href: "#tao-bai-kiem-tra", theme: "violet", icon: "auto_awesome", title: "Tạo bài kiểm tra", sub: "Luyện theo môn hoặc chương" },
+    { href: "#flashcard", theme: "pink", icon: "style", title: "Flashcard", sub: "Ôn lại kiến thức trọng tâm" },
+    { href: "#tai-lieu-mon-hoc", theme: "mint", icon: "folder", title: "Tài liệu môn học", sub: "Mở giáo trình và ghi chú" }
+  ]
+
+section.study-tools
+  h2.card-title Công cụ học tập
+  .study-tools__grid
+    each tool in tools
+      a.tool-card(href=tool.href class=`tool-card--${tool.theme}`)
+        .tool-card__left
+          span.tool-card__icon
+            span.material-symbols-outlined(aria-hidden="true")= tool.icon
+          .tool-card__text
+            span.tool-card__title= tool.title
+            span.tool-card__sub= tool.sub
+        span.material-symbols-outlined.tool-card__chevron(aria-hidden="true") chevron_right

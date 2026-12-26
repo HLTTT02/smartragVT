@@ -1,0 +1,26 @@
+doctype html
+html(lang="vi")
+  head
+    meta(charset="UTF-8")
+    meta(name="viewport" content="width=device-width, initial-scale=1.0")
+    title #{pageTitle ? `Lumio – ${pageTitle}` : 'Lumio – Tổng quan'}
+    link(rel="preconnect" href="https://fonts.googleapis.com")
+    link(href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet")
+    link(rel="stylesheet" href="/css/style.css")
+    block styles 
+
+  body
+    .app-shell
+      include ../partials/sidebar.pug
+
+      .main-col
+        include ../partials/header.pug
+
+        main.main-content
+          block main
+    
+    script(src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js")
+    script.
+      if (window.lucide) lucide.createIcons();
+
+    block scripts

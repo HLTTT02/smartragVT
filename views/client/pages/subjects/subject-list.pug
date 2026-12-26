@@ -1,0 +1,23 @@
+.subjects-grid__left.card.subject-list-card
+  header.subject-list-card__header
+    div
+      h2.card-title Môn của bạn
+      p#subject-count-subtitle.card-subtitle 0 môn học
+    button#open-add-modal-btn.btn.btn--outline(type="button") + Thêm môn học
+
+  #subject-filters.subject-filters
+    button.filter-pill.is-active(type="button" data-filter="all")
+      | Tất cả · 
+      span#count-all 0
+    button.filter-pill(type="button" data-filter="not_started")
+      | Chưa học · 
+      span#count-not-started 0
+    button.filter-pill(type="button" data-filter="active")
+      | Đang học · 
+      span#count-active 0
+    button.filter-pill(type="button" data-filter="completed")
+      | Đã hoàn thành · 
+      span#count-completed 0
+
+  #subjects-list.subjects-list
+    //- Render động qua subjects.js từ PostgreSQL (/api/subjects)
