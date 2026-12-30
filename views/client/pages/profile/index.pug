@@ -1,0 +1,248 @@
+extends ../../layouts/default.pug
+
+block styles
+  link(rel="stylesheet" href="/client/css/profile.css")
+
+block main
+  -
+    const u = currentUser || null;
+    const displayName = (u && u.display_name) || (user && user.name) || 'Học viên';
+    const email = (u && u.email) || '';
+    const phone = (u && u.phone) || '';
+    const rawSemester = (u && u.current_semester) ? String(u.current_semester).trim() : '';
+    const accountType = (u && u.account_type) || (user && user.plan) || 'Tài khoản cá nhân';
+    const status = (u && u.status) || 'ACTIVE';
+    const avatarUrl = (u && u.avatar_url) || '';
+    const initials = displayName
+      .trim()
+      .split(/\s+/)
+      .slice(-2)
+      .map((w) => w[0])
+      .join('')
+      .toUpperCase() || 'U';
+    const vnDateOpts = { timeZone: 'Asia/Ho_Chi_Minh', day: '2-digit', month: '2-digit', year: 'numeric' };
+    const vnDateTimeOpts = {
+      timeZone: 'Asia/Ho_Chi_Minh',
+      day: '2-digit',
+      month: '2-digit',
+      year: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit',
+    };
+    const joinedAt = u && u.created_at ? new Date(u.created_at).toLocaleDateString('vi-VN', vnDateOpts) : 'Chưa cập nhật';
+    const lastLogin = u && u.last_login_at ? new Date(u.last_login_at).toLocaleString('vi-VN', vnDateTimeOpts) : 'Chưa ghi nhận';
+
+  section#profile-page.prof-page(data-logged-in=(u ? 'true' : 'false'))
+    //- 1. Header chuẩn Dashboard test03
+    header.prof-head
+      .prof-head__titles
+        h1.prof-head__title Thông tin cá nhân
+        p.prof-head__sub Quản lý thông tin danh tính tài khoản của bạn trên hệ thống.
+      .prof-head__actions
+        a.prof-btn.prof-btn--outline(href="/settings")
+          i(data-lucide="sliders-horizontal" aria-hidden="true")
+          span Cài đặt học tập
+
+    .prof-grid
+      //- CỘT TRÁI: Thẻ hồ sơ danh tính (Indigo #5B47E0)
+      aside.prof-card.prof-card--identity
+        .prof-banner(aria-hidden="true")
+        .prof-avatar-wrap
+          img#prof-avatar-img.prof-avatar(
+            src=avatarUrl
+            alt=displayName
+            hidden=(!avatarUrl)
+          )
+          span#prof-avatar-fallback.prof-avatar.prof-avatar--initials(hidden=Boolean(avatarUrl))= initials
+          span.prof-status-dot(
+            class=(status === 'ACTIVE' ? 'is-active' : 'is-locked')
+            title=(status === 'ACTIVE' ? 'Tài khoản đang hoạt động' : 'Tài khoản đang bị khóa')
+          )
+
+        .prof-identity
+          h2#prof-card-name.prof-name= displayName
+          p#prof-card-email.prof-email= email || 'Chưa đăng nhập tài khoản'
+          .prof-badges
+            span.prof-pill.prof-pill--indigo= accountType
+            span.prof-pill(class=(status === 'ACTIVE' ? 'prof-pill--emerald' : 'prof-pill--rose'))= status === 'ACTIVE' ? 'Đang hoạt động' : 'Đang khóa'
+
+        dl.prof-meta-list
+          .prof-meta-row
+            dt
+              i(data-lucide="calendar" aria-hidden="true")
+              span Học kỳ hiện tại
+            dd#prof-meta-semester(class=(!rawSemester ? 'is-muted' : ''))= rawSemester || 'Chưa chọn học kỳ'
+          .prof-meta-row
+            dt
+              i(data-lucide="phone" aria-hidden="true")
+              span Số điện thoại
+            dd#prof-meta-phone(class=(!phone ? 'is-muted' : ''))= phone || 'Chưa cập nhật'
+          .prof-meta-row
+            dt
+              i(data-lucide="calendar-check" aria-hidden="true")
+              span Tham gia từ
+            dd.num-tabular= joinedAt
+          .prof-meta-row
+            dt
+              i(data-lucide="log-in" aria-hidden="true")
+              span Đăng nhập gần nhất
+            dd.num-tabular= lastLogin
+
+      //- CỘT PHẢI: 3 Card xếp tầng sạch gọn
+      .prof-right-col
+        //- CARD 1: Form chỉnh sửa danh tính (Indigo)
+        article.prof-card.prof-card--panel.prof-card--indigo
+          header.prof-panel__head
+            span.prof-panel__ico.prof-panel__ico--indigo(aria-hidden="true")
+              i(data-lucide="user-pen")
+            div
+              h2.prof-panel__title Chỉnh sửa thông tin danh tính
+              p.prof-panel__sub Tên hiển thị, học kỳ và số điện thoại sẽ đồng bộ ngay lên Header &amp; Sidebar.
+
+          if !u
+            .prof-guest-notice(role="note")
+              i(data-lucide="info" aria-hidden="true")
+              div
+                strong Bạn chưa đăng nhập tài khoản học viên.
+                p Đăng nhập để xem và lưu thông tin hồ sơ cá nhân của bạn.
+              a.prof-btn.prof-btn--primary.prof-btn--sm(href="/login") Đăng nhập ngay
+
+          form#profile-edit-form.prof-form(novalidate)
+            .prof-form-grid
+              .prof-field
+                label.prof-label(for="prof-input-name")
+                  | Tên hiển thị 
+                  span.prof-req *
+                input#prof-input-name.prof-input(
+                  type="text"
+                  name="displayName"
+                  value=(u ? displayName : '')
+                  maxlength="150"
+                  placeholder="Nhập tên hiển thị của bạn"
+                  required
+                  disabled=(!u)
+                )
+                span#err-displayName.prof-field-error(hidden role="alert")
+
+              .prof-field
+                label.prof-label(for="prof-input-email")
+                  | Email đăng nhập 
+                  span.prof-readonly-tag Chỉ đọc
+                input#prof-input-email.prof-input(
+                  type="email"
+                  value=email
+                  placeholder="Chưa có email"
+                  readonly
+                  disabled
+                )
+                span.prof-field-hint Email là định danh duy nhất nên không thể thay đổi.
+
+              .prof-field
+                label.prof-label(for="prof-input-semester") Học kỳ hiện tại
+                input#prof-input-semester.prof-input(
+                  type="text"
+                  name="currentSemester"
+                  value=rawSemester
+                  maxlength="100"
+                  list="semester-suggestions"
+                  placeholder="Chọn học kỳ hiện tại"
+                  disabled=(!u)
+                )
+                datalist#semester-suggestions
+                  option(value="Học kỳ I, 2026 – 2027")
+                  option(value="Học kỳ II, 2026 – 2027")
+                  option(value="Học kỳ Hè, 2026")
+                span#err-currentSemester.prof-field-error(hidden role="alert")
+
+              .prof-field
+                label.prof-label(for="prof-input-phone") Số điện thoại
+                input#prof-input-phone.prof-input(
+                  type="tel"
+                  name="phone"
+                  value=phone
+                  maxlength="20"
+                  placeholder="VD: 0912 345 678"
+                  disabled=(!u)
+                )
+                span#err-phone.prof-field-error(hidden role="alert")
+
+            .prof-field
+              .prof-label-row
+                label.prof-label(for="prof-input-avatar") Đường dẫn ảnh đại diện (URL tùy chọn)
+                if u
+                  button#prof-clear-avatar.prof-text-btn(type="button" hidden=(!avatarUrl)) Dùng chữ cái đầu
+              input#prof-input-avatar.prof-input(
+                type="url"
+                name="avatarUrl"
+                value=avatarUrl
+                maxlength="500"
+                placeholder="https://example.com/avatar.jpg"
+                disabled=(!u)
+              )
+              span.prof-field-hint Xem trước trực tiếp trên ảnh đại diện bên trái. Để trống để dùng chữ cái đầu.
+              span#err-avatarUrl.prof-field-error(hidden role="alert")
+
+            .prof-form-foot
+              span.prof-account-meta Loại tài khoản: 
+                strong= accountType
+              button#prof-save-btn.prof-btn.prof-btn--primary(type="submit" disabled=(!u))
+                i(data-lucide="save" aria-hidden="true")
+                span Lưu thông tin
+
+        //- CARD 2: Tóm tắt học tập chỉ đọc (Emerald #059669)
+        article.prof-card.prof-card--panel.prof-card--emerald(aria-busy="true" id="prof-study-card")
+          header.prof-panel__head.prof-panel__head--between
+            .prof-panel__lead
+              span.prof-panel__ico.prof-panel__ico--emerald(aria-hidden="true")
+                i(data-lucide="bar-chart-3")
+              div
+                h2.prof-panel__title Tóm tắt học tập
+                p.prof-panel__sub Số liệu tổng hợp chỉ đọc từ không gian học tập của bạn.
+            a.prof-panel__link(href="/statistics")
+              span Xem thống kê chi tiết
+              i(data-lucide="arrow-right" aria-hidden="true")
+
+          #prof-stats-error.prof-stats-error(hidden role="alert")
+            span Không thể tải tóm tắt học tập.
+            button#prof-stats-retry.prof-btn.prof-btn--outline.prof-btn--sm(type="button") Thử lại
+
+          #prof-stats-grid.prof-stats-4
+            .prof-stat-tile.metric.metric--violet.is-zero
+              span#prof-stat-subjects.metric__value(aria-label="0 môn học") 0
+              span.metric__label Môn học
+            .prof-stat-tile.metric.metric--sky.is-zero
+              span#prof-stat-docs.metric__value(aria-label="0 tài liệu") 0
+              span.metric__label Tài liệu
+            .prof-stat-tile.metric.metric--emerald.is-zero
+              span#prof-stat-hours.metric__value(aria-label="0 giờ học")
+                span.metric__num 0
+                span.metric__unit giờ
+              span.metric__label Tổng giờ học
+            .prof-stat-tile.metric.metric--amber.is-zero
+              span#prof-stat-streak.metric__value(aria-label="0 ngày chuỗi học")
+                span.metric__num 0
+                span.metric__unit ngày
+              span.metric__label Chuỗi ngày học
+
+        //- CARD 3: Bảo mật tài khoản (Amber #D97706)
+        article.prof-card.prof-card--panel.prof-card--amber
+          header.prof-panel__head
+            span.prof-panel__ico.prof-panel__ico--amber(aria-hidden="true")
+              i(data-lucide="shield-check")
+            div
+              h2.prof-panel__title Bảo mật tài khoản
+              p.prof-panel__sub Đặt lại mật khẩu an toàn thông qua mã xác thực OTP gửi tới email đăng ký.
+
+          .prof-security-row
+            div
+              strong.prof-security__title Đặt lại mật khẩu qua OTP email
+              p.prof-security__desc Hệ thống hiện sử dụng luồng xác thực OTP 6 chữ số gửi về email để đảm bảo an toàn tài khoản.
+            a.prof-btn.prof-btn--outline(href="/forgot-password")
+              i(data-lucide="key-round" aria-hidden="true")
+              span Đặt lại mật khẩu
+
+    //- Toast phản hồi
+    #prof-toast.prof-toast(hidden role="status" aria-live="polite")
+
+block scripts
+  script(src="/client/js/profile.js")
