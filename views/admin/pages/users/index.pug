@@ -1,0 +1,66 @@
+extends ../../layouts/default.pug
+include ../../mixins/adm-components.pug
+
+block main
+  section.adm-page-stack(data-admin-page="users")
+    .adm-kpi-grid.adm-kpi-grid--4
+      +adm-kpi({ icon: 'users', tone: 'violet', valId: 'usr-stat-total', label: 'Học viên hiện có', primary: true })
+      +adm-kpi({ icon: 'user-check', tone: 'emerald', valId: 'usr-stat-active', label: 'Đang hoạt động (ACTIVE)' })
+      +adm-kpi({ icon: 'user-x', tone: 'amber', valId: 'usr-stat-locked', label: 'Đang bị khóa (LOCKED)' })
+      +adm-kpi({ icon: 'trash-2', tone: 'rose', valId: 'usr-stat-deleted', label: 'Đã xóa mềm' })
+
+    article.adm-card
+      header.adm-card__head
+        div
+          h2.adm-card__title
+            i(data-lucide="users" aria-hidden="true")
+            span Quản lý tài khoản Học viên (users)
+          p.adm-card__sub Chỉ hiển thị thông tin tài khoản (không truy cập nội dung tài liệu hay lịch sử chat cá nhân).
+        .adm-filter-bar
+          .adm-tabs(role="tablist" aria-label="Nhóm tài khoản học viên")
+            button.adm-tab.is-active.js-usr-tab(type="button" role="tab" aria-selected="true" data-deleted="exclude") Đang tồn tại
+            button.adm-tab.js-usr-tab(type="button" role="tab" aria-selected="false" data-deleted="only") Đã xóa mềm
+          input#usr-q.adm-input(type="search" placeholder="Tìm email, tên, SĐT...")
+          select#usr-status.adm-select(aria-label="Trạng thái")
+            option(value="") Tất cả trạng thái
+            option(value="ACTIVE") Hoạt động (ACTIVE)
+            option(value="LOCKED") Đang khóa (LOCKED)
+          button#usr-filter-btn.adm-btn.adm-btn--primary(type="button") Lọc
+
+      .adm-table-wrap
+        table.adm-table
+          thead
+            tr
+              th ID
+              th Học viên &amp; Email
+              th Học kỳ / Loại TK
+              th Trạng thái
+              th Đăng nhập gần nhất
+              th Ngày tạo
+              th Thao tác
+          tbody#usr-tbody
+            tr
+              td(colspan="7")
+                .adm-skeleton-bar
+      #usr-pager.adm-pager
+
+    //- Modal đặt lại mật khẩu học viên
+    #usr-pw-modal.adm-modal-backdrop(hidden)
+      .adm-modal.adm-modal--sm(role="dialog" aria-modal="true" aria-labelledby="usr-pw-title")
+        header.adm-modal__head
+          h3#usr-pw-title.adm-card__title Đặt lại mật khẩu học viên
+          button#usr-pw-close.adm-icon-btn(type="button" aria-label="Đóng")
+            i(data-lucide="x" aria-hidden="true")
+        .adm-modal__body
+          label.adm-field
+            span Mật khẩu mới (tối thiểu 6 ký tự)
+            input#usr-pw-input.adm-input(type="password" autocomplete="new-password" placeholder="Nhập mật khẩu mới...")
+          .adm-alert.adm-alert--info
+            i(data-lucide="info" aria-hidden="true")
+            span Mật khẩu sẽ được băm an toàn bằng bcrypt và không bao giờ lưu vào nhật ký kiểm toán.
+        footer.adm-modal__foot
+          button#usr-pw-cancel.adm-btn.adm-btn--outline(type="button") Hủy
+          button#usr-pw-submit.adm-btn.adm-btn--primary(type="button") Lưu mật khẩu mới
+
+block scripts
+  script(src="/admin/js/admin-pages.js")

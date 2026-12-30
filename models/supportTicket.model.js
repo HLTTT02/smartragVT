@@ -91,38 +91,58 @@ const SupportTicketModel = {
     };
   },
 
-  async list({ status, category, q, page = 1, limit = 20 } = {}) {
+  async list({ status, category, fromDate, toDate, q, page = 1, limit = 20 } = {}) {
     const conditions = [];
     const params = [];
 
     if (status) {
       params.push(status);
-      conditions.push(`status = $${params.length}`);
+      conditions.push(`t.status = $${params.length}`);
     }
     if (category) {
       params.push(category);
-      conditions.push(`category = $${params.length}`);
+      conditions.push(`t.category = $${params.length}`);
+    }
+    if (fromDate) {
+      params.push(fromDate);
+      conditions.push(`(t.created_at AT TIME ZONE 'Asia/Ho_Chi_Minh')::date >= $${params.length}::date`);
+    }
+    if (toDate) {
+      params.push(toDate);
+      conditions.push(`(t.created_at AT TIME ZONE 'Asia/Ho_Chi_Minh')::date <= $${params.length}::date`);
     }
     if (q) {
       params.push(`%${q}%`);
-      conditions.push(`(subject ILIKE $${params.length} OR description ILIKE $${params.length})`);
+      conditions.push(
+        `(t.subject ILIKE $${params.length} OR t.description ILIKE $${params.length} OR COALESCE(u.email, '') ILIKE $${params.length})`
+      );
     }
 
     const whereClause = conditions.length ? `WHERE ${conditions.join(' AND ')}` : '';
     const offset = (page - 1) * limit;
 
     const [countRes, statusCountsRes, dataRes] = await Promise.all([
-      pool.query(`SELECT COUNT(*)::int AS total FROM support_tickets ${whereClause}`, params),
       pool.query(
-        `SELECT status, COUNT(*)::int AS cnt FROM support_tickets GROUP BY status`
+        `SELECT COUNT(*)::int AS total
+         FROM support_tickets t
+         LEFT JOIN users u ON u.id = t.user_id
+         ${whereClause}`,
+        params
       ),
+      pool.query(`SELECT status, COUNT(*)::int AS cnt FROM support_tickets GROUP BY status`),
       pool.query(
-        `SELECT id, category, subject, description, status, admin_reply, created_at, resolved_at
-         FROM support_tickets
+        `SELECT t.id, t.user_id, t.category, t.subject, t.description, t.status,
+                t.admin_reply, t.handled_by, t.created_at, t.resolved_at,
+                u.display_name AS user_name, u.email AS user_email, u.deleted_at AS user_deleted_at,
+                a.full_name AS handler_name, a.username AS handler_username, a.deleted_at AS handler_deleted_at
+         FROM support_tickets t
+         LEFT JOIN users u ON u.id = t.user_id
+         LEFT JOIN admins a ON a.id = t.handled_by
          ${whereClause}
          ORDER BY
-           CASE status WHEN 'OPEN' THEN 1 WHEN 'IN_PROGRESS' THEN 2 ELSE 3 END,
-           created_at DESC
+           CASE t.status WHEN 'OPEN' THEN 1 WHEN 'IN_PROGRESS' THEN 2 ELSE 3 END,
+           CASE WHEN t.status IN ('OPEN', 'IN_PROGRESS') THEN t.created_at END ASC,
+           t.created_at DESC
          LIMIT $${params.length + 1} OFFSET $${params.length + 2}`,
         [...params, limit, offset]
       ),

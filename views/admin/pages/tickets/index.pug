@@ -1,0 +1,53 @@
+extends ../../layouts/default.pug
+include ../../mixins/adm-components.pug
+
+block main
+  section.adm-page-stack(data-admin-page="tickets")
+    .adm-kpi-grid
+      +adm-kpi({ icon: 'inbox', tone: 'amber', valId: 'tk-open', label: 'Phiếu mới mở (OPEN)', primary: true })
+      +adm-kpi({ icon: 'clock', tone: 'sky', valId: 'tk-progress', label: 'Đang xử lý (IN_PROGRESS)' })
+      +adm-kpi({ icon: 'check-circle-2', tone: 'emerald', valId: 'tk-resolved', label: 'Đã giải quyết (RESOLVED)' })
+
+    article.adm-card
+      header.adm-card__head
+        div
+          h2.adm-card__title
+            i(data-lucide="life-buoy" aria-hidden="true")
+            span Danh sách phiếu hỗ trợ (support_tickets)
+          p.adm-card__sub Sắp xếp mặc định ưu tiên phiếu chưa xử lý cũ nhất lên trước. Bấm "Xử lý" để mở ngăn phản hồi bên phải.
+        .adm-filter-bar
+          input#tk-q.adm-input(type="search" placeholder="Tìm tiêu đề, nội dung, email..." style="min-width:200px;")
+          select#tk-status.adm-select(aria-label="Trạng thái")
+            option(value="") Tất cả trạng thái
+            option(value="OPEN") Mới mở (OPEN)
+            option(value="IN_PROGRESS") Đang xử lý (IN_PROGRESS)
+            option(value="RESOLVED") Đã giải quyết (RESOLVED)
+          select#tk-category.adm-select(aria-label="Danh mục")
+            option(value="") Tất cả danh mục
+            option(value="BUG") Báo lỗi (BUG)
+            option(value="AI_QUALITY") Chất lượng AI
+            option(value="ACCOUNT") Tài khoản
+            option(value="OTHER") Khác
+          input#tk-from.adm-input(type="date" aria-label="Từ ngày")
+          input#tk-to.adm-input(type="date" aria-label="Đến ngày")
+          button#tk-filter-btn.adm-btn.adm-btn--primary(type="button") Lọc
+
+      .adm-table-wrap
+        table.adm-table
+          thead
+            tr
+              th ID
+              th Tiêu đề &amp; Người gửi
+              th Danh mục
+              th Trạng thái
+              th Người xử lý
+              th Ngày gửi
+              th Thao tác
+          tbody#tk-tbody
+            tr
+              td(colspan="7")
+                .adm-skeleton-bar
+      #tk-pager.adm-pager
+
+block scripts
+  script(src="/admin/js/admin-pages.js")

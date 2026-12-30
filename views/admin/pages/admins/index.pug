@@ -1,0 +1,88 @@
+extends ../../layouts/default.pug
+
+block main
+  section.adm-page-stack(data-admin-page="admins" data-current-admin-id=(admin && admin.id ? admin.id : ''))
+    article.adm-card
+      header.adm-card__head
+        div
+          h2.adm-card__title
+            i(data-lucide="user-cog" aria-hidden="true")
+            span Quản lý tài khoản Quản trị viên (admins)
+          p.adm-card__sub Tài khoản tạo mới tự động bắt buộc đổi mật khẩu lần đầu (must_change_password = TRUE). Không thể tự khóa chính mình hoặc khóa Admin hoạt động cuối cùng.
+        .adm-filter-bar
+          input#adm-q.adm-input(type="search" placeholder="Tìm username, họ tên, email...")
+          select#adm-status.adm-select(aria-label="Trạng thái")
+            option(value="") Tất cả trạng thái
+            option(value="ACTIVE") Hoạt động (ACTIVE)
+            option(value="LOCKED") Đang khóa (LOCKED)
+          button#adm-filter-btn.adm-btn.adm-btn--outline(type="button") Lọc
+          button#adm-open-create.adm-btn.adm-btn--primary(type="button")
+            i(data-lucide="user-plus" aria-hidden="true")
+            span Thêm Admin
+
+      .adm-table-wrap
+        table.adm-table
+          thead
+            tr
+              th ID
+              th Tên đăng nhập &amp; Họ tên
+              th Email / Phòng ban
+              th Trạng thái &amp; Bảo mật
+              th Đăng nhập gần nhất
+              th Thao tác
+          tbody#adm-tbody
+            tr
+              td(colspan="6")
+                .adm-skeleton-bar
+      #adm-pager.adm-pager
+
+    //- Modal thêm Admin mới
+    #adm-create-modal.adm-modal-backdrop(hidden)
+      .adm-modal.adm-modal--sm(role="dialog" aria-modal="true" aria-labelledby="adm-create-title")
+        header.adm-modal__head
+          h3#adm-create-title.adm-card__title Thêm tài khoản Quản trị mới
+          button#adm-create-close.adm-icon-btn(type="button" aria-label="Đóng")
+            i(data-lucide="x" aria-hidden="true")
+        form#adm-create-form.adm-modal__body(novalidate)
+          label.adm-field
+            span Tên đăng nhập *
+            input#new-adm-username.adm-input(type="text" required placeholder="VD: admin0003")
+          label.adm-field
+            span Họ và tên *
+            input#new-adm-fullname.adm-input(type="text" required placeholder="VD: Nguyễn Văn Quản Trị")
+          label.adm-field
+            span Phòng ban
+            input#new-adm-dept.adm-input(type="text" value="Quản trị hệ thống" placeholder="VD: Vận hành & AI")
+          label.adm-field
+            span Email (tùy chọn)
+            input#new-adm-email.adm-input(type="email" placeholder="admin0003@smartrag.local")
+          label.adm-field
+            span Mật khẩu ban đầu (tối thiểu 6 ký tự) *
+            input#new-adm-password.adm-input(type="password" autocomplete="new-password" required placeholder="Nhập mật khẩu ban đầu...")
+          .adm-alert.adm-alert--info
+            i(data-lucide="shield-alert" aria-hidden="true")
+            span Tài khoản mới sẽ bắt buộc đổi mật khẩu ngay ở lần đăng nhập đầu tiên. Mật khẩu không được ghi vào audit log.
+        footer.adm-modal__foot
+          button#adm-create-cancel.adm-btn.adm-btn--outline(type="button") Hủy
+          button#adm-create-submit.adm-btn.adm-btn--primary(type="button") Tạo tài khoản
+
+    //- Modal đặt lại mật khẩu Admin
+    #adm-pw-modal.adm-modal-backdrop(hidden)
+      .adm-modal.adm-modal--sm(role="dialog" aria-modal="true" aria-labelledby="adm-pw-title")
+        header.adm-modal__head
+          h3#adm-pw-title.adm-card__title Đặt lại mật khẩu quản trị
+          button#adm-pw-close.adm-icon-btn(type="button" aria-label="Đóng")
+            i(data-lucide="x" aria-hidden="true")
+        .adm-modal__body
+          label.adm-field
+            span Mật khẩu mới (tối thiểu 6 ký tự)
+            input#adm-pw-input.adm-input(type="password" autocomplete="new-password" placeholder="Nhập mật khẩu mới...")
+          .adm-alert.adm-alert--warn
+            i(data-lucide="alert-triangle" aria-hidden="true")
+            span Nếu đặt lại mật khẩu cho quản trị viên khác, họ sẽ bị yêu cầu đổi mật khẩu ở lần đăng nhập tiếp theo.
+        footer.adm-modal__foot
+          button#adm-pw-cancel.adm-btn.adm-btn--outline(type="button") Hủy
+          button#adm-pw-submit.adm-btn.adm-btn--primary(type="button") Lưu mật khẩu mới
+
+block scripts
+  script(src="/admin/js/admin-pages.js")
