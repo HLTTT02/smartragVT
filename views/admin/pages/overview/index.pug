@@ -1,0 +1,71 @@
+extends ../../layouts/default.pug
+include ../../mixins/adm-components.pug
+
+block main
+  section.adm-page-stack(data-admin-page="overview")
+    //- 4 KPI chính từ dữ liệu thật (Asia/Ho_Chi_Minh)
+    .adm-kpi-grid.adm-kpi-grid--4
+      +adm-kpi({ icon: 'users', tone: 'violet', valId: 'ov-users-active', label: 'Học viên hoạt động', hintId: 'ov-users-sub', hint: 'Đang tải...' })
+      +adm-kpi({ icon: 'file-warning', tone: 'rose', valId: 'ov-docs-failed', label: 'Tài liệu lỗi (FAILED)', hintId: 'ov-docs-sub', hint: 'Đang tải...', primary: true })
+      +adm-kpi({ icon: 'cpu', tone: 'amber', valId: 'ov-ai-err-rate', label: 'Tỷ lệ lỗi AI (24h)', hintId: 'ov-ai-sub', hint: 'Đang tải...' })
+      +adm-kpi({ icon: 'life-buoy', tone: 'sky', valId: 'ov-tickets-open', label: 'Phiếu hỗ trợ đang mở', hintId: 'ov-tickets-sub', hint: 'Đang tải...' })
+
+    //- Khối "Cần xử lý ngay" (3 cột Desktop)
+    .adm-grid-3
+      article.adm-card
+        header.adm-card__head
+          div
+            h2.adm-card__title
+              i(data-lucide="file-x-2" aria-hidden="true")
+              span Tài liệu FAILED mới nhất
+            p.adm-card__sub Cần kiểm tra error_message hoặc re-index.
+          a.adm-btn.adm-btn--soft.adm-btn--sm(href="/admin/documents?status=FAILED") Xem tất cả
+        #ov-failed-docs.adm-issue-list
+          .adm-skeleton-bar
+
+      article.adm-card
+        header.adm-card__head
+          div
+            h2.adm-card__title
+              i(data-lucide="clock-alert" aria-hidden="true")
+              span Phiếu OPEN lâu nhất
+            p.adm-card__sub Ưu tiên phản hồi sớm theo thứ tự gửi.
+          a.adm-btn.adm-btn--soft.adm-btn--sm(href="/admin/tickets?status=OPEN") Xử lý ngay
+        #ov-open-tickets.adm-issue-list
+          .adm-skeleton-bar
+
+      article.adm-card
+        header.adm-card__head
+          div
+            h2.adm-card__title
+              i(data-lucide="alert-octagon" aria-hidden="true")
+              span Lỗi AI gần đây
+            p.adm-card__sub Các lời gọi LLM/Embedding trả trạng thái ERROR.
+          a.adm-btn.adm-btn--soft.adm-btn--sm(href="/admin/ai-logs?status=ERROR") Nhật ký AI
+        #ov-ai-errors.adm-issue-list
+          .adm-skeleton-bar
+
+    //- Nhật ký kiểm toán gần đây
+    article.adm-card
+      header.adm-card__head
+        div
+          h2.adm-card__title
+            i(data-lucide="scroll-text" aria-hidden="true")
+            span Hoạt động quản trị gần đây
+          p.adm-card__sub Lưu vết các thao tác thay đổi hệ thống (Asia/Ho_Chi_Minh).
+        a.adm-btn.adm-btn--outline.adm-btn--sm(href="/admin/audit-logs") Nhật ký kiểm toán
+      .adm-table-wrap
+        table.adm-table
+          thead
+            tr
+              th Thời gian
+              th Hành động
+              th Đối tượng
+              th Quản trị viên
+          tbody#ov-audit-tbody
+            tr
+              td(colspan="4")
+                .adm-skeleton-bar
+
+block scripts
+  script(src="/admin/js/admin-pages.js")

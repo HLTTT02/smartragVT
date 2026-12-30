@@ -1,0 +1,54 @@
+extends ../../layouts/default.pug
+
+block main
+  section.adm-page-stack(data-admin-page="documents")
+    article.adm-card
+      header.adm-card__head
+        div
+          h2.adm-card__title
+            i(data-lucide="file-text" aria-hidden="true")
+            span Quản lý Tài liệu &amp; Pipeline RAG
+          p.adm-card__sub Giám sát trạng thái trích xuất, xem error_message kỹ thuật, chạy re-index hoặc xóa mềm (không hiển thị nội dung tài liệu học viên).
+        .adm-filter-bar
+          input#doc-q.adm-input(type="search" placeholder="Tìm tiêu đề, môn, email học viên..." style="min-width:220px;")
+          select#doc-status.adm-select(aria-label="Lọc trạng thái RAG")
+            option(value="") Tất cả trạng thái
+            option(value="INDEXED") Đã lập chỉ mục (INDEXED)
+            option(value="PENDING") Đang chờ (PENDING)
+            option(value="PROCESSING") Đang xử lý (PROCESSING)
+            option(value="FAILED") Lỗi RAG (FAILED)
+          select#doc-type.adm-select(aria-label="Lọc loại tài liệu")
+            option(value="") Tất cả loại
+            option(value="PDF") PDF
+            option(value="NOTE") Ghi chú (NOTE)
+            option(value="EXERCISE") Bài tập (EXERCISE)
+          input#doc-from.adm-input(type="date" aria-label="Từ ngày")
+          input#doc-to.adm-input(type="date" aria-label="Đến ngày")
+          label.adm-check-label
+            input#doc-include-deleted(type="checkbox")
+            span Hiện thùng rác
+          button#doc-search-btn.adm-btn.adm-btn--primary(type="button")
+            i(data-lucide="search" aria-hidden="true")
+            span Lọc
+
+      .adm-table-wrap
+        table.adm-table
+          thead
+            tr
+              th ID
+              th Tài liệu &amp; Môn học
+              th Học viên
+              th Loại
+              th Trạng thái RAG
+              th Trang / Dung lượng
+              th Ngày tạo
+              th Thao tác
+          tbody#doc-tbody
+            tr
+              td(colspan="8")
+                .adm-skeleton-bar
+
+      #doc-pager.adm-pager
+
+block scripts
+  script(src="/admin/js/admin-pages.js")
