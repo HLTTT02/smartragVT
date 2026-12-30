@@ -1,10 +1,14 @@
-article.card.reminder-card
-  .reminder-card__body
-    span.reminder-card__icon
-      span.material-symbols-outlined(aria-hidden="true") notifications
-    h3.card-title= dueFlashcardsCount > 0 ? "Đến giờ ôn tập rồi!" : "Chưa có thẻ cần ôn"
-    p.reminder-card__desc= `${dueFlashcardsCount || 0} flashcard đang chờ bạn.`
+article.sub-panel.sub-panel--reminder
+  header.sub-panel__head
+    .sub-panel__lead
+      span#sub-rem-icon.sub-panel__ico.sub-panel__ico--pink.metric-icon--inactive(aria-hidden="true")
+        i(data-lucide="layers")
+      div
+        h3#sub-rem-title.sub-panel__title Nhắc ôn Flashcard
+        p#sub-rem-desc.sub-panel__sub
+          span#sub-rem-count.inline-num.inline-num--pink 0
+          |  thẻ đang chờ ôn hôm nay.
 
-  button.btn.btn--soft.reminder-card__action(type="button")
+  a.sub-btn.sub-btn--pink-soft.sub-reminder__cta(href="/documents/flashcards")
     span Ôn tập ngay
-    span.material-symbols-outlined(aria-hidden="true") arrow_forward
+    i(data-lucide="arrow-right" aria-hidden="true")

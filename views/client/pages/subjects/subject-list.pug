@@ -1,23 +1,31 @@
-.subjects-grid__left.card.subject-list-card
-  header.subject-list-card__header
-    div
-      h2.card-title Môn của bạn
-      p#subject-count-subtitle.card-subtitle 0 môn học
-    button#open-add-modal-btn.btn.btn--outline(type="button") + Thêm môn học
+article.sub-panel.sub-panel--subjects.subjects-grid__left
+  header.sub-panel__head
+    .sub-panel__lead
+      span.sub-panel__ico.sub-panel__ico--indigo(aria-hidden="true")
+        i(data-lucide="book-open")
+      div
+        h2.sub-panel__title Môn của bạn
+        p#subject-count-subtitle.sub-panel__sub Đang tải danh sách môn học...
+    label.sub-search
+      i(data-lucide="search" aria-hidden="true")
+      span.sr-only Tìm môn học theo tên
+      input#subject-search-input.sub-search__input(type="search" placeholder="Lọc nhanh tên môn...")
 
-  #subject-filters.subject-filters
-    button.filter-pill.is-active(type="button" data-filter="all")
-      | Tất cả · 
-      span#count-all 0
-    button.filter-pill(type="button" data-filter="not_started")
-      | Chưa học · 
-      span#count-not-started 0
-    button.filter-pill(type="button" data-filter="active")
-      | Đang học · 
-      span#count-active 0
-    button.filter-pill(type="button" data-filter="completed")
-      | Đã hoàn thành · 
-      span#count-completed 0
+  #subject-filters.subject-filters(role="tablist" aria-label="Lọc trạng thái môn học")
+    button.filter-pill.is-active(type="button" role="tab" aria-selected="true" data-filter="all")
+      span Tất cả
+      span#count-all.filter-pill__count.num-tabular 0
+    button.filter-pill(type="button" role="tab" aria-selected="false" data-filter="not_started")
+      span Chưa học
+      span#count-not-started.filter-pill__count.num-tabular 0
+    button.filter-pill(type="button" role="tab" aria-selected="false" data-filter="active")
+      span Đang học
+      span#count-active.filter-pill__count.num-tabular 0
+    button.filter-pill(type="button" role="tab" aria-selected="false" data-filter="completed")
+      span Đã hoàn thành
+      span#count-completed.filter-pill__count.num-tabular 0
 
   #subjects-list.subjects-list
-    //- Render động qua subjects.js từ PostgreSQL (/api/subjects)
+    .sub-skel.sub-skel--row
+    .sub-skel.sub-skel--row
+    .sub-skel.sub-skel--row

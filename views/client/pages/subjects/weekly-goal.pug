@@ -1,12 +1,16 @@
-article.card.weekly-goal-card
-  header.weekly-goal__header
-    h3.card-title Mục tiêu tuần này
-    span.badge-pill.badge-pill--violet= weeklyGoal ? weeklyGoal.dateRange : "Tuần này"
+article.sub-panel.sub-panel--goal
+  header.sub-panel__head
+    .sub-panel__lead
+      span.sub-panel__ico.sub-panel__ico--emerald(aria-hidden="true")
+        i(data-lucide="target")
+      div
+        h3.sub-panel__title Mục tiêu tuần này
+        p#sub-wg-sub.sub-panel__sub Đang tải dữ liệu...
+    span#sub-wg-pct.pct-chip.pct-chip--zero(aria-label="0 phần trăm")
+      | 0
+      span.pct-chip__sym %
 
-  .weekly-goal__progress
-    .weekly-goal__stats
-      p.weekly-goal__value= weeklyGoal ? `${weeklyGoal.completedHours} / ${weeklyGoal.targetHours} giờ` : "0 / 0 giờ"
-      span.badge-pill.badge-pill--amber= weeklyGoal ? `${weeklyGoal.percent}%` : "0%"
-    +progress-segments(weeklyGoal ? weeklyGoal.completedHours : 0, weeklyGoal && weeklyGoal.targetHours > 0 ? weeklyGoal.targetHours : 8, "Tiến độ mục tiêu tuần này")
+  .sub-goal__track
+    #sub-wg-fill.sub-goal__fill.metric-bar-fill.is-zero(style="width: 0%")
 
-  p.card-subtitle= weeklyGoal ? weeklyGoal.subtitle : "Chưa có dữ liệu học tập tuần này"
+  p#sub-wg-foot.sub-goal__foot Đồng bộ từ lịch sử học tập &amp; mục tiêu cá nhân của bạn.
