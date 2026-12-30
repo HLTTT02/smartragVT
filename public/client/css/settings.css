@@ -8,11 +8,11 @@
 .settings-page {
   display: flex;
   flex-direction: column;
-  gap: 18px;
-  max-width: 940px;
+  gap: 14px;
+  max-width: 1280px;
   width: 100%;
   margin: 0 auto;
-  padding-bottom: 84px;
+  padding-bottom: 72px;
 }
 
 /* 1. Header */
@@ -112,21 +112,39 @@
 .set-error__left { display: flex; align-items: center; gap: 10px; }
 .set-error__left svg { width: 18px; height: 18px; flex-shrink: 0; }
 
-/* 2. Cards Stack */
+/* 2. Bento 2-col Grid (vừa gọn khung hình Desktop 1280px+) */
 .set-cards {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+  align-items: stretch;
+}
+
+@media (min-width: 1024px) {
+  .set-cards {
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+  }
+}
+
+.set-col-left {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 14px;
+  min-width: 0;
+}
+
+.set-col-right {
+  height: 100%;
 }
 
 .set-card {
   background: var(--color-card);
   border: 1px solid var(--color-border);
-  border-radius: 16px;
-  padding: 20px 22px;
+  border-radius: 15px;
+  padding: 16px 18px;
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 13px;
   box-shadow: var(--shadow-sm);
 }
 
