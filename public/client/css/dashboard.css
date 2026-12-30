@@ -1,9 +1,11 @@
 /* ==========================================================================
-   DASHBOARD V2 (testFE-02) — AI-Native Desktop-First Layout
-   - Primary: var(--color-primary) (#5B47E0)
-   - Canvas trung tính: var(--color-background) (#F6F6FA)
-   - AI Accent: var(--color-accent) (#0891B2) chỉ dùng cho thành phần AI
-   - Full Light + Dark Mode, Skeleton Loading, Empty & Error States
+   DASHBOARD V2 (test03) — Đồng bộ màu theo chức năng dự án
+   - Tài liệu / Học tiếp: Xanh lam (#0284C7)
+   - Môn học / Tóm tắt: Tím Indigo (#5B47E0)
+   - Flashcard SM-2: Hồng (#DB2777)
+   - Chuỗi ngày học / Quiz / Gợi ý: Cam (#D97706)
+   - Mục tiêu tuần / Sơ đồ tư duy: Xanh ngọc (#059669)
+   - Hỏi đáp AI RAG: Cyan (#0891B2)
    ========================================================================== */
 
 .dash-v2 {
@@ -126,7 +128,7 @@
   flex-shrink: 0;
 }
 
-/* 2. HERO SPOTLIGHT: HỌC TIẾP NGAY */
+/* 2. HERO SPOTLIGHT: HỌC TIẾP NGAY (tông Xanh dương Tài liệu + Indigo) */
 .dash-hero {
   position: relative;
   display: grid;
@@ -134,22 +136,10 @@
   gap: 18px;
   padding: 22px 24px;
   border-radius: 18px;
-  background: linear-gradient(135deg, #1E1B39 0%, #2D2468 58%, #4736B8 100%);
+  background: linear-gradient(135deg, #0F2544 0%, #1D4ED8 58%, #0284C7 100%);
   color: #FFFFFF;
-  box-shadow: 0 14px 36px rgba(30, 27, 57, 0.18);
+  box-shadow: 0 14px 34px rgba(15, 37, 68, 0.18);
   overflow: hidden;
-}
-
-.dash-hero::after {
-  content: '';
-  position: absolute;
-  top: -70px;
-  right: -60px;
-  width: 260px;
-  height: 260px;
-  border-radius: 50%;
-  background: radial-gradient(circle, rgba(8, 145, 178, 0.34) 0%, rgba(8, 145, 178, 0) 70%);
-  pointer-events: none;
 }
 
 @media (min-width: 1024px) {
@@ -182,8 +172,8 @@
   gap: 6px;
   padding: 4px 10px;
   border-radius: 9999px;
-  background: rgba(255, 255, 255, 0.14);
-  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(255, 255, 255, 0.16);
+  border: 1px solid rgba(255, 255, 255, 0.24);
   font-size: 11.5px;
   font-weight: 700;
   letter-spacing: 0.04em;
@@ -199,9 +189,9 @@
 .dash-hero__type-pill {
   padding: 4px 9px;
   border-radius: 9999px;
-  background: rgba(8, 145, 178, 0.28);
-  border: 1px solid rgba(103, 232, 249, 0.35);
-  color: #CFFAFE;
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  color: #E0F2FE;
   font-size: 11.5px;
   font-weight: 700;
 }
@@ -218,7 +208,7 @@
 .dash-hero__meta {
   margin: 4px 0 0;
   font-size: 13.5px;
-  color: rgba(255, 255, 255, 0.78);
+  color: rgba(255, 255, 255, 0.82);
 }
 
 .dash-hero__progress {
@@ -233,21 +223,21 @@
   align-items: center;
   justify-content: space-between;
   font-size: 12.5px;
-  color: rgba(255, 255, 255, 0.86);
+  color: rgba(255, 255, 255, 0.9);
   font-variant-numeric: tabular-nums;
 }
 
 .dash-hero__track {
   height: 7px;
   border-radius: 9999px;
-  background: rgba(255, 255, 255, 0.18);
+  background: rgba(255, 255, 255, 0.22);
   overflow: hidden;
 }
 
 .dash-hero__fill {
   height: 100%;
   border-radius: 9999px;
-  background: linear-gradient(90deg, #38BDF8 0%, #22D3EE 100%);
+  background: #FFFFFF;
   transition: width 0.4s ease;
 }
 
@@ -266,7 +256,7 @@
   padding: 10px 18px;
   border-radius: 10px;
   background: #FFFFFF;
-  color: #1E1B39;
+  color: #0F2544;
   font-size: 13.5px;
   font-weight: 700;
   transition: transform 0.14s ease, box-shadow 0.16s ease;
@@ -274,7 +264,7 @@
 
 .dash-hero__cta:hover {
   transform: translateY(-1px);
-  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.22);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
 }
 
 .dash-hero__cta svg {
@@ -282,26 +272,35 @@
   height: 16px;
 }
 
-.dash-hero__ai-chip {
+.dash-hero__chip {
   display: inline-flex;
   align-items: center;
   gap: 5px;
   padding: 8px 12px;
   border-radius: 9px;
-  background: rgba(8, 145, 178, 0.22);
-  border: 1px solid rgba(103, 232, 249, 0.34);
-  color: #ECFEFF;
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  color: #FFFFFF;
   font-size: 12.5px;
   font-weight: 600;
   transition: background-color 0.15s ease, border-color 0.15s ease;
 }
 
-.dash-hero__ai-chip:hover {
-  background: rgba(8, 145, 178, 0.42);
-  border-color: rgba(165, 243, 252, 0.6);
+.dash-hero__chip:hover {
+  background: rgba(255, 255, 255, 0.24);
+  border-color: rgba(255, 255, 255, 0.42);
 }
 
-.dash-hero__ai-chip svg {
+.dash-hero__chip--ai {
+  background: rgba(8, 145, 178, 0.34);
+  border-color: rgba(165, 243, 252, 0.45);
+}
+
+.dash-hero__chip--ai:hover {
+  background: rgba(8, 145, 178, 0.54);
+}
+
+.dash-hero__chip svg {
   width: 14px;
   height: 14px;
 }
@@ -315,8 +314,8 @@
   gap: 10px;
   padding: 14px 16px;
   border-radius: 14px;
-  background: rgba(255, 255, 255, 0.09);
-  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.16);
   backdrop-filter: blur(8px);
   min-width: 0;
 }
@@ -329,7 +328,7 @@
   font-weight: 700;
   letter-spacing: 0.03em;
   text-transform: uppercase;
-  color: rgba(255, 255, 255, 0.78);
+  color: rgba(255, 255, 255, 0.82);
 }
 
 .dash-hero__all-link {
@@ -340,7 +339,7 @@
   letter-spacing: 0;
   font-size: 12.5px;
   font-weight: 600;
-  color: #A5F3FC;
+  color: #E0F2FE;
 }
 
 .dash-hero__all-link:hover {
@@ -365,15 +364,15 @@
   gap: 10px;
   padding: 9px 11px;
   border-radius: 10px;
-  background: rgba(255, 255, 255, 0.08);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.09);
+  border: 1px solid rgba(255, 255, 255, 0.12);
   color: #FFFFFF;
   transition: background-color 0.15s ease, border-color 0.15s ease;
 }
 
 .dash-recent-item:hover {
-  background: rgba(255, 255, 255, 0.16);
-  border-color: rgba(255, 255, 255, 0.25);
+  background: rgba(255, 255, 255, 0.18);
+  border-color: rgba(255, 255, 255, 0.28);
 }
 
 .dash-recent-item__info {
@@ -393,7 +392,7 @@
 
 .dash-recent-item__meta {
   font-size: 12px;
-  color: rgba(255, 255, 255, 0.72);
+  color: rgba(255, 255, 255, 0.76);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -407,7 +406,7 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  background: rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.16);
   color: #FFFFFF;
 }
 
@@ -418,12 +417,12 @@
 
 .dash-hero-empty {
   font-size: 13px;
-  color: rgba(255, 255, 255, 0.78);
+  color: rgba(255, 255, 255, 0.82);
   line-height: 1.5;
   padding: 6px 0;
 }
 
-/* 3. 3 KPI CARDS */
+/* 3. 3 KPI CARDS — ĐỒNG BỘ MÀU CHỨC NĂNG */
 .dash-kpis-3 {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -448,14 +447,18 @@
   transition: border-color 0.16s ease, box-shadow 0.16s ease;
 }
 
-.dash-kpi:hover {
-  border-color: rgba(91, 71, 224, 0.3);
-  box-shadow: var(--shadow-md);
+.dash-kpi--pink {
+  border-top: 3px solid #DB2777;
+}
+.dash-kpi--amber {
+  border-top: 3px solid #D97706;
+}
+.dash-kpi--indigo {
+  border-top: 3px solid var(--color-primary);
 }
 
-.dash-kpi--primary {
-  border-color: rgba(190, 24, 93, 0.24);
-  background: linear-gradient(180deg, rgba(252, 231, 243, 0.35) 0%, var(--color-card) 48%);
+.dash-kpi:hover {
+  box-shadow: var(--shadow-md);
 }
 
 .dash-kpi__top {
@@ -518,28 +521,7 @@
   gap: 3px;
 }
 
-/* 4. LOWER 2-COLUMN WORKSPACE */
-.dash-lower {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 16px;
-  align-items: start;
-}
-
-@media (min-width: 1024px) {
-  .dash-lower {
-    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
-  }
-}
-
-.dash-lower__main,
-.dash-lower__side {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  min-width: 0;
-}
-
+/* Shared Panel Card */
 .dash-panel {
   background: var(--color-card);
   border: 1px solid var(--color-border);
@@ -552,16 +534,13 @@
   min-width: 0;
 }
 
-.dash-panel--ai {
-  border-color: rgba(8, 145, 178, 0.28);
-  background: linear-gradient(180deg, rgba(224, 242, 254, 0.34) 0%, var(--color-card) 42%);
-}
-
-.dash-panel__head {
+.dash-panel__head,
+.dash-ai-bar__head {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
   gap: 12px;
+  flex-wrap: wrap;
 }
 
 .dash-panel__lead {
@@ -587,7 +566,6 @@
 }
 
 .dash-panel__ico--indigo { background: var(--color-muted); color: var(--color-primary); }
-.dash-panel__ico--cyan { background: var(--color-accent-soft); color: var(--color-accent); }
 .dash-panel__ico--emerald { background: #ECFDF5; color: #059669; }
 .dash-panel__ico--amber { background: #FEF3C7; color: #B45309; }
 
@@ -624,89 +602,122 @@
   height: 14px;
 }
 
-/* AI Badge & 5 AI Tools Grid (Cyan #0891B2) */
-.dash-ai-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 4px 10px;
-  border-radius: 9999px;
-  background: var(--color-accent-soft);
-  color: var(--color-accent);
-  font-size: 11.5px;
-  font-weight: 700;
-  white-space: nowrap;
-}
-
-.dash-ai-badge svg {
-  width: 13px;
-  height: 13px;
-}
-
-.dash-ai-grid {
+/* 4. 5 CÔNG CỤ ÔN TẬP AI — FULL HÀNG NGANG, MÀU ĐỒNG BỘ TỪNG CHỨC NĂNG */
+.dash-ai-strip {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
+  gap: 12px;
 }
 
 @media (min-width: 768px) {
-  .dash-ai-grid {
+  .dash-ai-strip {
     grid-template-columns: repeat(5, minmax(0, 1fr));
   }
 }
 
 .dash-ai-tile {
   display: flex;
-  flex-direction: column;
-  gap: 6px;
-  padding: 12px;
-  border-radius: 12px;
+  align-items: center;
+  gap: 11px;
+  padding: 13px 14px;
+  border-radius: 13px;
   background: var(--color-background);
   border: 1px solid var(--color-border);
-  transition: border-color 0.16s ease, background-color 0.16s ease, transform 0.14s ease;
+  transition: border-color 0.16s ease, background-color 0.16s ease, transform 0.14s ease, box-shadow 0.16s ease;
+  min-width: 0;
 }
 
 .dash-ai-tile:hover {
-  border-color: var(--color-accent);
   background: var(--color-card);
   transform: translateY(-2px);
-  box-shadow: 0 6px 16px rgba(8, 145, 178, 0.12);
+  box-shadow: var(--shadow-md);
 }
 
 .dash-ai-tile__ico {
-  width: 32px;
-  height: 32px;
-  border-radius: 9px;
-  background: var(--color-accent-soft);
-  color: var(--color-accent);
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  flex-shrink: 0;
 }
 
 .dash-ai-tile__ico svg {
-  width: 16px;
-  height: 16px;
+  width: 18px;
+  height: 18px;
+}
+
+.dash-ai-tile__text {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
 }
 
 .dash-ai-tile__name {
-  font-size: 13px;
+  font-size: 13.5px;
   font-weight: 700;
   color: var(--color-foreground);
-  line-height: 1.25;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .dash-ai-tile__desc {
-  font-size: 11.5px;
+  font-size: 12px;
   color: var(--color-muted-foreground);
-  line-height: 1.35;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
-/* Subjects Progress List */
-.dash-subjects-list {
+/* Màu chức năng riêng cho từng công cụ */
+.dash-ai-tile--violet .dash-ai-tile__ico { background: #EEEBFD; color: #5B47E0; }
+.dash-ai-tile--violet:hover { border-color: #5B47E0; }
+
+.dash-ai-tile--cyan .dash-ai-tile__ico { background: #E0F2FE; color: #0891B2; }
+.dash-ai-tile--cyan:hover { border-color: #0891B2; }
+
+.dash-ai-tile--amber .dash-ai-tile__ico { background: #FEF3C7; color: #D97706; }
+.dash-ai-tile--amber:hover { border-color: #D97706; }
+
+.dash-ai-tile--pink .dash-ai-tile__ico { background: #FCE7F3; color: #DB2777; }
+.dash-ai-tile--pink:hover { border-color: #DB2777; }
+
+.dash-ai-tile--emerald .dash-ai-tile__ico { background: #ECFDF5; color: #059669; }
+.dash-ai-tile--emerald:hover { border-color: #059669; }
+
+/* 5. HAI KHUNG BẰNG CHIỀU CAO: TIẾN ĐỘ MÔN HỌC (4 môn) & GỢI Ý HÔM NAY */
+.dash-equal-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  align-items: stretch;
+}
+
+@media (min-width: 1024px) {
+  .dash-equal-row {
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  }
+}
+
+.dash-panel--subjects {
+  border-top: 3px solid var(--color-primary);
+  height: 100%;
+}
+
+.dash-panel--alerts {
+  border-top: 3px solid #D97706;
+  height: 100%;
+}
+
+.dash-subjects-list,
+.dash-alerts-list {
   display: flex;
   flex-direction: column;
-  gap: 9px;
+  gap: 10px;
+  flex: 1;
 }
 
 .dash-sub-row {
@@ -722,7 +733,7 @@
 }
 
 .dash-sub-row:hover {
-  border-color: rgba(91, 71, 224, 0.35);
+  border-color: rgba(91, 71, 224, 0.4);
   background: var(--color-card);
 }
 
@@ -779,7 +790,7 @@
 }
 
 .dash-sub-row__bar {
-  width: 82px;
+  width: 86px;
   height: 7px;
   border-radius: 9999px;
   background: var(--color-border);
@@ -793,83 +804,13 @@
   background: var(--color-primary);
 }
 
-/* Weekly Goal + 7-Day Chart */
-.dash-goal-track {
-  height: 9px;
-  border-radius: 9999px;
-  background: var(--color-background);
-  border: 1px solid var(--color-border);
-  overflow: hidden;
-}
-
-.dash-goal-fill {
-  height: 100%;
-  border-radius: 9999px;
-  background: linear-gradient(90deg, #10B981 0%, #059669 100%);
-}
-
-.dash-week-chart {
-  display: grid;
-  grid-template-columns: repeat(7, minmax(0, 1fr));
-  gap: 8px;
-  height: 118px;
-  padding-top: 12px;
-  align-items: end;
-}
-
-.dash-bar-col {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 6px;
-  height: 100%;
-}
-
-.dash-bar-wrap {
-  flex: 1;
-  width: 100%;
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
-  position: relative;
-}
-
-.dash-bar {
-  width: 24px;
-  max-width: 100%;
-  min-height: 6px;
-  border-radius: 6px 6px 3px 3px;
-  background: #D9D3FA;
-  transition: height 0.35s ease, background-color 0.15s ease;
-}
-
-.dash-bar.is-today {
-  background: var(--color-primary);
-}
-
-.dash-bar-col:hover .dash-bar {
-  filter: brightness(0.95);
-}
-
-.dash-bar-lbl {
-  font-size: 11.5px;
-  font-weight: 600;
-  color: var(--color-muted-foreground);
-}
-
-/* Alerts List (Lucide icons, zero emoji) */
-.dash-alerts-list {
-  display: flex;
-  flex-direction: column;
-  gap: 9px;
-}
-
+/* Alerts List (căng đều khớp chiều cao khung Tiến độ môn học) */
 .dash-alert-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  padding: 11px 13px;
+  padding: 12px 14px;
   border-radius: 12px;
   font-size: 13px;
   font-weight: 600;
@@ -889,8 +830,8 @@
 }
 
 .dash-alert-row__left svg {
-  width: 16px;
-  height: 16px;
+  width: 17px;
+  height: 17px;
   flex-shrink: 0;
 }
 
@@ -908,16 +849,112 @@
   height: 13px;
 }
 
-.dash-alert-row--violet { background: var(--color-muted); border-color: rgba(91, 71, 224, 0.2); color: #3D2CB8; }
-.dash-alert-row--pink   { background: #FFF1F2; border-color: #FECDD3; color: #9F1239; }
+.dash-alert-row--pink   { background: #FCE7F3; border-color: #FBCFE8; color: #9D174D; }
+.dash-alert-row--rose   { background: #FFF1F2; border-color: #FECDD3; color: #9F1239; }
 .dash-alert-row--amber  { background: #FFFBEB; border-color: #FDE68A; color: #92400E; }
 .dash-alert-row--mint   { background: #ECFDF5; border-color: #A7F3D0; color: #065F46; }
+
+/* 6. MỤC TIÊU TUẦN NÀY (ngang gọn, tông Xanh ngọc) */
+.dash-goal-wide {
+  border-top: 3px solid #059669;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 18px;
+  align-items: center;
+}
+
+@media (min-width: 1024px) {
+  .dash-goal-wide {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr);
+  }
+}
+
+.dash-goal-wide__info {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.dash-goal-wide__bar-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.dash-goal-wide__meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--color-muted-foreground);
+}
+
+.dash-goal-track {
+  height: 9px;
+  border-radius: 9999px;
+  background: var(--color-background);
+  border: 1px solid var(--color-border);
+  overflow: hidden;
+}
+
+.dash-goal-fill {
+  height: 100%;
+  border-radius: 9999px;
+  background: linear-gradient(90deg, #10B981 0%, #059669 100%);
+}
+
+.dash-week-chart {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 10px;
+  height: 104px;
+  padding-top: 8px;
+  align-items: end;
+}
+
+.dash-bar-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  height: 100%;
+}
+
+.dash-bar-wrap {
+  flex: 1;
+  width: 100%;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.dash-bar {
+  width: 28px;
+  max-width: 100%;
+  min-height: 6px;
+  border-radius: 6px 6px 3px 3px;
+  background: #A7F3D0;
+  transition: height 0.35s ease, background-color 0.15s ease;
+}
+
+.dash-bar.is-today {
+  background: #059669;
+}
+
+.dash-bar-lbl {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--color-muted-foreground);
+}
 
 /* Empty state */
 .dash-empty-box {
   display: flex;
   flex-direction: column;
   align-items: center;
+  justify-content: center;
+  flex: 1;
   gap: 8px;
   padding: 22px 16px;
   border-radius: 12px;
@@ -952,7 +989,7 @@
 .dash-skel--line  { width: 52%; height: 16px; }
 .dash-skel--bar   { width: 65%; height: 36px; margin-top: 4px; }
 .dash-skel--row   { width: 100%; height: 52px; }
-.dash-skel--chart { grid-column: 1 / -1; width: 100%; height: 96px; }
+.dash-skel--chart { grid-column: 1 / -1; width: 100%; height: 88px; }
 
 /* ==========================================================================
    DARK MODE (100% coverage, WCAG AA)
@@ -963,29 +1000,24 @@ html[data-theme='dark'] .dash-v2-error {
   color: #FDA4AF;
 }
 
-html[data-theme='dark'] .dash-kpi--primary {
-  border-color: rgba(244, 114, 182, 0.3);
-  background: linear-gradient(180deg, rgba(244, 114, 182, 0.12) 0%, var(--color-card) 48%);
-}
-
 html[data-theme='dark'] .dash-kpi__icon--pink { background: rgba(244, 114, 182, 0.18); color: #F472B6; }
 html[data-theme='dark'] .dash-kpi__icon--amber { background: rgba(251, 191, 36, 0.18); color: #FBBF24; }
 html[data-theme='dark'] .dash-kpi__quick { color: #F472B6; }
 
-html[data-theme='dark'] .dash-panel--ai {
-  border-color: rgba(34, 211, 238, 0.3);
-  background: linear-gradient(180deg, rgba(34, 211, 238, 0.1) 0%, var(--color-card) 42%);
-}
-
 html[data-theme='dark'] .dash-panel__ico--emerald { background: rgba(52, 211, 153, 0.16); color: #34D399; }
 html[data-theme='dark'] .dash-panel__ico--amber { background: rgba(251, 191, 36, 0.16); color: #FBBF24; }
 
-html[data-theme='dark'] .dash-bar {
-  background: #363252;
-}
+html[data-theme='dark'] .dash-ai-tile--violet .dash-ai-tile__ico { background: rgba(124, 105, 239, 0.2); color: #A79BFF; }
+html[data-theme='dark'] .dash-ai-tile--cyan .dash-ai-tile__ico { background: rgba(34, 211, 238, 0.18); color: #22D3EE; }
+html[data-theme='dark'] .dash-ai-tile--amber .dash-ai-tile__ico { background: rgba(251, 191, 36, 0.18); color: #FBBF24; }
+html[data-theme='dark'] .dash-ai-tile--pink .dash-ai-tile__ico { background: rgba(244, 114, 182, 0.18); color: #F472B6; }
+html[data-theme='dark'] .dash-ai-tile--emerald .dash-ai-tile__ico { background: rgba(52, 211, 153, 0.18); color: #34D399; }
 
-html[data-theme='dark'] .dash-alert-row--violet { background: rgba(124, 105, 239, 0.18); border-color: rgba(167, 155, 255, 0.28); color: #DDD6FE; }
-html[data-theme='dark'] .dash-alert-row--pink   { background: rgba(225, 29, 72, 0.16); border-color: rgba(251, 113, 133, 0.3); color: #FDA4AF; }
+html[data-theme='dark'] .dash-bar { background: rgba(52, 211, 153, 0.28); }
+html[data-theme='dark'] .dash-bar.is-today { background: #34D399; }
+
+html[data-theme='dark'] .dash-alert-row--pink   { background: rgba(244, 114, 182, 0.16); border-color: rgba(244, 114, 182, 0.3); color: #FBCFE8; }
+html[data-theme='dark'] .dash-alert-row--rose   { background: rgba(225, 29, 72, 0.16); border-color: rgba(251, 113, 133, 0.3); color: #FDA4AF; }
 html[data-theme='dark'] .dash-alert-row--amber  { background: rgba(217, 119, 6, 0.18); border-color: rgba(251, 191, 36, 0.3); color: #FDE68A; }
 html[data-theme='dark'] .dash-alert-row--mint   { background: rgba(5, 150, 105, 0.18); border-color: rgba(52, 211, 153, 0.3); color: #6EE7B7; }
 
@@ -996,7 +1028,7 @@ html[data-theme='dark'] .dash-alert-row--mint   { background: rgba(5, 150, 105, 
   }
   .dash-v2-btn,
   .dash-hero__cta,
-  .dash-hero__ai-chip {
+  .dash-hero__chip {
     min-height: 44px;
   }
   .dash-sub-row__bar {

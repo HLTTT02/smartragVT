@@ -27,19 +27,19 @@
         <div>
           <div class="dash-hero__badges">
             <span class="dash-hero__eyebrow">
-              <i data-lucide="sparkles" aria-hidden="true"></i>
-              <span>Bắt đầu học cùng AI</span>
+              <i data-lucide="book-open" aria-hidden="true"></i>
+              <span>Bắt đầu học tập</span>
             </span>
           </div>
           <h2 class="dash-hero__title" style="margin-top:10px;">Tải tài liệu đầu tiên để kích hoạt không gian học tập</h2>
-          <p class="dash-hero__meta">Hệ thống sẽ tự động lập chỉ mục PDF / ghi chú để bạn đọc, tóm tắt, hỏi đáp RAG và tạo Flashcard SM-2.</p>
+          <p class="dash-hero__meta">Hệ thống sẽ tự động lập chỉ mục PDF / ghi chú để bạn đọc, tóm tắt, hỏi đáp và tạo Flashcard SM-2.</p>
         </div>
         <div class="dash-hero__cta-row">
           <a class="dash-hero__cta" href="/documents">
             <i data-lucide="upload" aria-hidden="true"></i>
             <span>Tải tài liệu ngay</span>
           </a>
-          <a class="dash-hero__ai-chip" href="/subjects">
+          <a class="dash-hero__chip" href="/subjects">
             <i data-lucide="book-open" aria-hidden="true"></i>
             <span>Tạo môn học mới</span>
           </a>
@@ -85,15 +85,15 @@
           <span>Đọc tiếp trang ${lastPage}</span>
           <i data-lucide="arrow-right" aria-hidden="true"></i>
         </a>
-        <a class="dash-hero__ai-chip" href="/documents/${primary.id}/qa">
+        <a class="dash-hero__chip dash-hero__chip--ai" href="/documents/${primary.id}/qa">
           <i data-lucide="message-square-text" aria-hidden="true"></i>
           <span>Hỏi đáp AI</span>
         </a>
-        <a class="dash-hero__ai-chip" href="/documents/${primary.id}/summary">
-          <i data-lucide="sparkles" aria-hidden="true"></i>
+        <a class="dash-hero__chip" href="/documents/${primary.id}/summary">
+          <i data-lucide="file-text" aria-hidden="true"></i>
           <span>Tóm tắt</span>
         </a>
-        <a class="dash-hero__ai-chip" href="/documents/${primary.id}/flashcards">
+        <a class="dash-hero__chip" href="/documents/${primary.id}/flashcards">
           <i data-lucide="layers" aria-hidden="true"></i>
           <span>Flashcard</span>
         </a>
@@ -175,41 +175,64 @@
         kpis.avgQuizScore !== null ? `Quiz TB: ${kpis.avgQuizScore}%` : 'Quiz TB: Chưa có'
       );
 
-      // 3. Mục tiêu tuần + Biểu đồ 7 ngày
-      const goalHours = (weeklyGoal.goalMinutes / 60).toFixed(1).replace(/\.0$/, '');
-      const goalSubEl = document.getElementById('dash-goal-sub');
-      if (goalSubEl) {
-        goalSubEl.innerHTML = `${M.fractionHtml(weeklyGoal.studiedMinutes, weeklyGoal.goalMinutes, 'phút')} (${escapeHtml(goalHours)} giờ/tuần)`;
-      }
-      M.applyPctChip(document.getElementById('dash-goal-pct'), weeklyGoal.percent);
-      M.applyProgressBar(document.getElementById('dash-goal-fill'), weeklyGoal.percent);
+      // 3. Tiến độ môn học — CHỈ HIỂN THỊ 4 MÔN HỌC GẦN NHẤT
+      const listEl = document.getElementById('dash-subjects-list');
+      const sortedRecentSubjects = [...(Array.isArray(subjects) ? subjects : [])]
+        .sort((a, b) => {
+          const ta = new Date(a.last_studied_at || a.created_at || 0).getTime();
+          const tb = new Date(b.last_studied_at || b.created_at || 0).getTime();
+          return tb - ta || Number(b.id) - Number(a.id);
+        })
+        .slice(0, 4);
 
-      const chartEl = document.getElementById('dash-week-chart');
-      if (chartEl && Array.isArray(weeklyGoal.days)) {
-        const maxMin = Math.max(15, ...weeklyGoal.days.map((d) => d.minutes || 0));
-        chartEl.innerHTML = weeklyGoal.days
-          .map((d, idx) => {
-            const pct = Math.max(8, Math.round(((d.minutes || 0) / maxMin) * 100));
-            const isToday = idx === weeklyGoal.days.length - 1;
-            return `
-              <div class="dash-bar-col" title="${escapeHtml(d.date)}: ${d.minutes} phút">
-                <div class="dash-bar-wrap">
-                  <div class="dash-bar${isToday ? ' is-today' : ''}" style="height: ${pct}%"></div>
-                </div>
-                <span class="dash-bar-lbl">${escapeHtml(d.label)}</span>
-              </div>
-            `;
-          })
-          .join('');
+      setText(
+        'dash-recent-sub',
+        sortedRecentSubjects.length
+          ? `Hiển thị ${sortedRecentSubjects.length} / ${M.formatNumber(kpis.totalSubjects)} môn gần nhất`
+          : 'Chưa có môn học nào trong không gian học tập'
+      );
+      if (listEl) {
+        if (!sortedRecentSubjects.length) {
+          listEl.innerHTML = `
+            <div class="dash-empty-box">
+              <i data-lucide="book-plus" aria-hidden="true"></i>
+              <span>Chưa có môn học nào. Hãy tạo môn học đầu tiên để tổ chức tài liệu.</span>
+              <a class="dash-v2-btn dash-v2-btn--outline dash-v2-btn--sm" href="/subjects">Tạo môn học</a>
+            </div>
+          `;
+        } else {
+          listEl.innerHTML = sortedRecentSubjects
+            .map((r) => {
+              const icon = r.icon === '</>' ? 'code-2' : r.icon || 'book-open';
+              const pct = Math.max(0, Math.min(100, Number(r.progress) || 0));
+              const barZero = pct <= 0 ? ' is-zero' : '';
+              return `
+                <a class="dash-sub-row" href="/subjects">
+                  <div class="dash-sub-row__left">
+                    <span class="dash-sub-row__ico"><i data-lucide="${escapeHtml(icon)}" aria-hidden="true"></i></span>
+                    <div class="dash-sub-row__text">
+                      <span class="dash-sub-row__name">${escapeHtml(r.name)}</span>
+                      <span class="dash-sub-row__meta">${M.formatNumber(r.document_count || 0)} tài liệu · ${M.fractionHtml(r.completed_chapters || 0, r.chapter_count || 0, 'chương')}</span>
+                    </div>
+                  </div>
+                  <div class="dash-sub-row__prog">
+                    <div class="dash-sub-row__bar"><span class="metric-bar-fill${barZero}" style="width: ${pct}%"></span></div>
+                    ${M.pctChipHtml(pct)}
+                  </div>
+                </a>
+              `;
+            })
+            .join('');
+        }
       }
 
-      // 4. Gợi ý ôn tập hôm nay (100% Lucide icons, không emoji)
+      // 4. Gợi ý ôn tập hôm nay (bằng chiều cao Tiến độ môn học, 100% Lucide icons)
       const alertsEl = document.getElementById('dash-alerts-list');
       if (alertsEl) {
         const items = [];
         if (alerts.dueFlashcards > 0) {
           items.push(`
-            <a class="dash-alert-row dash-alert-row--violet" href="/documents/flashcards">
+            <a class="dash-alert-row dash-alert-row--pink" href="/documents/flashcards">
               <span class="dash-alert-row__left">
                 <i data-lucide="layers" aria-hidden="true"></i>
                 <span>Có ${M.inlineNumHtml(alerts.dueFlashcards, 'pink')} Flashcard đến hạn ôn hôm nay</span>
@@ -220,7 +243,7 @@
         }
         if (alerts.leechFlashcards > 0) {
           items.push(`
-            <a class="dash-alert-row dash-alert-row--pink" href="/documents/flashcards">
+            <a class="dash-alert-row dash-alert-row--rose" href="/documents/flashcards">
               <span class="dash-alert-row__left">
                 <i data-lucide="alert-triangle" aria-hidden="true"></i>
                 <span>${M.inlineNumHtml(alerts.leechFlashcards, 'pink')} thẻ hay quên (Leech) cần ôn lại</span>
@@ -254,47 +277,32 @@
         alertsEl.innerHTML = items.join('');
       }
 
-      // 5. Tiến độ môn học
-      const listEl = document.getElementById('dash-subjects-list');
-      setText(
-        'dash-recent-sub',
-        subjects.length
-          ? `${M.formatNumber(kpis.totalSubjects)} môn học · ${M.formatNumber(kpis.activeSubjects)} đang học`
-          : 'Chưa có môn học nào trong không gian học tập'
-      );
-      if (listEl) {
-        if (!subjects.length) {
-          listEl.innerHTML = `
-            <div class="dash-empty-box">
-              <i data-lucide="book-plus" aria-hidden="true"></i>
-              <span>Chưa có môn học nào. Hãy tạo môn học đầu tiên để tổ chức tài liệu.</span>
-              <a class="dash-v2-btn dash-v2-btn--outline dash-v2-btn--sm" href="/subjects">Tạo môn học</a>
-            </div>
-          `;
-        } else {
-          listEl.innerHTML = subjects
-            .map((r) => {
-              const icon = r.icon === '</>' ? 'code-2' : r.icon || 'book-open';
-              const pct = Math.max(0, Math.min(100, Number(r.progress) || 0));
-              const barZero = pct <= 0 ? ' is-zero' : '';
-              return `
-                <a class="dash-sub-row" href="/subjects">
-                  <div class="dash-sub-row__left">
-                    <span class="dash-sub-row__ico"><i data-lucide="${escapeHtml(icon)}" aria-hidden="true"></i></span>
-                    <div class="dash-sub-row__text">
-                      <span class="dash-sub-row__name">${escapeHtml(r.name)}</span>
-                      <span class="dash-sub-row__meta">${M.formatNumber(r.document_count || 0)} tài liệu · ${M.fractionHtml(r.completed_chapters || 0, r.chapter_count || 0, 'chương')}</span>
-                    </div>
-                  </div>
-                  <div class="dash-sub-row__prog">
-                    <div class="dash-sub-row__bar"><span class="metric-bar-fill${barZero}" style="width: ${pct}%"></span></div>
-                    ${M.pctChipHtml(pct)}
-                  </div>
-                </a>
-              `;
-            })
-            .join('');
-        }
+      // 5. Mục tiêu tuần + Biểu đồ 7 ngày
+      const goalHours = (weeklyGoal.goalMinutes / 60).toFixed(1).replace(/\.0$/, '');
+      const goalSubEl = document.getElementById('dash-goal-sub');
+      if (goalSubEl) {
+        goalSubEl.innerHTML = `${M.fractionHtml(weeklyGoal.studiedMinutes, weeklyGoal.goalMinutes, 'phút')} (${escapeHtml(goalHours)} giờ/tuần)`;
+      }
+      M.applyPctChip(document.getElementById('dash-goal-pct'), weeklyGoal.percent);
+      M.applyProgressBar(document.getElementById('dash-goal-fill'), weeklyGoal.percent);
+
+      const chartEl = document.getElementById('dash-week-chart');
+      if (chartEl && Array.isArray(weeklyGoal.days)) {
+        const maxMin = Math.max(15, ...weeklyGoal.days.map((d) => d.minutes || 0));
+        chartEl.innerHTML = weeklyGoal.days
+          .map((d, idx) => {
+            const pct = Math.max(8, Math.round(((d.minutes || 0) / maxMin) * 100));
+            const isToday = idx === weeklyGoal.days.length - 1;
+            return `
+              <div class="dash-bar-col" title="${escapeHtml(d.date)}: ${d.minutes} phút">
+                <div class="dash-bar-wrap">
+                  <div class="dash-bar${isToday ? ' is-today' : ''}" style="height: ${pct}%"></div>
+                </div>
+                <span class="dash-bar-lbl">${escapeHtml(d.label)}</span>
+              </div>
+            `;
+          })
+          .join('');
       }
 
       if (window.lucide) window.lucide.createIcons();
