@@ -1,0 +1,8 @@
+-- ROLLBACK MIGRATION 002
+BEGIN;
+
+ALTER TABLE documents
+    DROP COLUMN IF EXISTS mindmap_generated_at,
+    DROP COLUMN IF EXISTS mindmap_data;
+
+COMMIT;
