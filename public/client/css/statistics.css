@@ -13,11 +13,11 @@
   max-width: 1280px;
   min-width: 0;
   margin-inline: auto;
-  padding-inline: clamp(12px, 1.8vw, 24px);
-  padding-block: clamp(10px, 1.4vh, 18px);
+  padding-inline: clamp(12px, 1.8vw, 22px);
+  padding-block: 10px 14px;
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 10px;
   font-family: var(--font-body, 'Be Vietnam Pro', system-ui, -apple-system, sans-serif);
   color: var(--color-foreground, #1E1B39);
   overflow-x: clip;
@@ -26,7 +26,7 @@
 .stats-content {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 11px;
 }
 
 .sr-only {
@@ -223,25 +223,25 @@
 /* ---- 4 KPI Cards ---- */
 .stats-kpi-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  gap: 12px;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 10px;
 }
 
 .stat-tile {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
   background: var(--color-card, #FFFFFF);
   border: 1px solid var(--color-border, #ECEBF3);
-  border-radius: 14px;
-  padding: 14px 16px;
+  border-radius: 13px;
+  padding: 11px 14px;
   min-width: 0;
 }
 
 .stat-tile__icon {
-  width: 42px;
-  height: 42px;
-  border-radius: 12px;
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -312,12 +312,12 @@
 .stats-row {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 14px;
+  gap: 11px;
   align-items: stretch;
 }
 
 @media (min-width: 1024px) {
-  .stats-row--study { grid-template-columns: minmax(0, 1.6fr) minmax(0, 0.8fr); }
+  .stats-row--study { grid-template-columns: minmax(0, 1.65fr) minmax(0, 0.78fr); }
   .stats-row--equal { grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.95fr); }
   .stats-row--bottom { grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.3fr); }
 }
@@ -326,11 +326,11 @@
 .stats-card {
   background: var(--color-card, #FFFFFF);
   border: 1px solid var(--color-border, #ECEBF3);
-  border-radius: 16px;
-  padding: 16px 18px;
+  border-radius: 14px;
+  padding: 13px 16px;
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 9px;
   min-width: 0;
 }
 
@@ -462,15 +462,15 @@
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
-  min-height: 185px;
+  min-height: 152px;
 }
 
 .daily-stacked-chart {
   display: flex;
   align-items: flex-end;
-  gap: 6px;
-  height: 185px;
-  padding: 12px 4px 2px;
+  gap: 5px;
+  height: 152px;
+  padding: 8px 4px 2px;
   overflow-x: auto;
 }
 
@@ -535,9 +535,9 @@
 
 .goal-ring-wrap {
   position: relative;
-  width: 144px;
-  height: 144px;
-  margin: 2px auto;
+  width: 118px;
+  height: 118px;
+  margin: 0 auto;
 }
 
 .goal-ring-svg {
@@ -570,7 +570,7 @@
 }
 
 .goal-ring__pct {
-  font-size: 26px;
+  font-size: 22px;
   font-weight: 800;
   line-height: 1.1;
   font-variant-numeric: tabular-nums;
@@ -606,7 +606,7 @@
 /* ---- Quiz Line Chart (SVG) ---- */
 .quiz-line-wrap {
   width: 100%;
-  min-height: 185px;
+  min-height: 152px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -614,7 +614,7 @@
 
 .quiz-svg {
   width: 100%;
-  height: 185px;
+  height: 152px;
   overflow: visible;
 }
 
@@ -660,7 +660,7 @@
 .breakdown-list {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 7px;
 }
 
 .bar-row {
@@ -714,13 +714,13 @@
 }
 
 .fc-mini-box {
-  padding: 10px 12px;
-  border-radius: 12px;
+  padding: 8px 10px;
+  border-radius: 11px;
   border: 1px solid var(--color-border, #ECEBF3);
   background: var(--color-background, #F6F6FA);
   display: flex;
   align-items: flex-start;
-  gap: 9px;
+  gap: 8px;
 }
 
 .fc-mini-box__icon {
@@ -753,8 +753,8 @@
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  padding: 10px 12px;
-  border-radius: 12px;
+  padding: 8px 11px;
+  border-radius: 11px;
   background: var(--color-card, #FFFFFF);
   border: 1px solid var(--color-border, #ECEBF3);
 }
@@ -821,13 +821,13 @@
   text-transform: uppercase;
   letter-spacing: 0.03em;
   color: var(--color-muted-foreground, #5B5870);
-  padding: 8px 10px;
+  padding: 7px 9px;
   border-bottom: 1px solid var(--color-border, #ECEBF3);
   white-space: nowrap;
 }
 
 .stats-table td {
-  padding: 10px;
+  padding: 8px 9px;
   border-bottom: 1px solid var(--color-border, #ECEBF3);
   color: var(--color-foreground, #1E1B39);
   vertical-align: middle;
