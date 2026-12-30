@@ -1,86 +1,176 @@
 extends ../../layouts/default.pug
-include ../../mixins/box-head.pug
 
 block styles
-  link(rel="stylesheet" href="/css/dashboard.css")
+  link(rel="stylesheet" href="/client/css/dashboard.css")
 
 block main
-  section#tong-quan-content.dash-page
-    //- 1. Tiêu đề trang
-    +box-head("Tổng quan", "Theo dõi nhanh tiến độ học tập, môn học và tài liệu của bạn.")
+  section#tong-quan-content.dash-v2(aria-busy="true")
+    //- 1. Header gọn, thoáng, chuẩn Desktop-first
+    header.dash-v2__head
+      .dash-v2__title-wrap
+        h1.dash-v2__title Tổng quan học tập
+        p.dash-v2__sub Không gian điều phối tài liệu, tiến độ tuần và ôn tập AI của bạn.
+      .dash-v2__actions
+        a.dash-v2-btn.dash-v2-btn--outline(href="/documents")
+          i(data-lucide="upload" aria-hidden="true")
+          span Tải tài liệu
+        a.dash-v2-btn.dash-v2-btn--primary(href="/documents/flashcards")
+          i(data-lucide="sparkles" aria-hidden="true")
+          span Ôn Flashcard ngay
 
-    //- 2. Hàng thẻ thống kê nhanh (4 KPI từ DB thật /api/subjects)
-    section.dash-kpis
-      article.kpi-card.kpi-card--violet
-        span.kpi-card__icon(aria-hidden="true")
-          i(data-lucide="book-open")
-        .kpi-card__body
-          span#kpi-total-subjects.kpi-card__value 0
-          span.kpi-card__label Tổng số môn học
+    //- Trạng thái lỗi tải dữ liệu (có nút Thử lại)
+    #dash-error-banner.dash-v2-error(hidden role="alert")
+      .dash-v2-error__left
+        i(data-lucide="alert-circle" aria-hidden="true")
+        span#dash-error-text Không thể tải dữ liệu tổng quan. Vui lòng kiểm tra kết nối và thử lại.
+      button#dash-retry-btn.dash-v2-btn.dash-v2-btn--outline.dash-v2-btn--sm(type="button")
+        i(data-lucide="refresh-cw" aria-hidden="true")
+        span Thử lại
 
-      article.kpi-card.kpi-card--blue
-        span.kpi-card__icon(aria-hidden="true")
-          i(data-lucide="flame")
-        .kpi-card__body
-          span#kpi-active-subjects.kpi-card__value 0
-          span.kpi-card__label Môn đang học
-
-      article.kpi-card.kpi-card--amber
-        span.kpi-card__icon(aria-hidden="true")
-          i(data-lucide="clock-3")
-        .kpi-card__body
-          span#kpi-not-started.kpi-card__value 0
-          span.kpi-card__label Môn chưa học
-
-      article.kpi-card.kpi-card--emerald
-        span.kpi-card__icon(aria-hidden="true")
-          i(data-lucide="check-circle-2")
-        .kpi-card__body
-          span#kpi-completed-subjects.kpi-card__value 0
-          span.kpi-card__label Đã hoàn thành
-
-    //- 3. Lưới 2 cột: Môn học gần đây (trái) & Lối tắt học tập (phải)
-    section.dash-grid
-      article.dash-card.dash-recent-card
-        header.dash-card__head
-          div
-            h2.dash-card__title Môn học của bạn
-            p#dash-recent-sub.dash-card__sub Chưa có môn học nào
-          a.dash-link(href="/subjects")
-            span Xem tất cả
+    //- 2. HERO SPOTLIGHT: HỌC TIẾP NGAY (tâm điểm màn hình)
+    section#dash-hero-continue.dash-hero(aria-label="Học tiếp ngay")
+      //- Skeleton loading mặc định — JS thay bằng dữ liệu thật ngay khi nhận API
+      .dash-hero__main#dash-hero-main
+        .dash-skel.dash-skel--pill
+        .dash-skel.dash-skel--title
+        .dash-skel.dash-skel--line
+        .dash-skel.dash-skel--bar
+      aside.dash-hero__recent#dash-hero-recent
+        .dash-hero__recent-head
+          span Tài liệu mở gần đây
+          a.dash-hero__all-link(href="/documents")
+            span Thư viện
             i(data-lucide="arrow-right" aria-hidden="true")
+        #dash-recent-docs.dash-recent-list
+          .dash-skel.dash-skel--row
+          .dash-skel.dash-skel--row
 
-        #dash-subjects-list.dash-list
-          .dash-empty Chưa có môn học nào. Hãy vào mục Môn học để tạo môn đầu tiên.
+    //- 3. ĐÚNG 3 KPI TRỌNG TÂM
+    section.dash-kpis-3(aria-label="Chỉ số học tập chính")
+      //- KPI 1 (Ưu tiên thị giác #1): Thẻ cần ôn hôm nay
+      article.dash-kpi.dash-kpi--primary
+        .dash-kpi__top
+          span.dash-kpi__icon.dash-kpi__icon--pink(aria-hidden="true")
+            i(data-lucide="layers")
+          a.dash-kpi__quick(href="/documents/flashcards")
+            span Ôn ngay
+            i(data-lucide="arrow-up-right" aria-hidden="true")
+        .dash-kpi__body.metric.metric--pink.metric--primary.is-zero
+          span#kpi-due-fc.metric__value(aria-label="0 thẻ cần ôn hôm nay") 0
+          span.metric__label Thẻ cần ôn hôm nay
+          span#kpi-fc-goal.metric__hint 0/30 lượt hôm nay
 
-      .dash-side
-        article.dash-card.dash-quick-card
-          h2.dash-card__title Thao tác nhanh
-          p.dash-card__sub Truy cập nhanh các tính năng chính của SmartRag.
-          .dash-actions
-            a.quick-tile.quick-tile--violet(href="/subjects")
-              span.quick-tile__icon(aria-hidden="true")
-                i(data-lucide="plus-circle")
-              .quick-tile__text
-                span.quick-tile__title Quản lý môn học
-                span.quick-tile__desc Tạo môn mới và theo dõi tiến độ
-              i.quick-tile__arrow(data-lucide="chevron-right" aria-hidden="true")
+      //- KPI 2: Chuỗi ngày học & thời gian tuần
+      article.dash-kpi
+        .dash-kpi__top
+          span#kpi-streak-icon.dash-kpi__icon.dash-kpi__icon--amber.metric-icon--inactive(aria-hidden="true")
+            i(data-lucide="flame")
+          span.dash-kpi__tag Giờ Việt Nam
+        .dash-kpi__body.metric.metric--amber.is-zero
+          span#kpi-streak.metric__value(aria-label="0 ngày chuỗi học")
+            span.metric__num 0
+            span.metric__unit ngày
+          span.metric__label Chuỗi ngày học
+          span#kpi-week-hint.metric__hint 0 / 480 phút tuần này
 
-            a.quick-tile.quick-tile--amber(href="/documents")
-              span.quick-tile__icon(aria-hidden="true")
-                i(data-lucide="folder-up")
-              .quick-tile__text
-                span.quick-tile__title Thư viện tài liệu
-                span.quick-tile__desc Tải PDF, DOCX, MD và xem trước
-              i.quick-tile__arrow(data-lucide="chevron-right" aria-hidden="true")
+      //- KPI 3: Môn học, Tài liệu & Điểm Quiz
+      article.dash-kpi
+        .dash-kpi__top
+          span.dash-kpi__icon.dash-kpi__icon--indigo(aria-hidden="true")
+            i(data-lucide="graduation-cap")
+          span#kpi-quiz-pill.dash-kpi__pill Quiz TB: Chưa có
+        .dash-kpi__body.metric.metric--violet.is-zero
+          span#kpi-subjects.metric__value(aria-label="0 môn học") 0
+          span.metric__label Môn học đang quản lý
+          span#kpi-docs-sub.metric__hint 0 tài liệu · 0 đã lập chỉ mục
 
-            a.quick-tile.quick-tile--emerald(href="/statistics")
-              span.quick-tile__icon(aria-hidden="true")
-                i(data-lucide="bar-chart-3")
-              .quick-tile__text
-                span.quick-tile__title Thống kê &amp; Chương yếu
-                span.quick-tile__desc Xem phân tích tiến độ ôn tập
-              i.quick-tile__arrow(data-lucide="chevron-right" aria-hidden="true")
+    //- 4. KHU VỰC LÀM VIỆC PHÍA DƯỚI (2 cột gọn thoáng)
+    section.dash-lower
+      .dash-lower__main
+        //- 4A. Tiến độ môn học
+        article.dash-panel
+          header.dash-panel__head
+            .dash-panel__lead
+              span.dash-panel__ico.dash-panel__ico--indigo(aria-hidden="true")
+                i(data-lucide="book-open")
+              div
+                h2.dash-panel__title Tiến độ môn học
+                p#dash-recent-sub.dash-panel__sub Đang tải danh sách môn học...
+            a.dash-panel__link(href="/subjects")
+              span Quản lý môn
+              i(data-lucide="arrow-right" aria-hidden="true")
+          #dash-subjects-list.dash-subjects-list
+            .dash-skel.dash-skel--row
+            .dash-skel.dash-skel--row
+
+        //- 4B. 5 Công cụ ôn tập AI (nhấn Cyan #0891B2 riêng cho thành phần AI)
+        article.dash-panel.dash-panel--ai
+          header.dash-panel__head
+            .dash-panel__lead
+              span.dash-panel__ico.dash-panel__ico--cyan(aria-hidden="true")
+                i(data-lucide="bot")
+              div
+                h2.dash-panel__title Công cụ ôn tập AI
+                p.dash-panel__sub Khai thác tài liệu đã lập chỉ mục vector bằng 5 chế độ học thông minh.
+            span.dash-ai-badge
+              i(data-lucide="sparkles" aria-hidden="true")
+              span RAG AI
+          .dash-ai-grid
+            a.dash-ai-tile(href="/documents/summary")
+              span.dash-ai-tile__ico(aria-hidden="true")
+                i(data-lucide="file-text")
+              span.dash-ai-tile__name Tóm tắt nhanh
+              span.dash-ai-tile__desc Ý chính theo chương
+            a.dash-ai-tile(href="/documents/qa")
+              span.dash-ai-tile__ico(aria-hidden="true")
+                i(data-lucide="message-square-text")
+              span.dash-ai-tile__name Hỏi đáp RAG
+              span.dash-ai-tile__desc Trích dẫn số trang
+            a.dash-ai-tile(href="/documents/quiz")
+              span.dash-ai-tile__ico(aria-hidden="true")
+                i(data-lucide="clipboard-check")
+              span.dash-ai-tile__name Kiểm tra
+              span.dash-ai-tile__desc Tìm lỗ hổng kiến thức
+            a.dash-ai-tile(href="/documents/flashcards")
+              span.dash-ai-tile__ico(aria-hidden="true")
+                i(data-lucide="layers")
+              span.dash-ai-tile__name Flashcard SM-2
+              span.dash-ai-tile__desc Lặp lại ngắt quãng
+            a.dash-ai-tile(href="/documents/mindmap")
+              span.dash-ai-tile__ico(aria-hidden="true")
+                i(data-lucide="git-branch")
+              span.dash-ai-tile__name Sơ đồ tư duy
+              span.dash-ai-tile__desc Hệ thống hóa nhánh
+
+      .dash-lower__side
+        //- 4C. Mục tiêu tuần này + Biểu đồ 7 ngày
+        article.dash-panel
+          header.dash-panel__head
+            .dash-panel__lead
+              span.dash-panel__ico.dash-panel__ico--emerald(aria-hidden="true")
+                i(data-lucide="target")
+              div
+                h2.dash-panel__title Mục tiêu tuần này
+                p#dash-goal-sub.dash-panel__sub 0 / 480 phút
+            span#dash-goal-pct.pct-chip.pct-chip--zero(aria-label="0 phần trăm")
+              | 0
+              span.pct-chip__sym %
+          .dash-goal-track
+            #dash-goal-fill.dash-goal-fill.metric-bar-fill.is-zero(style="width: 0%")
+          #dash-week-chart.dash-week-chart
+            .dash-skel.dash-skel--chart
+
+        //- 4D. Gợi ý ôn tập hôm nay (100% Lucide icons, không emoji)
+        article.dash-panel
+          header.dash-panel__head
+            .dash-panel__lead
+              span.dash-panel__ico.dash-panel__ico--amber(aria-hidden="true")
+                i(data-lucide="bell-ring")
+              div
+                h2.dash-panel__title Gợi ý ôn tập hôm nay
+                p.dash-panel__sub Ưu tiên thẻ đến hạn, thẻ hay quên và chương yếu.
+          #dash-alerts-list.dash-alerts-list
+            .dash-skel.dash-skel--row
 
 block scripts
-  script(src="/js/dashboard.js")
+  script(src="/client/js/dashboard.js")
