@@ -30,14 +30,28 @@
   }
 
   function renderKpis(stats) {
-    const elQ = $('kpi-total-quizzes');
-    const elA = $('kpi-total-attempts');
-    const elAvg = $('kpi-avg-score');
-    const elBest = $('kpi-best-score');
-    if (elQ) elQ.textContent = String(stats.totalQuizzes ?? 0);
-    if (elA) elA.textContent = String(stats.totalAttempts ?? 0);
-    if (elAvg) elAvg.textContent = stats.avgScore !== null && stats.avgScore !== undefined ? `${stats.avgScore}%` : '—';
-    if (elBest) elBest.textContent = stats.bestScore !== null && stats.bestScore !== undefined ? `${stats.bestScore}%` : '—';
+    const M = window.MetricUI;
+    const totalQ = stats.totalQuizzes ?? 0;
+    const totalA = stats.totalAttempts ?? 0;
+    const avg = stats.avgScore !== null && stats.avgScore !== undefined ? stats.avgScore : null;
+    const best = stats.bestScore !== null && stats.bestScore !== undefined ? stats.bestScore : null;
+
+    M.setMetric($('kpi-total-quizzes'), totalQ, {
+      ariaLabel: `${M.formatNumber(totalQ)} bài kiểm tra`,
+    });
+    M.setMetric($('kpi-total-attempts'), totalA, {
+      ariaLabel: `${M.formatNumber(totalA)} lượt làm bài`,
+    });
+    M.setMetric($('kpi-avg-score'), avg, {
+      unit: '%',
+      emptyText: 'Chưa có',
+      ariaLabel: avg !== null ? `Điểm trung bình ${avg} phần trăm` : 'Chưa có điểm trung bình',
+    });
+    M.setMetric($('kpi-best-score'), best, {
+      unit: '%',
+      emptyText: 'Chưa có',
+      ariaLabel: best !== null ? `Điểm cao nhất ${best} phần trăm` : 'Chưa có điểm cao nhất',
+    });
   }
 
   function renderScoreChart(history) {

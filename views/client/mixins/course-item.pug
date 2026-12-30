@@ -10,7 +10,7 @@ mixin course-item(subject)
         span.course-item__chapter= subject.chapter
     .course-item__right
       .course-item__progress
-        span.course-item__percent #{subject.progress}%
+        span.course-item__percent.pct-chip(data-pct-chip=subject.progress) #{subject.progress}%
         .course-item__track
-          .course-item__bar(style=`width: ${subject.progress}%`)
+          .course-item__bar.metric-bar-fill(data-metric-bar=subject.progress style=`width: ${subject.progress}%`)
       button.btn(type="button" class=btnClass) Học tiếp

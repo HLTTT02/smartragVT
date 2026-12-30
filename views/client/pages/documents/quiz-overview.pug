@@ -2,8 +2,8 @@ extends ../../layouts/default.pug
 
 block styles
   link(href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet")
-  link(rel="stylesheet" href="/css/study-tool.css")
-  link(rel="stylesheet" href="/css/quiz-overview.css")
+  link(rel="stylesheet" href="/client/css/study-tool.css")
+  link(rel="stylesheet" href="/client/css/quiz-overview.css")
 
 block main
   include study-tool-shell.pug
@@ -65,39 +65,49 @@ block main
           span.material-symbols-outlined(aria-hidden="true") add
           span Tạo bài kiểm tra
 
-      //- 4 chỉ số tổng quan
+      //- 4 chỉ số tổng quan (chuẩn SỐ -> Nhãn -> Phụ)
       section.qo-kpi-grid(aria-label="Chỉ số bài kiểm tra")
-        article.st-card.qo-kpi
+        article.st-card.qo-kpi.metric.metric--violet(class=(!ov.stats.totalQuizzes ? 'is-zero' : ''))
           .qo-kpi__head
-            span.qo-kpi__label Số bài kiểm tra
+            strong#kpi-total-quizzes.metric__value(aria-label=`${ov.stats.totalQuizzes} bài kiểm tra`)= ov.stats.totalQuizzes
             span.qo-kpi__icon.qo-kpi__icon--brand
               span.material-symbols-outlined(aria-hidden="true") quiz
-          strong#kpi-total-quizzes.qo-kpi__value= ov.stats.totalQuizzes
-          span.qo-kpi__sub Bộ đề đã tạo
+          span.metric__label Số bài kiểm tra
+          span.metric__hint Bộ đề đã tạo
 
-        article.st-card.qo-kpi
+        article.st-card.qo-kpi.metric.metric--sky(class=(!ov.stats.totalAttempts ? 'is-zero' : ''))
           .qo-kpi__head
-            span.qo-kpi__label Số lượt làm
+            strong#kpi-total-attempts.metric__value(aria-label=`${ov.stats.totalAttempts} lượt làm bài`)= ov.stats.totalAttempts
             span.qo-kpi__icon.qo-kpi__icon--blue
               span.material-symbols-outlined(aria-hidden="true") history
-          strong#kpi-total-attempts.qo-kpi__value= ov.stats.totalAttempts
-          span.qo-kpi__sub Lượt đã nộp bài
+          span.metric__label Số lượt làm
+          span.metric__hint Lượt đã nộp bài
 
-        article.st-card.qo-kpi
+        article.st-card.qo-kpi.metric.metric--amber.metric--primary(class=(ov.stats.avgScore === null ? 'is-empty' : ''))
           .qo-kpi__head
-            span.qo-kpi__label Điểm trung bình
+            strong#kpi-avg-score.metric__value(aria-label=(ov.stats.avgScore !== null ? `Điểm trung bình ${ov.stats.avgScore} phần trăm` : 'Chưa có điểm trung bình'))
+              if ov.stats.avgScore !== null
+                span.metric__num= ov.stats.avgScore
+                span.metric__unit %
+              else
+                | Chưa có
             span.qo-kpi__icon.qo-kpi__icon--amber
               span.material-symbols-outlined(aria-hidden="true") trending_up
-          strong#kpi-avg-score.qo-kpi__value= ov.stats.avgScore !== null ? `${ov.stats.avgScore}%` : '—'
-          span.qo-kpi__sub Trung bình các lượt
+          span.metric__label Điểm trung bình
+          span.metric__hint= ov.stats.avgScore !== null ? 'Trung bình các lượt' : 'Chưa có lượt làm bài'
 
-        article.st-card.qo-kpi
+        article.st-card.qo-kpi.metric.metric--emerald(class=(ov.stats.bestScore === null ? 'is-empty' : ''))
           .qo-kpi__head
-            span.qo-kpi__label Điểm cao nhất
+            strong#kpi-best-score.metric__value(aria-label=(ov.stats.bestScore !== null ? `Điểm cao nhất ${ov.stats.bestScore} phần trăm` : 'Chưa có điểm cao nhất'))
+              if ov.stats.bestScore !== null
+                span.metric__num= ov.stats.bestScore
+                span.metric__unit %
+              else
+                | Chưa có
             span.qo-kpi__icon.qo-kpi__icon--mint
               span.material-symbols-outlined(aria-hidden="true") emoji_events
-          strong#kpi-best-score.qo-kpi__value= ov.stats.bestScore !== null ? `${ov.stats.bestScore}%` : '—'
-          span.qo-kpi__sub Thành tích tốt nhất
+          span.metric__label Điểm cao nhất
+          span.metric__hint= ov.stats.bestScore !== null ? 'Thành tích tốt nhất' : 'Chưa có lượt làm bài'
 
       //- Hàng phân tích: Biểu đồ điểm (trái) + Chương yếu cần ôn (phải)
       .qo-analytics-grid
@@ -131,4 +141,4 @@ block main
     script#quiz-overview-data(type="application/json")!= JSON.stringify(ov).replace(/</g, '\\u003c')
 
 block scripts
-  script(src="/js/quiz-overview.js")
+  script(src="/client/js/quiz-overview.js")

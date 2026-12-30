@@ -4,6 +4,8 @@ let SUBJECTS_CACHE = [];
 let selectedDocId = null;
 let activeTypeFilter = 'all';
 let searchQuery = '';
+const initialUrlParams = new URLSearchParams(window.location.search);
+let activeSubjectId = initialUrlParams.get('subjectId') || null;
 let selectedUploadFile = null;
 let selectedDocType = 'PDF';
 let isTitleManuallyEdited = false;
@@ -37,6 +39,7 @@ const DOC_TYPE_LABELS = {
 
 const STATUS_LABELS = {
   PENDING: 'Đang chờ xử lý',
+  PROCESSING: 'Đang xử lý...',
   INDEXED: 'Đã lập chỉ mục',
   FAILED: 'Lỗi xử lý',
 };
@@ -116,6 +119,7 @@ function updateStudyToolLinks() {
   const flashcardLink = document.querySelector('[data-study-tool="flashcards"]');
   const qaLink = document.querySelector('[data-study-tool="qa"]');
   const summaryLink = document.querySelector('[data-study-tool="summary"]');
+  const mindmapLink = document.querySelector('[data-study-tool="mindmap"]');
 
   if (quizLink) {
     quizLink.setAttribute('href', selectedDocId ? `/documents/${encodeURIComponent(selectedDocId)}/quiz` : '/documents/quiz');
@@ -124,10 +128,13 @@ function updateStudyToolLinks() {
     flashcardLink.setAttribute('href', selectedDocId ? `/documents/${encodeURIComponent(selectedDocId)}/flashcards` : '/documents/flashcards');
   }
   if (qaLink) {
-    qaLink.setAttribute('href', selectedDocId ? `/documents/${encodeURIComponent(selectedDocId)}/read` : '#hoi-dap-tai-lieu');
+    qaLink.setAttribute('href', selectedDocId ? `/documents/${encodeURIComponent(selectedDocId)}/qa` : '/documents/qa');
   }
   if (summaryLink) {
-    summaryLink.setAttribute('href', selectedDocId ? `/documents/${encodeURIComponent(selectedDocId)}/read?tab=summary` : '#tom-tat-nhanh');
+    summaryLink.setAttribute('href', selectedDocId ? `/documents/${encodeURIComponent(selectedDocId)}/summary` : '/documents/summary');
+  }
+  if (mindmapLink) {
+    mindmapLink.setAttribute('href', selectedDocId ? `/documents/${encodeURIComponent(selectedDocId)}/mindmap` : '/documents/mindmap');
   }
 }
 
@@ -222,6 +229,9 @@ function DocumentPreviewPanel({ doc }) {
     } else if (doc.processingStatus === 'FAILED') {
       statusPill.classList.add('status-pill--error');
       statusPill.textContent = 'Lỗi xử lý';
+    } else if (doc.processingStatus === 'PROCESSING') {
+      statusPill.classList.add('status-pill--pending');
+      statusPill.textContent = 'Đang xử lý...';
     } else {
       statusPill.classList.add('status-pill--pending');
       statusPill.textContent = 'Đang chờ xử lý';
@@ -494,12 +504,29 @@ function renderDocuments() {
 
   const subtitleEl = document.getElementById('doc-count-subtitle');
   if (subtitleEl) {
-    subtitleEl.textContent = `${filtered.length} tài liệu trong danh sách`;
+    if (activeSubjectId) {
+      subtitleEl.innerHTML = `${filtered.length} tài liệu của môn đang chọn · <a href="/documents" style="color:var(--primary,#5236E2);text-decoration:underline;font-weight:600;">Xem tất cả</a>`;
+    } else {
+      subtitleEl.textContent = `${filtered.length} tài liệu trong danh sách`;
+    }
   }
 
   listEl.innerHTML = '';
   if (filtered.length === 0) {
-    listEl.innerHTML = `<div class="doc-empty">Chưa có tài liệu nào trong thư viện.</div>`;
+    const emptyMsg = activeSubjectId
+      ? 'Môn học này chưa có tài liệu nào.'
+      : 'Chưa có tài liệu nào trong thư viện.';
+    listEl.innerHTML = `
+      <div class="doc-empty" style="display:flex;flex-direction:column;align-items:center;gap:12px;padding:32px 16px;text-align:center;">
+        <p style="margin:0;">${emptyMsg}</p>
+        <button type="button" id="empty-upload-doc-btn" class="btn btn--primary">
+          <i data-lucide="upload" aria-hidden="true"></i>
+          <span>Tải tài liệu lên</span>
+        </button>
+      </div>
+    `;
+    document.getElementById('empty-upload-doc-btn')?.addEventListener('click', openUploadModal);
+    if (window.lucide) window.lucide.createIcons();
     return;
   }
 
@@ -542,20 +569,61 @@ document.addEventListener('click', (e) => {
   setSelectedDocId(null);
 });
 
+let statusPollTimer = null;
+const trackedProcessingIds = new Set();
+
+function scheduleStatusPoll() {
+  if (statusPollTimer) {
+    clearTimeout(statusPollTimer);
+    statusPollTimer = null;
+  }
+  const hasPending = DOCUMENTS_DATA.some(
+    (d) => d.processingStatus === 'PENDING' || d.processingStatus === 'PROCESSING'
+  );
+  if (hasPending) {
+    statusPollTimer = setTimeout(() => {
+      loadDocuments();
+    }, 2500);
+  }
+}
+
 async function loadDocuments() {
   try {
-    const res = await fetch('/api/documents');
+    const url = activeSubjectId
+      ? `/api/documents?subjectId=${encodeURIComponent(activeSubjectId)}`
+      : '/api/documents';
+    const res = await fetch(url);
     const json = await res.json();
     if (!res.ok) {
       throw new Error(json.message || 'Không tải được danh sách tài liệu');
     }
     const rows = Array.isArray(json.data) ? json.data : [];
-    DOCUMENTS_DATA = rows.map(normalizeDocumentFromApi);
+    const nextDocs = rows.map(normalizeDocumentFromApi);
+
+    // Phát hiện tài liệu vừa chuyển từ đang xử lý -> đã lập chỉ mục xong
+    nextDocs.forEach((doc) => {
+      if (doc.processingStatus === 'PENDING' || doc.processingStatus === 'PROCESSING') {
+        trackedProcessingIds.add(doc.id);
+      } else if (trackedProcessingIds.has(doc.id)) {
+        trackedProcessingIds.delete(doc.id);
+        if (doc.processingStatus === 'INDEXED' && window.LumioNotify) {
+          window.LumioNotify.push({
+            category: 'document',
+            title: 'Tài liệu đã lập chỉ mục xong!',
+            detail: `"${doc.title}" đã sẵn sàng cho hỏi đáp AI RAG, Flashcard và Quiz.`,
+            href: `/documents/${doc.id}/read`,
+          });
+        }
+      }
+    });
+
+    DOCUMENTS_DATA = nextDocs;
     if (selectedDocId && !DOCUMENTS_DATA.some((d) => d.id === selectedDocId)) {
       selectedDocId = null;
     }
     renderDocuments();
     renderPreview();
+    scheduleStatusPoll();
   } catch (err) {
     console.error('loadDocuments error:', err);
     renderDocuments();
@@ -792,7 +860,7 @@ function clearSelectedFile() {
 function openUploadModal() {
   uploadModal?.classList.remove('is-hidden');
   setStatusBadge('PENDING');
-  populateSubjectSelect(subjectSelect);
+  populateSubjectSelect(subjectSelect, activeSubjectId);
 }
 
 function closeUploadModal() {

@@ -2,7 +2,7 @@
 //- Mixins dùng chung cho các trang "Công cụ ôn tập" (luồng Tài liệu)
 //- - studyToolHeader: thanh tiêu đề gọn + tab chuyển công cụ
 //- - studySource: thẻ "Tài liệu nguồn" + menu đổi tài liệu
-//- CSS: /css/study-tool.css · JS: /js/study-tool.js
+//- CSS: /client/css/study-tool.css · JS: /client/js/study-tool.js
 //- =========================================================
 
 mixin studyToolHeader(opts)
@@ -10,10 +10,11 @@ mixin studyToolHeader(opts)
     const stDoc = opts.document;
     const stBase = stDoc ? `/documents/${stDoc.id}` : null;
     const stTabs = [
+      { key: 'summary', icon: 'auto_awesome', label: 'Tóm tắt', full: 'Tóm tắt nhanh', href: stBase ? `${stBase}/summary` : '/documents/summary' },
+      { key: 'qa', icon: 'chat_bubble_outline', label: 'Hỏi đáp', full: 'Hỏi đáp tài liệu', href: stBase ? `${stBase}/qa` : '/documents/qa' },
       { key: 'quiz', icon: 'assignment', label: 'Kiểm tra', full: 'Tạo bài kiểm tra', href: stBase ? `${stBase}/quiz` : '/documents/quiz' },
       { key: 'flashcards', icon: 'style', label: 'Flashcard', full: 'Flashcard', href: stBase ? `${stBase}/flashcards` : '/documents/flashcards' },
-      { key: 'qa', icon: 'chat_bubble_outline', label: 'Hỏi đáp', full: 'Hỏi đáp tài liệu', href: stBase ? `${stBase}/read` : '/documents' },
-      { key: 'summary', icon: 'auto_awesome', label: 'Tóm tắt', full: 'Tóm tắt nhanh', href: stBase ? `${stBase}/read?tab=summary` : '/documents' },
+      { key: 'mindmap', icon: 'account_tree', label: 'Sơ đồ tư duy', full: 'Bản đồ tư duy', href: stBase ? `${stBase}/mindmap` : '/documents/mindmap' },
     ];
   header.st-toolbar
     a.st-back(href="/documents" title="Quay lại tài liệu" aria-label="Quay lại tài liệu")

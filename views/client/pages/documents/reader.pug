@@ -2,7 +2,7 @@ extends ../../layouts/default.pug
 
 block styles
   link(rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css")
-  link(rel="stylesheet" href="/css/reader.css")
+  link(rel="stylesheet" href="/client/css/reader.css")
 
 block main
   section#reader-page.reader-page(data-document-id=document.id data-theme="light")
@@ -72,13 +72,13 @@ block main
             .bottom-group
               button#prev-page-btn.reader-tool-btn.reader-tool-btn--ghost(type="button" title="Trang trước" aria-label="Trang trước")
                 i(data-lucide="chevron-left" aria-hidden="true")
-              span#page-indicator.bottom-indicator Trang 1 / 1
+              span#page-indicator.bottom-indicator.num-tabular Trang 1 / 1
               button#next-page-btn.reader-tool-btn.reader-tool-btn--ghost(type="button" title="Trang sau" aria-label="Trang sau")
                 i(data-lucide="chevron-right" aria-hidden="true")
 
             .bottom-group
               button#font-dec-btn.reader-tool-btn.reader-tool-btn--ghost(type="button" title="Giảm cỡ chữ") A-
-              span#font-size-indicator.bottom-indicator 15px
+              span#font-size-indicator.bottom-indicator.num-tabular 15px
               button#font-inc-btn.reader-tool-btn.reader-tool-btn--ghost(type="button" title="Tăng cỡ chữ") A+
 
             .bottom-group
@@ -117,7 +117,7 @@ block main
           button.side-tab(type="button" role="tab" data-side-tab="notes" aria-selected="false")
             i(data-lucide="sticky-note" aria-hidden="true")
             span Ghi chú
-            span#ann-count-badge.side-tab__badge 0
+            span#ann-count-badge.side-tab__badge.num-tabular 0
 
         //- TAB 1: AI RAG
         section#side-panel-rag.side-panel
@@ -302,5 +302,5 @@ block scripts
   script(src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js")
   script(src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js")
   script(src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js")
-  script(src="/js/textbox.js")
-  script(src="/js/reader.js")
+  script(src="/client/js/textbox.js")
+  script(src="/client/js/reader.js")

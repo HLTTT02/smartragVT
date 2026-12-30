@@ -1,0 +1,79 @@
+extends ../../layouts/default.pug
+
+block styles
+  link(href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet")
+  link(rel="stylesheet" href="/client/css/study-tool.css")
+  link(rel="stylesheet" href="/client/css/document-mindmap.css")
+
+block main
+  include study-tool-shell.pug
+  -
+    const docList = Array.isArray(documents) ? documents : [];
+    const savedMap = mindmapData && mindmapData.mindmap ? mindmapData.mindmap : null;
+    const savedAt = mindmapData && mindmapData.generatedAt ? mindmapData.generatedAt : null;
+
+  section#document-mindmap-page.st-page.st-page--mindmap(
+    data-document-id=(document ? document.id : '')
+    data-subject-id=(document ? document.subject_id : '')
+    data-document-title=(document ? document.title : '')
+  )
+    +studyToolHeader({ document: document, active: 'mindmap', icon: 'account_tree', title: 'Bản đồ tư duy', subtitle: 'Sơ đồ hóa hệ thống kiến thức theo nhánh trực quan để ghi nhớ tổng thể.' })
+
+    .st-layout
+      .st-source-slot
+        +studySource({ document: document, documents: docList, route: 'mindmap' })
+
+      section.st-main.st-card.dmm-workspace
+        header.dmm-bar
+          .dmm-bar__left
+            .dmm-depth-group(role="radiogroup" aria-label="Độ sâu sơ đồ")
+              label.dmm-depth-opt
+                input(type="radio" name="mindmap-depth" value="2" checked=(savedMap && savedMap.depth === 2))
+                span Gọn (2 tầng)
+              label.dmm-depth-opt
+                input(type="radio" name="mindmap-depth" value="3" checked=(!savedMap || savedMap.depth !== 2))
+                span Chi tiết (3 tầng)
+
+            .dmm-zoom-controls(hidden=!savedMap)#mm-zoom-controls
+              button#mm-zoom-out.dmm-icon-btn(type="button" title="Thu nhỏ")
+                span.material-symbols-outlined(aria-hidden="true") remove
+              span#mm-zoom-label.dmm-zoom-label 100%
+              button#mm-zoom-in.dmm-icon-btn(type="button" title="Phóng to")
+                span.material-symbols-outlined(aria-hidden="true") add
+              button#mm-toggle-all.dmm-icon-btn(type="button" title="Thu gọn / Mở rộng tất cả")
+                span.material-symbols-outlined(aria-hidden="true") unfold_less
+
+          button#generate-mindmap-btn.st-primary-btn(type="button" disabled=(!document))
+            span.material-symbols-outlined(aria-hidden="true") account_tree
+            span#generate-mindmap-label= savedMap ? 'Tạo lại sơ đồ' : 'Tạo bản đồ tư duy AI'
+
+        p#mindmap-feedback.dmm-feedback(hidden role="status" aria-live="polite")
+
+        #mindmap-empty.dmm-empty(hidden=Boolean(savedMap))
+          .dmm-empty__icon
+            span.material-symbols-outlined(aria-hidden="true") account_tree
+          h2.dmm-empty__title Sơ đồ hóa kiến thức chỉ với 1 bấm
+          p.dmm-empty__desc AI sẽ phân tích tài liệu thành chủ đề trung tâm và các nhánh kiến thức màu sắc trực quan. Bạn có thể bấm vào từng nút để xem giải thích, mở đúng trang PDF hoặc tạo nhanh Flashcard.
+
+        #mindmap-viewport.dmm-viewport(hidden=!savedMap)
+          #mindmap-canvas.dmm-canvas
+
+      aside.st-rail
+        section.st-card.dmm-detail#mm-detail-card
+          span.st-eyebrow Chi tiết nút đang chọn
+          h3#mm-detail-title.dmm-detail__title Chọn một nút trên sơ đồ
+          p#mm-detail-desc.dmm-detail__desc Nhấn vào bất kỳ nhánh chính hoặc ý con nào trong bản đồ tư duy để xem giải thích chi tiết và mở trang tài liệu gốc.
+          .dmm-detail__actions#mm-detail-actions(hidden)
+            a#mm-detail-page-link.st-soft-btn(href="#" hidden)
+              span.material-symbols-outlined(aria-hidden="true") menu_book
+              span#mm-detail-page-text Mở trang
+            button#mm-create-fc-btn.st-primary-btn.dmm-fc-btn(type="button")
+              span.material-symbols-outlined(aria-hidden="true") style
+              span Lưu thành Flashcard
+          p#mm-meta-time.dmm-meta-time= savedAt ? `Cập nhật: ${new Date(savedAt).toLocaleString('vi-VN')}` : ''
+
+    script#initial-mindmap-data(type="application/json")!= JSON.stringify(mindmapData || null).replace(/</g, '\\u003c')
+
+block scripts
+  script(src="/client/js/study-tool.js")
+  script(src="/client/js/document-mindmap.js")

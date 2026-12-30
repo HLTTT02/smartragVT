@@ -1,0 +1,75 @@
+extends ../../layouts/default.pug
+
+block styles
+  link(href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet")
+  link(rel="stylesheet" href="/client/css/study-tool.css")
+  link(rel="stylesheet" href="/client/css/document-qa.css")
+
+block main
+  include study-tool-shell.pug
+  -
+    const docList = Array.isArray(documents) ? documents : [];
+    const initialMessages = chatHistory && Array.isArray(chatHistory.messages) ? chatHistory.messages : [];
+    const suggestedPrompts = [
+      'Tóm tắt 5 ý quan trọng nhất của tài liệu này',
+      'Giải thích các khái niệm cốt lõi một cách dễ hiểu nhất',
+      'Cho ví dụ minh họa thực tế cho nội dung chính',
+      'Những phần nào dễ ra trong bài kiểm tra?'
+    ];
+
+  section#document-qa-page.st-page.st-page--qa(
+    data-document-id=(document ? document.id : '')
+    data-document-title=(document ? document.title : '')
+  )
+    +studyToolHeader({ document: document, active: 'qa', icon: 'chat_bubble_outline', title: 'Hỏi đáp tài liệu', subtitle: 'Đặt câu hỏi trực tiếp cho AI RAG — bám sát nội dung kèm trích dẫn số trang.' })
+
+    .st-layout
+      .st-source-slot
+        +studySource({ document: document, documents: docList, route: 'qa' })
+
+      section.st-main.st-card.dqa-workspace
+        header.dqa-head
+          .dqa-head__info
+            span.dqa-status-dot
+            strong Trợ lý AI RAG theo tài liệu
+            span.dqa-head__sub Trả lời theo ngữ cảnh vector pgvector &amp; trích dẫn trang
+          button#qa-clear-btn.st-soft-btn.dqa-clear-btn(type="button" disabled=(!document))
+            span.material-symbols-outlined(aria-hidden="true") delete_sweep
+            span Xóa lịch sử
+
+        #qa-messages.dqa-messages
+          if !initialMessages.length
+            #qa-welcome.dqa-welcome
+              .dqa-welcome__icon
+                span.material-symbols-outlined(aria-hidden="true") smart_toy
+              h2.dqa-welcome__title Bạn muốn hỏi gì về tài liệu này?
+              p.dqa-welcome__desc Chọn nhanh gợi ý bên dưới hoặc nhập câu hỏi bất kỳ — AI sẽ tìm đúng đoạn văn liên quan và dẫn rõ số trang.
+              .dqa-prompts
+                each p in suggestedPrompts
+                  button.dqa-prompt-chip(type="button" data-prompt=p)= p
+
+        form#qa-form.dqa-composer(novalidate)
+          textarea#qa-input.dqa-input(
+            rows="1"
+            placeholder=(document ? `Hỏi về "${document.title}"... (Enter để gửi, Shift+Enter xuống dòng)` : 'Hãy chọn tài liệu trước...')
+            disabled=(!document)
+          )
+          button#qa-send-btn.st-primary-btn.dqa-send-btn(type="submit" disabled=(!document))
+            span.material-symbols-outlined(aria-hidden="true") send
+            span Gửi
+
+      aside.st-rail
+        section.st-card.dqa-side
+          span.st-eyebrow Gợi ý câu hỏi nhanh
+          .dqa-side-prompts
+            each p in suggestedPrompts
+              button.dqa-side-chip(type="button" data-prompt=p)= p
+          .dqa-side-tip
+            span.material-symbols-outlined(aria-hidden="true") verified
+            span Nhấn vào thẻ <strong>Trang X</strong> dưới câu trả lời của AI để mở ngay đúng trang trong trình đọc.
+
+    script#initial-qa-history(type="application/json")!= JSON.stringify(initialMessages).replace(/</g, '\\u003c')
+
+block scripts
+  script(src="/client/js/study-tool.js")
+  script(src="/client/js/document-qa.js")

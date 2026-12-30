@@ -161,8 +161,8 @@
     if (!doc) return;
     pageEl.dataset.documentId = doc.id;
 
-    // Cập nhật URL không reload trang
-    const nextUrl = `/documents/${encodeURIComponent(doc.id)}/quiz`;
+    // Cập nhật URL không reload trang (giữ nguyên trang tạo bài kiểm tra /quiz/new)
+    const nextUrl = `/documents/${encodeURIComponent(doc.id)}/quiz/new`;
     if (window.location.pathname !== nextUrl) {
       window.history.replaceState(null, '', nextUrl);
     }
@@ -323,12 +323,13 @@
         throw new Error(json.message || 'Không thể tạo bài kiểm tra. Vui lòng thử lại.');
       }
 
-      showFeedback(`Đã tạo thành công "${json.data?.title || s.title}" (${json.data?.question_count || s.count} câu)! Đang chuyển sang trang tổng quan...`, {
+      const createdTitle = json.data?.title || s.title;
+      const createdCount = json.data?.question_count || s.count;
+      showFeedback(`Đã tạo thành công "${createdTitle}" (${createdCount} câu)! Bạn có thể tiếp tục tạo đề mới hoặc mở ở mục Kiểm tra.`, {
         type: 'success',
       });
-      setTimeout(() => {
-        window.location.href = '/documents/quiz';
-      }, 600);
+      if (createBtn) createBtn.disabled = false;
+      if (createLabel) createLabel.textContent = `Tạo ${s.count} câu hỏi`;
     } catch (err) {
       showFeedback(err.message || 'Có lỗi xảy ra khi tạo bài kiểm tra.', {
         type: 'error',

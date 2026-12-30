@@ -1,0 +1,99 @@
+extends ../../layouts/auth.pug
+
+block authContent
+  header.auth-head
+    h2.auth-head__title Tạo tài khoản mới
+    p.auth-head__sub Bắt đầu không gian học tập cá nhân hóa chỉ trong 30 giây.
+
+  form#auth-register-form.auth-form(novalidate data-auth-form="register")
+    .auth-grid-2
+      .auth-field
+        label.auth-label(for="reg-name") Họ và tên
+        .auth-input-wrap
+          i.auth-input-icon(data-lucide="user" aria-hidden="true")
+          input#reg-name.auth-input(
+            type="text"
+            name="displayName"
+            autocomplete="name"
+            placeholder="VD: Minh Anh"
+            required
+          )
+        span.auth-error(data-error-for="displayName")
+
+      .auth-field
+        label.auth-label(for="reg-semester") Học kỳ (tùy chọn)
+        .auth-input-wrap
+          i.auth-input-icon(data-lucide="calendar" aria-hidden="true")
+          input#reg-semester.auth-input(
+            type="text"
+            name="semester"
+            placeholder="HK I, 2026–2027"
+          )
+
+    .auth-field
+      label.auth-label(for="reg-email") Email
+      .auth-input-wrap
+        i.auth-input-icon(data-lucide="mail" aria-hidden="true")
+        input#reg-email.auth-input(
+          type="email"
+          name="email"
+          autocomplete="email"
+          placeholder="tenban@gmail.com"
+          required
+        )
+      span.auth-error(data-error-for="email")
+
+    .auth-grid-2
+      .auth-field
+        label.auth-label(for="reg-password") Mật khẩu
+        .auth-input-wrap
+          i.auth-input-icon(data-lucide="lock" aria-hidden="true")
+          input#reg-password.auth-input.auth-input--pw(
+            type="password"
+            name="password"
+            autocomplete="new-password"
+            placeholder="Tối thiểu 8 ký tự"
+            required
+          )
+          button.auth-pw-toggle(type="button" aria-label="Hiện hoặc ẩn mật khẩu" data-toggle-pw="reg-password")
+            i(data-lucide="eye" aria-hidden="true")
+        span.auth-error(data-error-for="password")
+
+      .auth-field
+        label.auth-label(for="reg-confirm") Xác nhận mật khẩu
+        .auth-input-wrap
+          i.auth-input-icon(data-lucide="shield-check" aria-hidden="true")
+          input#reg-confirm.auth-input.auth-input--pw(
+            type="password"
+            name="confirmPassword"
+            autocomplete="new-password"
+            placeholder="Nhập lại mật khẩu"
+            required
+          )
+          button.auth-pw-toggle(type="button" aria-label="Hiện hoặc ẩn mật khẩu" data-toggle-pw="reg-confirm")
+            i(data-lucide="eye" aria-hidden="true")
+        span.auth-error(data-error-for="confirmPassword")
+
+    //- Thanh đo độ mạnh mật khẩu 4 vạch gọn
+    .auth-strength#pw-strength-wrap
+      .auth-strength__bars
+        span.auth-strength__bar
+        span.auth-strength__bar
+        span.auth-strength__bar
+        span.auth-strength__bar
+      span#pw-strength-label.auth-strength__label Nhập mật khẩu ≥ 8 ký tự (chữ hoa, số)
+
+    label.auth-check
+      input#reg-terms(type="checkbox" name="terms" required)
+      span Tôi đồng ý với <strong>Điều khoản sử dụng</strong> và <strong>Chính sách bảo mật</strong>.
+    span.auth-error(data-error-for="terms")
+
+    #auth-feedback.auth-feedback(hidden role="status" aria-live="polite")
+
+    button.auth-submit(type="submit")
+      span Tạo tài khoản
+      i(data-lucide="sparkles" aria-hidden="true")
+
+  p.auth-switch
+    | Đã có tài khoản? 
+    a.auth-link(href="/login") Đăng nhập ngay

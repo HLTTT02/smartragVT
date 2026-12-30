@@ -144,6 +144,23 @@
     if (window.lucide) window.lucide.createIcons();
   }
 
+  let lastSavedPage = null;
+  let saveProgressTimer = null;
+
+  function saveReadingProgress(pageNum) {
+    const safePage = Math.max(1, parseInt(pageNum, 10) || 1);
+    if (!documentId || safePage === lastSavedPage) return;
+    clearTimeout(saveProgressTimer);
+    saveProgressTimer = setTimeout(() => {
+      lastSavedPage = safePage;
+      fetch(`/api/documents/${documentId}/open`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ page: safePage }),
+      }).catch(() => {});
+    }, 400);
+  }
+
   function updatePageIndicator() {
     const ind = document.getElementById('page-indicator');
     const prevBtn = document.getElementById('prev-page-btn');
@@ -151,6 +168,7 @@
     if (ind) ind.textContent = `Trang ${currentPageIndex} / ${totalPagesCount}`;
     if (prevBtn) prevBtn.disabled = currentPageIndex <= 1;
     if (nextBtn) nextBtn.disabled = currentPageIndex >= totalPagesCount;
+    saveReadingProgress(currentPageIndex);
   }
 
   function scrollToSheet(pageNum) {
@@ -1252,6 +1270,7 @@
       pdfjsContainerEl.querySelector(`.pdfjs-page-card[data-pdf-page="${target}"]`)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
       pdfJsCurrentPage = target;
       syncBottomBarForView();
+      saveReadingProgress(pdfJsCurrentPage);
       return;
     }
     scrollToSheet(currentPageIndex - 1);
@@ -1263,6 +1282,7 @@
       pdfjsContainerEl.querySelector(`.pdfjs-page-card[data-pdf-page="${target}"]`)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
       pdfJsCurrentPage = target;
       syncBottomBarForView();
+      saveReadingProgress(pdfJsCurrentPage);
       return;
     }
     scrollToSheet(currentPageIndex + 1);

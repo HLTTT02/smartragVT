@@ -366,9 +366,168 @@
 }
 
 .df-rate--good {
+  background: var(--st-brand-soft);
+  color: var(--st-brand-ink);
+}
+
+.df-rate--easy {
   background: var(--st-mint-soft);
   color: var(--st-mint-ink);
 }
+
+.df-rating__grid--4 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+@media (min-width: 640px) {
+  .df-rating__grid--4 {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.df-rating__grid--4 .df-rate {
+  flex-direction: column;
+  gap: 3px;
+  padding: 10px 8px;
+}
+
+.df-rate__top {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.df-rate__interval {
+  font-size: 11px;
+  font-weight: 600;
+  opacity: 0.8;
+}
+
+/* Thanh thống kê tiến độ & Streak nổi bật */
+.df-stats-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px;
+  padding: 9px 14px;
+  border-bottom: 1px solid var(--st-border);
+  background: linear-gradient(90deg, #FAF8FF 0%, #FFFFFF 55%, #F2FBF7 100%);
+}
+
+.df-stat-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 9999px;
+  font-size: 12px;
+  font-weight: 600;
+  background: #F4F2FA;
+  color: var(--st-sub);
+}
+
+.df-stat-pill strong {
+  color: var(--st-ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.df-stat-pill .material-symbols-outlined {
+  font-size: 15px;
+}
+
+.df-stat-pill--due {
+  background: var(--st-brand-soft);
+  color: var(--st-brand-ink);
+}
+
+.df-stat-pill--due strong {
+  color: var(--st-brand-ink);
+}
+
+.df-stat-pill--master {
+  background: var(--st-mint-soft);
+  color: var(--st-mint-ink);
+}
+
+.df-stat-pill--master strong {
+  color: var(--st-mint-ink);
+}
+
+.df-stat-pill--streak {
+  margin-left: auto;
+  background: var(--st-amber-soft);
+  color: var(--st-amber-ink);
+}
+
+.df-stat-pill--streak strong {
+  color: var(--st-amber-ink);
+}
+
+/* Bộ lọc tìm kiếm & trạng thái ở cột Bộ thẻ */
+.df-deck__filters {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.df-deck__search {
+  width: 100%;
+  border: 1px solid var(--st-border);
+  border-radius: 9px;
+  background: var(--st-surface-low);
+  padding: 7px 10px;
+  font-family: inherit;
+  font-size: 12.5px;
+  color: var(--st-ink);
+  outline: none;
+}
+
+.df-deck__search:focus {
+  border-color: var(--st-brand);
+  background: #FFFFFF;
+}
+
+.df-deck__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.df-deck__chip {
+  border: 1px solid var(--st-border);
+  background: #FFFFFF;
+  color: var(--st-sub);
+  border-radius: 9999px;
+  padding: 3px 8px;
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.14s ease;
+}
+
+.df-deck__chip.is-active {
+  background: var(--st-brand);
+  border-color: var(--st-brand);
+  color: #FFFFFF;
+}
+
+.df-deck-badge {
+  padding: 2px 7px;
+  border-radius: 9999px;
+  font-size: 10px;
+  font-weight: 700;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.df-badge--new { background: #E0F2FE; color: #0369A1; }
+.df-badge--learn { background: var(--st-amber-soft); color: var(--st-amber-ink); }
+.df-badge--review { background: var(--st-brand-soft); color: var(--st-brand-ink); }
+.df-badge--master { background: var(--st-mint-soft); color: var(--st-mint-ink); }
+.df-badge--leech { background: var(--st-pink-soft); color: var(--st-pink-ink); }
 
 .df-controls {
   display: grid;
@@ -480,7 +639,7 @@
 .df-manual-grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 14px;
+  gap: 12px;
 }
 
 @media (min-width: 640px) {
@@ -488,6 +647,181 @@
   .df-manual-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+}
+
+/* Multi-card Manual Builder */
+.df-manual-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.df-manual-hint {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--st-sub);
+}
+
+.df-manual-hint .material-symbols-outlined {
+  color: var(--st-brand);
+  font-size: 18px;
+}
+
+.df-manual-quick-adds {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.df-add-row-btn {
+  padding: 6px 11px;
+  font-size: 12px;
+  border-radius: 9px;
+}
+
+.df-manual-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-height: 410px;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+.df-manual-row {
+  background: #FAF9FF;
+  border: 1.5px solid #EAE5F8;
+  border-radius: 14px;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.df-manual-row:hover,
+.df-manual-row:focus-within {
+  background: #FFFFFF;
+  border-color: #CFC5F6;
+  box-shadow: 0 4px 14px rgba(82, 54, 226, 0.06);
+}
+
+.df-manual-row.is-incomplete {
+  border-color: #E11D48;
+  background: #FFF7F9;
+}
+
+.df-manual-row__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.df-manual-row__badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--st-brand-ink);
+}
+
+.df-manual-row__num {
+  width: 22px;
+  height: 22px;
+  border-radius: 7px;
+  background: linear-gradient(135deg, #6B4EE5 0%, var(--st-brand) 100%);
+  color: #FFFFFF;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11.5px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.df-manual-row__tools {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.df-manual-row__page {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--st-sub);
+}
+
+.df-manual-row__page input {
+  width: 62px;
+  padding: 4px 7px;
+  border-radius: 8px;
+  border: 1px solid var(--st-border);
+  background: #FFFFFF;
+  font-family: inherit;
+  font-size: 12px;
+  color: var(--st-ink);
+  outline: none;
+}
+
+.df-manual-row__page input:focus {
+  border-color: var(--st-brand);
+}
+
+.df-manual-row__del {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--st-muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background-color 0.14s ease, color 0.14s ease;
+}
+
+.df-manual-row__del:hover {
+  background: var(--st-pink-soft);
+  color: var(--st-pink-ink);
+}
+
+.df-manual-row .df-textarea {
+  min-height: 70px;
+  padding: 9px 11px;
+  font-size: 13px;
+  background: #FFFFFF;
+}
+
+.df-dashed-add {
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 1.5px dashed #C7BDF0;
+  border-radius: 11px;
+  background: #FAF9FF;
+  color: var(--st-brand-ink);
+  padding: 9px 14px;
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 700;
+  transition: background-color 0.14s ease, border-color 0.14s ease;
+}
+
+.df-dashed-add:hover {
+  background: var(--st-brand-soft);
+  border-color: var(--st-brand);
 }
 
 .df-field {

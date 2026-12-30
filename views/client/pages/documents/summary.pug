@@ -1,0 +1,80 @@
+extends ../../layouts/default.pug
+
+block styles
+  link(href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet")
+  link(rel="stylesheet" href="/client/css/study-tool.css")
+  link(rel="stylesheet" href="/client/css/document-summary.css")
+
+block main
+  include study-tool-shell.pug
+  -
+    const docList = Array.isArray(documents) ? documents : [];
+    const savedSummary = summaryData && summaryData.summary ? summaryData.summary : null;
+    const savedAt = summaryData && summaryData.generatedAt ? summaryData.generatedAt : null;
+
+  section#document-summary-page.st-page.st-page--summary(
+    data-document-id=(document ? document.id : '')
+    data-document-title=(document ? document.title : '')
+  )
+    +studyToolHeader({ document: document, active: 'summary', icon: 'auto_awesome', title: 'Tóm tắt nhanh', subtitle: 'Chắt lọc ý chính, khái niệm cốt lõi và câu hỏi tự kiểm tra từ tài liệu.' })
+
+    .st-layout
+      .st-source-slot
+        +studySource({ document: document, documents: docList, route: 'summary' })
+
+      section.st-main.st-card.ds-workspace
+        header.ds-bar
+          .ds-style-group#summary-style-group(role="radiogroup" aria-label="Phong cách tóm tắt")
+            label.ds-style-opt
+              input(type="radio" name="summary-style" value="concise" checked=(!savedSummary || savedSummary.style === 'concise'))
+              span Ngắn gọn
+            label.ds-style-opt
+              input(type="radio" name="summary-style" value="detailed" checked=(savedSummary && savedSummary.style === 'detailed'))
+              span Chi tiết
+            label.ds-style-opt
+              input(type="radio" name="summary-style" value="exam_prep" checked=(savedSummary && savedSummary.style === 'exam_prep'))
+              span Trọng tâm ôn thi
+
+          .ds-bar__actions
+            button#copy-summary-btn.st-soft-btn(type="button" hidden=!savedSummary)
+              span.material-symbols-outlined(aria-hidden="true") content_copy
+              span Sao chép
+            button#generate-summary-btn.st-primary-btn(type="button" disabled=(!document))
+              span.material-symbols-outlined(aria-hidden="true") auto_awesome
+              span#generate-summary-label= savedSummary ? 'Tạo lại tóm tắt' : 'Tạo tóm tắt bằng AI'
+
+        p#summary-feedback.ds-feedback(hidden role="status" aria-live="polite")
+
+        #summary-empty.ds-empty(hidden=Boolean(savedSummary))
+          .ds-empty__icon
+            span.material-symbols-outlined(aria-hidden="true") auto_awesome
+          h2.ds-empty__title Sẵn sàng tóm tắt tài liệu
+          p.ds-empty__desc Chọn phong cách (Ngắn gọn, Chi tiết hoặc Trọng tâm ôn thi) rồi bấm nút tạo — bản tóm tắt sẽ được lưu lại để bạn xem lại bất cứ lúc nào.
+
+        #summary-content.ds-content(hidden=!savedSummary)
+
+      aside.st-rail
+        section.st-card.ds-side-card
+          span.st-eyebrow Trạng thái tóm tắt
+          p#summary-meta-time.ds-side-meta= savedAt ? `Cập nhật: ${new Date(savedAt).toLocaleString('vi-VN')}` : 'Chưa tạo bản tóm tắt nào'
+          .ds-next-actions
+            span.st-eyebrow Ôn tập tiếp với tài liệu này
+            if document
+              a.ds-next-link(href=`/documents/${document.id}/qa`)
+                span.material-symbols-outlined(aria-hidden="true") chat_bubble_outline
+                span Hỏi đáp AI về tài liệu
+              a.ds-next-link(href=`/documents/${document.id}/mindmap`)
+                span.material-symbols-outlined(aria-hidden="true") account_tree
+                span Xem Bản đồ tư duy
+              a.ds-next-link(href=`/documents/${document.id}/flashcards`)
+                span.material-symbols-outlined(aria-hidden="true") style
+                span Tạo bộ Flashcard SM-2
+              a.ds-next-link(href=`/documents/${document.id}/quiz/new`)
+                span.material-symbols-outlined(aria-hidden="true") assignment
+                span Tạo bài kiểm tra trắc nghiệm
+
+    script#initial-summary-data(type="application/json")!= JSON.stringify(summaryData || null).replace(/</g, '\\u003c')
+
+block scripts
+  script(src="/client/js/study-tool.js")
+  script(src="/client/js/document-summary.js")

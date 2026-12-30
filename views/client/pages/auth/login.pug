@@ -1,0 +1,53 @@
+extends ../../layouts/auth.pug
+
+block authContent
+  header.auth-head
+    h2.auth-head__title Chào mừng trở lại
+    p.auth-head__sub Đăng nhập để tiếp tục lộ trình học tập và chuỗi ngày ôn tập của bạn.
+
+  form#auth-login-form.auth-form(novalidate data-auth-form="login")
+    .auth-field
+      label.auth-label(for="login-email") Email
+      .auth-input-wrap
+        i.auth-input-icon(data-lucide="mail" aria-hidden="true")
+        input#login-email.auth-input(
+          type="email"
+          name="email"
+          autocomplete="email"
+          placeholder="tenban@gmail.com"
+          required
+        )
+      span.auth-error(data-error-for="email")
+
+    .auth-field
+      .auth-label-row
+        label.auth-label(for="login-password") Mật khẩu
+        a.auth-link(href="/forgot-password") Quên mật khẩu?
+      .auth-input-wrap
+        i.auth-input-icon(data-lucide="lock" aria-hidden="true")
+        input#login-password.auth-input.auth-input--pw(
+          type="password"
+          name="password"
+          autocomplete="current-password"
+          placeholder="Nhập mật khẩu của bạn"
+          required
+        )
+        button.auth-pw-toggle(type="button" aria-label="Hiện hoặc ẩn mật khẩu" data-toggle-pw="login-password")
+          i(data-lucide="eye" aria-hidden="true")
+      span.auth-error(data-error-for="password")
+
+    .auth-row-between
+      label.auth-check
+        input(type="checkbox" name="remember" checked)
+        span Ghi nhớ đăng nhập 7 ngày
+      span.auth-preview-tag FE Preview
+
+    #auth-feedback.auth-feedback(hidden role="status" aria-live="polite")
+
+    button.auth-submit(type="submit")
+      span Đăng nhập
+      i(data-lucide="arrow-right" aria-hidden="true")
+
+  p.auth-switch
+    | Chưa có tài khoản Lumio? 
+    a.auth-link(href="/register") Tạo tài khoản ngay

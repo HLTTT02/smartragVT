@@ -1,0 +1,86 @@
+doctype html
+html(lang="vi" data-theme=(uiTheme || 'light'))
+  head
+    meta(charset="UTF-8")
+    meta(name="viewport" content="width=device-width, initial-scale=1.0")
+    title #{pageTitle ? `Lumio – ${pageTitle}` : 'Lumio – Xác thực'}
+    link(rel="preconnect" href="https://fonts.googleapis.com")
+    link(href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet")
+    link(rel="stylesheet" href="/shared/css/style.css")
+    link(rel="stylesheet" href="/client/css/auth.css")
+
+  body.auth-body
+    main.auth-shell
+      //- Cột trái: Nhận diện thương hiệu & 3 giá trị cốt lõi (tối ưu gọn trong 100vh)
+      aside.auth-brand(aria-label="Giới thiệu Lumio SmartRAG")
+        .auth-brand__glow.auth-brand__glow--1(aria-hidden="true")
+        .auth-brand__glow.auth-brand__glow--2(aria-hidden="true")
+
+        .auth-brand__top
+          .auth-logo
+            span.auth-logo__mark
+              i(data-lucide="sparkles" aria-hidden="true")
+            .auth-logo__text
+              strong Lumio
+              span SmartRAG Learning
+
+        .auth-brand__hero
+          span.auth-pill
+            i(data-lucide="zap" aria-hidden="true")
+            span Trợ lý học tập AI thế hệ mới
+          h1.auth-brand__title Học nhanh hơn, nhớ sâu hơn từ chính tài liệu của bạn.
+          p.auth-brand__desc Tải PDF hoặc ghi chú lên một lần — Lumio tự động lập chỉ mục vector, tóm tắt, tạo Flashcard SM-2 và đề trắc nghiệm chuẩn nội dung.
+
+          .auth-features
+            .auth-feature
+              span.auth-feature__icon
+                i(data-lucide="message-square-quote" aria-hidden="true")
+              .auth-feature__body
+                strong Hỏi đáp AI kèm trích dẫn số trang
+                span Trả lời chính xác từng đoạn PDF với pgvector.
+            .auth-feature
+              span.auth-feature__icon
+                i(data-lucide="layers" aria-hidden="true")
+              .auth-feature__body
+                strong Flashcard lặp lại ngắt quãng SM-2
+                span Tự tính lịch ôn thông minh, phát hiện thẻ hay quên.
+            .auth-feature
+              span.auth-feature__icon
+                i(data-lucide="brain-circuit" aria-hidden="true")
+              .auth-feature__body
+                strong Quiz AI &amp; Bản đồ tư duy tức thì
+                span Tìm đúng chương kiến thức yếu cần ưu tiên ôn lại.
+
+        footer.auth-brand__foot
+          span © 2026 Lumio · SmartRAG
+          span Đăng nhập để truy cập không gian học tập
+
+      //- Cột phải: Khung Form gọn đẹp, không cuộn thừa
+      section.auth-stage
+        .auth-stage__mobile-head
+          .auth-logo.auth-logo--dark
+            span.auth-logo__mark
+              i(data-lucide="sparkles" aria-hidden="true")
+            strong Lumio
+
+        .auth-card
+          //- Thanh chuyển nhanh 2 chế độ chính (Login / Register) khi ở Login hoặc Register
+          if authMode === 'login' || authMode === 'register'
+            nav.auth-tabs(aria-label="Chuyển chế độ xác thực")
+              a.auth-tab(href="/login" class=(authMode === 'login' ? 'is-active' : '')) Đăng nhập
+              a.auth-tab(href="/register" class=(authMode === 'register' ? 'is-active' : '')) Đăng ký
+
+          block authContent
+
+    #auth-side-toast.auth-toast(hidden role="status" aria-live="polite")
+      .auth-toast__body
+        span.auth-toast__icon(aria-hidden="true")
+          i(data-lucide="check-circle-2")
+        .auth-toast__text
+          strong#auth-toast-title.auth-toast__title Đăng ký thành công
+          p#auth-toast-desc.auth-toast__desc Đang chuyển tới trang đăng nhập...
+      .auth-toast__bar
+        span#auth-toast-progress
+
+    script(src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js")
+    script(src="/client/js/auth.js")
