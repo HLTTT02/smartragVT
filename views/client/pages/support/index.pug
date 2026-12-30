@@ -2,56 +2,242 @@ extends ../../layouts/default.pug
 include ../../mixins/box-head.pug
 
 block styles
-  link(rel="stylesheet" href="/css/support.css")
+  link(rel="stylesheet" href="/client/css/support.css")
 
 block main
-  section#tro-giup-content.support-page
+  - const supUserId = (currentUser && currentUser.id) ? currentUser.id : '';
+  section#tro-giup-content.support-page(data-user-id=supUserId)
     //- 1. Tiêu đề trang
-    +box-head("Trợ giúp & hỗ trợ", "Hướng dẫn sử dụng SmartRag và giải đáp nhanh các câu hỏi thường gặp.")
+    +box-head("Trợ giúp & hỗ trợ", "Gửi yêu cầu, theo dõi phản hồi từ đội ngũ hỗ trợ và tra cứu nhanh câu hỏi thường gặp.")
 
-    //- 2. Lưới 2 cột: Câu hỏi thường gặp (trái) & Gửi phản hồi (phải)
-    section.support-grid
-      article.sup-card
-        header.sup-card__head
-          span.sup-card__icon.sup-card__icon--violet(aria-hidden="true")
-            i(data-lucide="help-circle")
-          div
-            h2.sup-card__title Câu hỏi thường gặp
-            p.sup-card__sub Bấm vào từng mục để xem hướng dẫn chi tiết.
+    //- 2. Lưới 2 cột cân bằng Desktop-first
+    .support-grid
+      //- CỘT TRÁI: Phiếu hỗ trợ của tôi + FAQ
+      .sup-col-main
+        //- PHẦN 2: Phiếu hỗ trợ của tôi
+        article#sup-tickets-card.sup-card
+          header.sup-card__head
+            .sup-card__head-left
+              span.sup-card__icon.sup-card__icon--sky(aria-hidden="true")
+                i(data-lucide="inbox")
+              div
+                h2.sup-card__title Phiếu hỗ trợ của tôi
+                p.sup-card__sub Theo dõi trạng thái xử lý và phản hồi từ Đội ngũ hỗ trợ.
+            button#sup-refresh-btn.sup-icon-btn(type="button" aria-label="Tải lại danh sách phiếu hỗ trợ" title="Tải lại")
+              i(data-lucide="refresh-cw" aria-hidden="true")
 
-        .faq-list
-          details.faq-item(open)
-            summary.faq-item__q Hệ thống hỗ trợ tải lên những định dạng tài liệu nào?
-            p.faq-item__a SmartRag hỗ trợ PDF, DOCX và Markdown (.md) với dung lượng tối đa 20MB mỗi file, tự động trích xuất theo từng trang để lập chỉ mục vector.
+          //- Thanh lọc trạng thái
+          .sup-filter-bar(role="tablist" aria-label="Lọc phiếu theo trạng thái")
+            button.sup-filter-pill.is-active(type="button" role="tab" aria-selected="true" data-status="")
+              span Tất cả
+              span.sup-filter-pill__count(data-count="ALL") 0
+            button.sup-filter-pill(type="button" role="tab" aria-selected="false" data-status="OPEN")
+              span.sup-dot.sup-dot--open(aria-hidden="true")
+              span Đã gửi
+              span.sup-filter-pill__count(data-count="OPEN") 0
+            button.sup-filter-pill(type="button" role="tab" aria-selected="false" data-status="IN_PROGRESS")
+              span.sup-dot.sup-dot--progress(aria-hidden="true")
+              span Đang xử lý
+              span.sup-filter-pill__count(data-count="IN_PROGRESS") 0
+            button.sup-filter-pill(type="button" role="tab" aria-selected="false" data-status="RESOLVED")
+              span.sup-dot.sup-dot--resolved(aria-hidden="true")
+              span Đã giải quyết
+              span.sup-filter-pill__count(data-count="RESOLVED") 0
 
-          details.faq-item
-            summary.faq-item__q Thuật toán ôn tập ngắt quãng SM-2 hoạt động như thế nào?
-            p.faq-item__a Khi ôn Flashcard, bạn chấm mức độ nhớ (Again / Hard / Good / Easy). Hệ thống tự tính khoảng cách ngày ôn tiếp theo để tập trung vào các kiến thức hay quên.
+          //- Trạng thái Loading
+          #sup-tickets-loading.sup-skeleton-list(aria-live="polite" aria-busy="true")
+            .sup-skeleton-row
+            .sup-skeleton-row
+            .sup-skeleton-row
 
-          details.faq-item
-            summary.faq-item__q Làm sao để chuyển môn học từ "Chưa học" sang "Đang học"?
-            p.faq-item__a Ở trang Môn học, bấm nút "Bắt đầu học →" trên môn vừa tạo. Hệ thống sẽ ghi nhận thời gian học gần nhất và chuyển môn sang mục Đang học.
+          //- Trạng thái Lỗi
+          #sup-tickets-error.sup-state-box(hidden role="alert")
+            span.sup-state-box__icon.sup-state-box__icon--err(aria-hidden="true")
+              i(data-lucide="alert-circle")
+            p#sup-tickets-error-text.sup-state-box__title Không thể tải danh sách phiếu hỗ trợ
+            button#sup-retry-btn.sup-btn.sup-btn--ghost(type="button")
+              i(data-lucide="rotate-cw" aria-hidden="true")
+              span Thử lại
 
-      article.sup-card
-        header.sup-card__head
-          span.sup-card__icon.sup-card__icon--amber(aria-hidden="true")
-            i(data-lucide="message-square-heart")
-          div
-            h2.sup-card__title Gửi yêu cầu hỗ trợ
-            p.sup-card__sub Báo lỗi hoặc góp ý tính năng cho đội ngũ phát triển.
+          //- Trạng thái Rỗng
+          #sup-tickets-empty.sup-state-box(hidden)
+            span.sup-state-box__icon(aria-hidden="true")
+              i(data-lucide="mail-open")
+            p#sup-empty-title.sup-state-box__title Bạn chưa có phiếu hỗ trợ nào
+            p#sup-empty-desc.sup-state-box__desc Nếu gặp lỗi hoặc cần hỗ trợ, hãy gửi yêu cầu ở khung bên cạnh.
+            button#sup-focus-form-btn.sup-btn.sup-btn--ghost(type="button")
+              i(data-lucide="plus" aria-hidden="true")
+              span Gửi yêu cầu ngay
 
-        form#support-feedback-form.sup-form
-          label.sup-field
-            span.sup-field__label Tiêu đề
-            input#sup-subject.sup-field__input(type="text" required placeholder="VD: Góp ý giao diện ôn tập Flashcard")
-          label.sup-field
-            span.sup-field__label Nội dung chi tiết
-            textarea#sup-message.sup-field__input.sup-field__textarea(rows="4" required placeholder="Mô tả vấn đề hoặc ý tưởng của bạn...")
-          .sup-form__foot
-            span#sup-msg.sup-msg
-            button.sup-btn.sup-btn--primary(type="submit")
-              span Gửi phản hồi
-              i(data-lucide="send" aria-hidden="true")
+          //- Danh sách phiếu
+          #sup-tickets-list.sup-ticket-list(hidden)
+
+          //- Phân trang
+          nav#sup-pagination.sup-pagination(hidden aria-label="Phân trang phiếu hỗ trợ")
+            span#sup-page-info.sup-pagination__info Trang 1 / 1
+            .sup-pagination__actions
+              button#sup-prev-page.sup-btn.sup-btn--ghost.sup-btn--sm(type="button")
+                i(data-lucide="chevron-left" aria-hidden="true")
+                span Trước
+              button#sup-next-page.sup-btn.sup-btn--ghost.sup-btn--sm(type="button")
+                span Sau
+                i(data-lucide="chevron-right" aria-hidden="true")
+
+        //- PHẦN 3: Câu hỏi thường gặp (FAQ tĩnh trong Pug)
+        article.sup-card
+          header.sup-card__head
+            .sup-card__head-left
+              span.sup-card__icon.sup-card__icon--violet(aria-hidden="true")
+                i(data-lucide="help-circle")
+              div
+                h2.sup-card__title Câu hỏi thường gặp
+                p.sup-card__sub Bấm vào từng câu hỏi để xem nhanh hướng dẫn.
+
+          .faq-list
+            details.faq-item(open)
+              summary.faq-item__q
+                span Hệ thống hỗ trợ tải lên những định dạng tài liệu nào?
+                i.faq-item__chev(data-lucide="chevron-down" aria-hidden="true")
+              p.faq-item__a SmartRag hỗ trợ tệp PDF, DOCX và Markdown (.md) với dung lượng tối đa theo cấu hình hệ thống (mặc định 20MB/file), tự động trích xuất theo trang để lập chỉ mục AI RAG.
+
+            details.faq-item
+              summary.faq-item__q
+                span Thuật toán ôn tập ngắt quãng SM-2 hoạt động như thế nào?
+                i.faq-item__chev(data-lucide="chevron-down" aria-hidden="true")
+              p.faq-item__a Khi ôn Flashcard, bạn đánh giá mức độ nhớ (Quên / Khó / Được / Dễ). Hệ thống tự tính ngày ôn tiếp theo để tập trung vào những thẻ bạn hay quên.
+
+            details.faq-item
+              summary.faq-item__q
+                span Tại sao tài liệu vừa tải lên chưa hỏi đáp AI được ngay?
+                i.faq-item__chev(data-lucide="chevron-down" aria-hidden="true")
+              p.faq-item__a Sau khi tải lên, hệ thống cần vài giây đến vài chục giây để tách đoạn và tạo vector tìm kiếm. Khi trạng thái chuyển sang "Đã lập chỉ mục", bạn có thể dùng đầy đủ Hỏi đáp AI, Tóm tắt, Flashcard và Quiz.
+
+            details.faq-item
+              summary.faq-item__q
+                span Làm sao để xem phản hồi cho yêu cầu hỗ trợ đã gửi?
+                i.faq-item__chev(data-lucide="chevron-down" aria-hidden="true")
+              p.faq-item__a Mọi yêu cầu bạn gửi đều xuất hiện ngay ở mục "Phiếu hỗ trợ của tôi" phía trên. Bấm vào từng phiếu để xem trạng thái và nội dung phản hồi từ Đội ngũ hỗ trợ.
+
+            details.faq-item
+              summary.faq-item__q
+                span Tôi quên mật khẩu tài khoản thì khôi phục bằng cách nào?
+                i.faq-item__chev(data-lucide="chevron-down" aria-hidden="true")
+              p.faq-item__a Bạn có thể chọn "Quên mật khẩu" ở màn hình đăng nhập hoặc mở mục Bảo mật trong Thông tin cá nhân để nhận mã OTP đặt lại mật khẩu qua email đã đăng ký.
+
+      //- CỘT PHẢI: PHẦN 1 — Form Gửi yêu cầu hỗ trợ
+      aside.sup-col-side
+        article.sup-card.sup-card--form
+          header.sup-card__head
+            .sup-card__head-left
+              span.sup-card__icon.sup-card__icon--amber(aria-hidden="true")
+                i(data-lucide="message-square-plus")
+              div
+                h2.sup-card__title Gửi yêu cầu hỗ trợ
+                p.sup-card__sub Chọn đúng danh mục để đội ngũ xử lý nhanh nhất.
+
+          form#support-feedback-form.sup-form(novalidate)
+            //- Chọn danh mục (BUG / AI_QUALITY / ACCOUNT / OTHER)
+            fieldset.sup-fieldset
+              legend.sup-field__label
+                span Danh mục yêu cầu
+                span.sup-req(aria-hidden="true") *
+              .sup-cat-grid
+                label.sup-cat-opt
+                  input.sup-cat-opt__input(type="radio" name="category" value="BUG")
+                  span.sup-cat-opt__box
+                    i(data-lucide="bug" aria-hidden="true")
+                    span Báo lỗi
+                label.sup-cat-opt
+                  input.sup-cat-opt__input(type="radio" name="category" value="AI_QUALITY")
+                  span.sup-cat-opt__box
+                    i(data-lucide="sparkles" aria-hidden="true")
+                    span Chất lượng AI
+                label.sup-cat-opt
+                  input.sup-cat-opt__input(type="radio" name="category" value="ACCOUNT")
+                  span.sup-cat-opt__box
+                    i(data-lucide="user-cog" aria-hidden="true")
+                    span Tài khoản
+                label.sup-cat-opt
+                  input.sup-cat-opt__input(type="radio" name="category" value="OTHER" checked)
+                  span.sup-cat-opt__box
+                    i(data-lucide="help-circle" aria-hidden="true")
+                    span Khác
+
+            //- Tiêu đề (tối đa 255 + bộ đếm ký tự)
+            .sup-field
+              .sup-field__head
+                label.sup-field__label(for="sup-subject")
+                  span Tiêu đề
+                  span.sup-req(aria-hidden="true") *
+                span#sup-subject-count.sup-char-count(aria-live="polite") 0 / 255
+              input#sup-subject.sup-field__input(
+                type="text"
+                name="subject"
+                maxlength="255"
+                required
+                autocomplete="off"
+                placeholder="VD: Không hiển thị trích dẫn trang khi hỏi AI"
+                aria-describedby="sup-subject-err"
+              )
+              p#sup-subject-err.sup-field__err(hidden role="alert")
+
+            //- Nội dung chi tiết
+            .sup-field
+              .sup-field__head
+                label.sup-field__label(for="sup-message")
+                  span Nội dung chi tiết
+                  span.sup-req(aria-hidden="true") *
+                span#sup-desc-count.sup-char-count(aria-live="polite") 0 / 4000
+              textarea#sup-message.sup-field__input.sup-field__textarea(
+                name="description"
+                rows="5"
+                maxlength="4000"
+                required
+                placeholder="Mô tả ngắn gọn bước tái hiện lỗi, tên tài liệu/môn học hoặc góp ý của bạn..."
+                aria-describedby="sup-desc-err"
+              )
+              p#sup-desc-err.sup-field__err(hidden role="alert")
+
+            //- Trạng thái gửi form
+            #sup-form-alert.sup-alert(hidden role="status" aria-live="polite")
+
+            .sup-form__foot
+              button#sup-submit-btn.sup-btn.sup-btn--primary.sup-btn--full(type="submit")
+                i(data-lucide="send" aria-hidden="true")
+                span#sup-submit-label Gửi yêu cầu hỗ trợ
+
+  //- NGĂN BÊN (DRAWER) XEM CHI TIẾT PHIẾU HỖ TRỢ
+  #sup-drawer-backdrop.sup-drawer-backdrop(hidden)
+    aside#sup-drawer.sup-drawer(role="dialog" aria-modal="true" aria-labelledby="sup-drawer-title")
+      header.sup-drawer__head
+        .sup-drawer__head-meta
+          span#sup-drawer-id.sup-drawer__id #0
+          #sup-drawer-badges.sup-drawer__badges
+        button#sup-drawer-close.sup-icon-btn(type="button" aria-label="Đóng chi tiết phiếu")
+          i(data-lucide="x" aria-hidden="true")
+
+      .sup-drawer__body
+        h3#sup-drawer-title.sup-drawer__title Chi tiết phiếu hỗ trợ
+
+        dl.sup-meta-grid
+          .sup-meta-item
+            dt Ngày gửi
+            dd#sup-drawer-created --
+          .sup-meta-item#sup-drawer-resolved-wrap(hidden)
+            dt Ngày giải quyết
+            dd#sup-drawer-resolved --
+
+        section.sup-detail-block
+          h4.sup-detail-block__label
+            i(data-lucide="file-text" aria-hidden="true")
+            span Nội dung yêu cầu
+          #sup-drawer-desc.sup-detail-box
+
+        section.sup-detail-block
+          h4.sup-detail-block__label
+            i(data-lucide="shield-check" aria-hidden="true")
+            span Phản hồi từ Đội ngũ hỗ trợ
+          #sup-drawer-reply-box.sup-reply-box
 
 block scripts
-  script(src="/js/support.js")
+  script(src="/client/js/support.js")
