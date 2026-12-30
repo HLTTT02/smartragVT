@@ -104,16 +104,6 @@ const SettingsService = {
       );
     }
 
-    if (
-      payload.profile &&
-      (payload.profile.displayName !== undefined || payload.profile.currentSemester !== undefined)
-    ) {
-      await UserModel.updateProfile(userId, {
-        displayName: payload.profile.displayName,
-        currentSemester: payload.profile.currentSemester,
-      });
-    }
-
     const userSettingsPatch = {};
     if (payload.studyGoals && payload.studyGoals.weeklyGoalMinutes !== undefined) {
       userSettingsPatch.weeklyGoalMinutes = payload.studyGoals.weeklyGoalMinutes;

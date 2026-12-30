@@ -7,7 +7,7 @@ const updateSettingsSchema = Joi.object({
   }).optional(),
 
   studyGoals: Joi.object({
-    weeklyGoalMinutes: Joi.number().integer().min(30).max(4200).optional(),
+    weeklyGoalMinutes: Joi.number().integer().min(1).max(4200).optional(),
     flashcardDailyNewLimit: Joi.number().integer().min(1).max(200).optional(),
     flashcardDailyReviewLimit: Joi.number().integer().min(5).max(1000).optional(),
     flashcardDailyGoal: Joi.number().integer().min(5).max(500).optional(),

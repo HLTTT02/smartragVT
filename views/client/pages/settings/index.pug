@@ -1,88 +1,160 @@
 extends ../../layouts/default.pug
-include ../../mixins/box-head.pug
 
 block styles
   link(rel="stylesheet" href="/client/css/settings.css")
 
 block main
-  section#cai-dat-content.settings-page
-    .set-top-row
-      +box-head("Cài đặt", "Tùy chỉnh hồ sơ học kỳ, mục tiêu học tập, giao diện và tham số AI RAG (lưu trực tiếp vào PostgreSQL).")
-      .set-top-actions
-        button#settings-reset-btn.set-btn.set-btn--soft(type="button") Khôi phục mặc định
-        button#settings-save-btn.set-btn.set-btn--primary(type="button" disabled) Lưu thay đổi
-
-    p#settings-feedback.set-feedback(hidden role="status" aria-live="polite")
-
-    .set-layout
-      nav.set-nav(role="tablist" aria-label="Nhóm cài đặt")
-        button.set-nav__item.is-active(type="button" data-set-tab="profile" role="tab" aria-selected="true")
+  section#cai-dat-content.settings-page(aria-busy="true")
+    //- 1. Header chuẩn Dashboard test03 + liên kết sang /profile
+    header.set-head
+      .set-head__titles
+        h1.set-head__title Cài đặt
+        p.set-head__sub Tùy chỉnh giao diện, mục tiêu học tập và tùy chọn nhắc nhở của riêng tài khoản bạn.
+      .set-head__actions
+        a.set-btn.set-btn--outline(href="/profile")
           i(data-lucide="user-round" aria-hidden="true")
-          span Hồ sơ &amp; Học kỳ
-        button.set-nav__item(type="button" data-set-tab="goals" role="tab" aria-selected="false")
-          i(data-lucide="target" aria-hidden="true")
-          span Mục tiêu học tập
-        button.set-nav__item(type="button" data-set-tab="appearance" role="tab" aria-selected="false")
-          i(data-lucide="palette" aria-hidden="true")
-          span Giao diện &amp; Nhắc học
+          span Chỉnh sửa hồ sơ
+        button#settings-reset-btn.set-btn.set-btn--soft(type="button")
+          i(data-lucide="rotate-ccw" aria-hidden="true")
+          span Khôi phục mặc định
 
-      form#settings-main-form.set-panels(novalidate)
-        //- Panel 1: Hồ sơ & Học kỳ (lưu vào bảng users)
-        section.set-card.set-panel(data-panel="profile")
-          h2.set-card__title Hồ sơ &amp; Học kỳ
-          p.set-card__sub Thay đổi tên hiển thị và học kỳ hiện tại — lưu riêng cho tài khoản của bạn và đồng bộ ngay lên Header &amp; Sidebar.
-          .set-fields-2
-            label.set-field
-              span.set-field__label Tên hiển thị
-              input#set-display-name.set-field__input(type="text" maxlength="100" placeholder="VD: Minh Anh")
-            label.set-field
-              span.set-field__label Học kỳ hiện tại
-              input#set-semester.set-field__input(type="text" maxlength="100" placeholder="VD: Học kỳ I, 2026 – 2027")
+    //- Banner lỗi tải dữ liệu (có nút Thử lại)
+    #settings-error-banner.set-error(hidden role="alert")
+      .set-error__left
+        i(data-lucide="alert-circle" aria-hidden="true")
+        span#settings-error-text Không thể tải cài đặt cá nhân. Vui lòng thử lại.
+      button#settings-retry-btn.set-btn.set-btn--outline.set-btn--sm(type="button")
+        i(data-lucide="refresh-cw" aria-hidden="true")
+        span Thử lại
 
-        //- Panel 2: Mục tiêu học tập cá nhân (lưu vào bảng user_settings)
-        section.set-card.set-panel(data-panel="goals" hidden)
-          h2.set-card__title Mục tiêu học tập cá nhân
-          p.set-card__sub Liên kết trực tiếp với thanh tiến độ tuần trên Tổng quan của riêng bạn.
-          .set-fields-2
-            label.set-field
-              span.set-field__label Mục tiêu học mỗi tuần (phút)
-              input#set-weekly-goal.set-field__input(type="number" min="30" max="4200" step="30")
-              span#set-weekly-hours-hint.set-field__hint ~8 giờ / tuần
+    //- Skeleton loading khi đang tải /api/settings
+    #settings-skeleton.set-skel-stack
+      .set-skel.set-skel--card
+      .set-skel.set-skel--card
+      .set-skel.set-skel--card
 
-        //- Panel 3: Giao diện & Nhắc học (lưu vào bảng user_settings)
-        section.set-card.set-panel(data-panel="appearance" hidden)
-          h2.set-card__title Giao diện &amp; Nhắc học
-          p.set-card__sub Chuyển đổi chế độ Sáng / Tối ngay lập tức và tùy chỉnh lịch nhắc học cá nhân.
-          .set-fields-2
-            label.set-field
-              span.set-field__label Giao diện (Theme)
-              select#set-theme.set-field__input
-                option(value="light") Sáng (Light)
-                option(value="dark") Tối (Dark)
-            label.set-field
-              span.set-field__label Ngôn ngữ hiển thị
-              select#set-language.set-field__input
-                option(value="vi") Tiếng Việt
-                option(value="en") English
-          .set-toggles
-            label.set-toggle-row
+    //- 2. Form 3 nhóm cài đặt dạng Card sạch gọn (ẩn cho tới khi tải xong)
+    form#settings-main-form.set-cards(hidden novalidate)
+      //- CARD 1: Giao diện & Ngôn ngữ (Indigo #5B47E0)
+      section.set-card.set-card--indigo
+        header.set-card__head
+          span.set-card__ico.set-card__ico--indigo(aria-hidden="true")
+            i(data-lucide="palette")
+          div
+            h2.set-card__title Giao diện &amp; Ngôn ngữ
+            p.set-card__sub Chọn chế độ hiển thị áp dụng ngay lập tức trên toàn bộ website.
+
+        .set-block
+          span.set-label Chế độ màu (Theme)
+          .set-theme-grid(role="radiogroup" aria-label="Chọn giao diện sáng hoặc tối")
+            button.set-theme-opt#theme-opt-light(type="button" role="radio" aria-checked="true" data-theme-value="light")
+              span.set-theme-opt__ico(aria-hidden="true")
+                i(data-lucide="sun")
+              div
+                strong Sáng (Light)
+                span Nền trung tính sáng, rõ nét ban ngày
+              i.set-theme-opt__check(data-lucide="check-circle-2" aria-hidden="true")
+            button.set-theme-opt#theme-opt-dark(type="button" role="radio" aria-checked="false" data-theme-value="dark")
+              span.set-theme-opt__ico(aria-hidden="true")
+                i(data-lucide="moon")
+              div
+                strong Tối (Dark)
+                span Dịu mắt khi học buổi tối
+              i.set-theme-opt__check(data-lucide="check-circle-2" aria-hidden="true")
+          input#set-theme(type="hidden" value="light")
+
+        .set-block
+          span.set-label Ngôn ngữ hiển thị
+          .set-lang-row(role="radiogroup" aria-label="Ngôn ngữ hiển thị")
+            button.set-lang-opt.is-active(type="button" role="radio" aria-checked="true" data-lang-value="vi")
+              i(data-lucide="languages" aria-hidden="true")
+              span Tiếng Việt
+              span.set-pill.set-pill--active Đang dùng
+            button.set-lang-opt.is-disabled(type="button" role="radio" aria-checked="false" disabled aria-disabled="true" title="Giao diện tiếng Anh đang phát triển")
+              i(data-lucide="globe" aria-hidden="true")
+              span English
+              span.set-pill.set-pill--soon Sắp có
+          input#set-language(type="hidden" value="vi")
+
+      //- CARD 2: Mục tiêu học tập (Emerald #059669)
+      section.set-card.set-card--emerald
+        header.set-card__head
+          span.set-card__ico.set-card__ico--emerald(aria-hidden="true")
+            i(data-lucide="target")
+          div
+            h2.set-card__title Mục tiêu học tập
+            p.set-card__sub Đặt thời lượng mục tiêu mỗi tuần để theo dõi thanh tiến độ trên Tổng quan.
+
+        .set-block
+          span.set-label Mức gợi ý nhanh
+          .set-presets(role="group" aria-label="Mức mục tiêu tuần gợi ý")
+            button.set-preset(type="button" data-goal-minutes="240") 4 giờ / tuần
+            button.set-preset(type="button" data-goal-minutes="480") 8 giờ / tuần
+            button.set-preset(type="button" data-goal-minutes="720") 12 giờ / tuần
+
+        .set-goal-inputs
+          label.set-field(for="set-goal-hours")
+            span.set-label Số giờ
+            input#set-goal-hours.set-input.num-tabular(type="number" min="0" max="70" step="1" value="8")
+          label.set-field(for="set-goal-mins")
+            span.set-label Số phút lẻ
+            input#set-goal-mins.set-input.num-tabular(type="number" min="0" max="59" step="5" value="0")
+          .set-goal-summary
+            span.set-goal-summary__label Tổng mục tiêu tuần
+            strong#set-weekly-summary.set-goal-summary__val.num-tabular 480 phút (8 giờ / tuần)
+        p#set-goal-error.set-inline-error(hidden role="alert") Mục tiêu tuần phải lớn hơn 0 phút (tối đa 70 giờ).
+
+      //- CARD 3: Nhắc nhở & Báo cáo (Amber #D97706)
+      section.set-card.set-card--amber
+        header.set-card__head
+          span.set-card__ico.set-card__ico--amber(aria-hidden="true")
+            i(data-lucide="bell-ring")
+          div
+            h2.set-card__title Nhắc nhở &amp; Báo cáo
+            p.set-card__sub Lưu tùy chọn nhắc học hằng ngày, ôn Flashcard và báo cáo email cuối tuần.
+
+        //- Ghi chú trung thực về trạng thái tác vụ nền
+        .set-info-note(role="note")
+          i(data-lucide="info" aria-hidden="true")
+          span Tùy chọn của bạn được lưu vào tài khoản (`user_settings`). Tác vụ nền gửi nhắc nhở theo giờ &amp; email tổng kết tự động hiện chưa kích hoạt — sẽ tự áp dụng ngay khi hệ thống bật bộ lập lịch.
+
+        .set-toggles
+          .set-toggle-group
+            label.set-toggle-row(for="set-daily-reminder")
               div
                 span.set-toggle__title Nhắc học hằng ngày
-                span.set-toggle__desc Hiện nhắc nhở duy trì chuỗi ngày học (streak).
+                span.set-toggle__desc Ghi nhận khung giờ học mong muốn để duy trì chuỗi ngày học (streak).
               input#set-daily-reminder.set-switch(type="checkbox")
-            label.set-field
-              span.set-field__label Giờ nhắc học hằng ngày
-              input#set-reminder-time.set-field__input(type="time")
-            label.set-toggle-row
-              div
-                span.set-toggle__title Nhắc ôn tập Flashcard đến hạn
-                span.set-toggle__desc Ưu tiên thông báo khi có thẻ đến hạn SM-2.
-              input#set-fc-reminder.set-switch(type="checkbox")
-            label.set-toggle-row
-              div
-                span.set-toggle__title Báo cáo tiến độ hằng tuần qua email
-                span.set-toggle__desc Nhận tổng kết thời gian học và điểm kiểm tra mỗi cuối tuần.
-              input#set-weekly-email.set-switch(type="checkbox")
+
+            .set-sub-field#set-reminder-time-wrap
+              label.set-label(for="set-reminder-time") Giờ nhắc học hằng ngày
+              input#set-reminder-time.set-input.set-input--time.num-tabular(type="time" value="19:00")
+
+          label.set-toggle-row(for="set-fc-reminder")
+            div
+              span.set-toggle__title Nhắc ôn tập Flashcard đến hạn
+              span.set-toggle__desc Ưu tiên nhắc khi có thẻ SM-2 đến hạn cần ôn trong ngày.
+            input#set-fc-reminder.set-switch(type="checkbox")
+
+          label.set-toggle-row(for="set-weekly-email")
+            div
+              span.set-toggle__title Báo cáo tiến độ hằng tuần qua email
+              span.set-toggle__desc Nhận tổng kết thời gian học và điểm kiểm tra vào cuối tuần.
+            input#set-weekly-email.set-switch(type="checkbox")
+
+    //- Thanh Lưu thay đổi cố định (chỉ hiện khi có thay đổi chưa lưu)
+    #settings-save-bar.set-save-bar(hidden role="region" aria-label="Lưu thay đổi cài đặt")
+      .set-save-bar__info
+        i(data-lucide="alert-triangle" aria-hidden="true")
+        span Bạn có thay đổi chưa lưu
+      .set-save-bar__actions
+        button#settings-discard-btn.set-btn.set-btn--outline.set-btn--sm(type="button") Hủy thay đổi
+        button#settings-save-btn.set-btn.set-btn--primary.set-btn--sm(type="button")
+          i(data-lucide="save" aria-hidden="true")
+          span Lưu thay đổi
+
+    //- Toast phản hồi thành công / lỗi
+    #settings-toast.set-toast(hidden role="status" aria-live="polite")
 
 block scripts
   script(src="/client/js/settings.js")
