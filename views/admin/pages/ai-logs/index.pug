@@ -1,0 +1,77 @@
+extends ../../layouts/default.pug
+include ../../mixins/adm-components.pug
+
+block main
+  section.adm-page-stack(data-admin-page="ai-logs")
+    .adm-kpi-grid.adm-kpi-grid--4
+      +adm-kpi({ icon: 'activity', tone: 'violet', valId: 'ai-total-calls', label: 'Tổng lượt gọi AI', primary: true })
+      +adm-kpi({ icon: 'zap', tone: 'sky', valId: 'ai-tokens', label: 'Tổng số Token', hintId: 'ai-tokens-sub', hint: '0 in · 0 out' })
+      +adm-kpi({ icon: 'gauge', tone: 'emerald', valId: 'ai-latency', label: 'Độ trễ trung bình', hintId: 'ai-p95', hint: 'P95: 0 ms' })
+      +adm-kpi({ icon: 'alert-octagon', tone: 'rose', valId: 'ai-error-rate', label: 'Tỷ lệ lỗi', hintId: 'ai-error-cnt', hint: '0 lượt lỗi' })
+
+    .adm-grid-2
+      article.adm-card
+        header.adm-card__head
+          div
+            h2.adm-card__title
+              i(data-lucide="bar-chart-2" aria-hidden="true")
+              span Số Token theo ngày
+            p.adm-card__sub Input + Output tokens (chỉ hiển thị số token, múi giờ Việt Nam).
+        #ai-daily-chart.adm-chart-box
+          .adm-skeleton-bar
+
+      article.adm-card
+        header.adm-card__head
+          div
+            h2.adm-card__title
+              i(data-lucide="shield-alert" aria-hidden="true")
+              span Tỷ lệ lỗi &amp; Độ trễ theo loại tác vụ
+            p.adm-card__sub Phân tích theo action_type (CHAT, EMBEDDING, SUMMARY, QUIZ, FLASHCARD).
+        #ai-action-chart.adm-bar-list
+          .adm-skeleton-bar
+
+    article.adm-card
+      header.adm-card__head
+        div
+          h2.adm-card__title
+            i(data-lucide="list" aria-hidden="true")
+            span Bảng nhật ký gọi AI (ai_usage_logs)
+          p.adm-card__sub Phân trang phía server. Bấm "Lỗi" để xem đầy đủ error_message trong ngăn chi tiết.
+        .adm-filter-bar
+          select#ai-action.adm-select(aria-label="Loại tác vụ")
+            option(value="") Tất cả tác vụ
+            option(value="CHAT") CHAT
+            option(value="EMBEDDING") EMBEDDING
+            option(value="SUMMARY") SUMMARY
+            option(value="GENERATE_QUIZ") GENERATE_QUIZ
+            option(value="GENERATE_FLASHCARD") GENERATE_FLASHCARD
+          select#ai-model.adm-select(aria-label="Model AI")
+            option(value="") Tất cả model
+          select#ai-status.adm-select(aria-label="Trạng thái")
+            option(value="") Tất cả trạng thái
+            option(value="SUCCESS") Thành công (SUCCESS)
+            option(value="ERROR") Lỗi (ERROR)
+          input#ai-from.adm-input(type="date" aria-label="Từ ngày")
+          input#ai-to.adm-input(type="date" aria-label="Đến ngày")
+          button#ai-filter-btn.adm-btn.adm-btn--primary(type="button") Lọc
+
+      .adm-table-wrap
+        table.adm-table
+          thead
+            tr
+              th Thời gian
+              th Học viên
+              th Tác vụ
+              th Model
+              th Token (In / Out)
+              th Độ trễ
+              th Trạng thái
+              th Chi tiết lỗi
+          tbody#ai-tbody
+            tr
+              td(colspan="8")
+                .adm-skeleton-bar
+      #ai-pager.adm-pager
+
+block scripts
+  script(src="/admin/js/admin-pages.js")

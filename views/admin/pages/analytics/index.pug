@@ -1,0 +1,77 @@
+extends ../../layouts/default.pug
+include ../../mixins/adm-components.pug
+
+block main
+  section.adm-page-stack(data-admin-page="analytics")
+    article.adm-card
+      header.adm-card__head
+        div
+          h2.adm-card__title
+            i(data-lucide="bar-chart-3" aria-hidden="true")
+            span Phân tích học tập tổng hợp (Không hiển thị dữ liệu cá nhân)
+          p.adm-card__sub Tổng hợp từ users, study_sessions, flashcards, flashcard_reviews, quiz_attempts (Asia/Ho_Chi_Minh).
+        .adm-tabs(role="tablist" aria-label="Khoảng thời gian phân tích")
+          button.adm-tab.js-ana-days(type="button" role="tab" aria-selected="false" data-days="7") 7 ngày
+          button.adm-tab.is-active.js-ana-days(type="button" role="tab" aria-selected="true" data-days="30") 30 ngày
+          button.adm-tab.js-ana-days(type="button" role="tab" aria-selected="false" data-days="90") 90 ngày
+
+      .adm-kpi-grid.adm-kpi-grid--4
+        +adm-kpi({ icon: 'user-plus', tone: 'violet', valId: 'ana-new-users', label: 'Học viên mới trong kỳ', primary: true })
+        +adm-kpi({ icon: 'clock-3', tone: 'sky', valId: 'ana-study-mins', label: 'Tổng phút học trong kỳ', hintId: 'ana-study-sessions', hint: '0 phiên học' })
+        +adm-kpi({ icon: 'brain', tone: 'emerald', valId: 'ana-retention', label: 'Tỷ lệ nhớ Flashcard', initial: 'Chưa có', hintId: 'ana-reviews', hint: '0 lượt ôn' })
+        +adm-kpi({ icon: 'award', tone: 'amber', valId: 'ana-quiz-avg', label: 'Điểm Quiz trung bình', initial: 'Chưa có', hintId: 'ana-quiz-att', hint: '0 lượt nộp bài' })
+
+    .adm-grid-2
+      article.adm-card
+        header.adm-card__head
+          div
+            h2.adm-card__title
+              i(data-lucide="trending-up" aria-hidden="true")
+              span Tăng trưởng học viên mới theo ngày
+            p.adm-card__sub Số tài khoản đăng ký mới mỗi ngày (users.created_at).
+        #ana-growth-chart.adm-chart-box
+          .adm-skeleton-bar
+
+      article.adm-card
+        header.adm-card__head
+          div
+            h2.adm-card__title
+              i(data-lucide="layers" aria-hidden="true")
+              span Hoạt động học theo loại (study_sessions)
+            p.adm-card__sub Tổng số phút và số phiên theo READ_DOC, FLASHCARD, QUIZ, AI_CHAT.
+        #ana-activities.adm-bar-list
+          .adm-skeleton-bar
+
+    .adm-grid-2
+      article.adm-card
+        header.adm-card__head
+          div
+            h2.adm-card__title
+              i(data-lucide="book-marked" aria-hidden="true")
+              span Phân bố trạng thái Flashcard SM-2
+            p.adm-card__sub Toàn hệ thống theo NEW / LEARNING / REVIEW / MASTERED.
+        #ana-fc-states.adm-bar-list
+          .adm-skeleton-bar
+
+      article.adm-card
+        header.adm-card__head
+          div
+            h2.adm-card__title
+              i(data-lucide="target" aria-hidden="true")
+              span Top chương hay sai Quiz nhất
+            p.adm-card__sub Tổng hợp toàn hệ thống (không gắn danh tính học viên).
+        .adm-table-wrap
+          table.adm-table
+            thead
+              tr
+                th Chương
+                th Môn học
+                th Sai / Tổng
+                th Tỷ lệ sai
+            tbody#ana-weak-tbody
+              tr
+                td(colspan="4")
+                  .adm-skeleton-bar
+
+block scripts
+  script(src="/admin/js/admin-pages.js")
