@@ -8,6 +8,10 @@
   box-sizing: border-box;
 }
 
+.stats-page [hidden] {
+  display: none !important;
+}
+
 .stats-page {
   width: 100%;
   max-width: 1320px;
