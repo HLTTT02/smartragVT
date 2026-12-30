@@ -2,60 +2,87 @@ extends ../../layouts/default.pug
 include ../../mixins/box-head.pug
 
 block styles
-  link(rel="stylesheet" href="/css/settings.css")
+  link(rel="stylesheet" href="/client/css/settings.css")
 
 block main
   section#cai-dat-content.settings-page
-    //- 1. Tiêu đề trang
-    +box-head("Cài đặt", "Quản lý thông tin tài khoản, tùy chọn AI và trải nghiệm học tập.")
+    .set-top-row
+      +box-head("Cài đặt", "Tùy chỉnh hồ sơ học kỳ, mục tiêu học tập, giao diện và tham số AI RAG (lưu trực tiếp vào PostgreSQL).")
+      .set-top-actions
+        button#settings-reset-btn.set-btn.set-btn--soft(type="button") Khôi phục mặc định
+        button#settings-save-btn.set-btn.set-btn--primary(type="button" disabled) Lưu thay đổi
 
-    //- 2. Lưới 2 cột: Hồ sơ & Tài khoản (trái) / Cấu hình học tập & AI (phải)
-    section.settings-grid
-      article.set-card
-        header.set-card__head
-          span.set-card__icon.set-card__icon--violet(aria-hidden="true")
-            i(data-lucide="user-round")
-          div
-            h2.set-card__title Thông tin cá nhân
-            p.set-card__sub Cập nhật tên hiển thị và học kỳ hiện tại.
+    p#settings-feedback.set-feedback(hidden role="status" aria-live="polite")
 
-        form#profile-settings-form.set-form
-          label.set-field
-            span.set-field__label Họ và tên
-            input#set-fullname.set-field__input(type="text" value=user ? user.name : "" placeholder="Nhập họ và tên của bạn")
-          label.set-field
-            span.set-field__label Học kỳ hiện tại
-            input#set-semester.set-field__input(type="text" value=semester || "Học kỳ I, 2026 – 2027" placeholder="VD: Học kỳ I, 2026 – 2027")
-          .set-form__foot
-            span#profile-save-msg.set-msg
-            button.set-btn.set-btn--primary(type="submit") Lưu thay đổi
+    .set-layout
+      nav.set-nav(role="tablist" aria-label="Nhóm cài đặt")
+        button.set-nav__item.is-active(type="button" data-set-tab="profile" role="tab" aria-selected="true")
+          i(data-lucide="user-round" aria-hidden="true")
+          span Hồ sơ &amp; Học kỳ
+        button.set-nav__item(type="button" data-set-tab="goals" role="tab" aria-selected="false")
+          i(data-lucide="target" aria-hidden="true")
+          span Mục tiêu học tập
+        button.set-nav__item(type="button" data-set-tab="appearance" role="tab" aria-selected="false")
+          i(data-lucide="palette" aria-hidden="true")
+          span Giao diện &amp; Nhắc học
 
-      article.set-card
-        header.set-card__head
-          span.set-card__icon.set-card__icon--emerald(aria-hidden="true")
-            i(data-lucide="sparkles")
-          div
-            h2.set-card__title Tùy chọn học tập &amp; AI
-            p.set-card__sub Cấu hình nhắc nhở ôn tập SM-2 và trích dẫn nguồn RAG.
+      form#settings-main-form.set-panels(novalidate)
+        //- Panel 1: Hồ sơ & Học kỳ (lưu vào bảng users)
+        section.set-card.set-panel(data-panel="profile")
+          h2.set-card__title Hồ sơ &amp; Học kỳ
+          p.set-card__sub Thay đổi tên hiển thị và học kỳ hiện tại — lưu riêng cho tài khoản của bạn và đồng bộ ngay lên Header &amp; Sidebar.
+          .set-fields-2
+            label.set-field
+              span.set-field__label Tên hiển thị
+              input#set-display-name.set-field__input(type="text" maxlength="100" placeholder="VD: Minh Anh")
+            label.set-field
+              span.set-field__label Học kỳ hiện tại
+              input#set-semester.set-field__input(type="text" maxlength="100" placeholder="VD: Học kỳ I, 2026 – 2027")
 
-        .set-toggles
-          label.set-toggle-row
-            div
-              span.set-toggle__title Luôn hiển thị trích dẫn số trang
-              span.set-toggle__desc Kèm tên file và số trang [File, p.X] khi chat RAG.
-            input#opt-citations(type="checkbox" checked)
+        //- Panel 2: Mục tiêu học tập cá nhân (lưu vào bảng user_settings)
+        section.set-card.set-panel(data-panel="goals" hidden)
+          h2.set-card__title Mục tiêu học tập cá nhân
+          p.set-card__sub Liên kết trực tiếp với thanh tiến độ tuần trên Tổng quan của riêng bạn.
+          .set-fields-2
+            label.set-field
+              span.set-field__label Mục tiêu học mỗi tuần (phút)
+              input#set-weekly-goal.set-field__input(type="number" min="30" max="4200" step="30")
+              span#set-weekly-hours-hint.set-field__hint ~8 giờ / tuần
 
-          label.set-toggle-row
-            div
-              span.set-toggle__title Nhắc nhở ôn tập Flashcard (SM-2)
-              span.set-toggle__desc Hiện thông báo khi có thẻ đến hạn ôn trong ngày.
-            input#opt-sm2-reminder(type="checkbox" checked)
-
-          label.set-toggle-row
-            div
-              span.set-toggle__title Cảnh báo chương yếu tự động
-              span.set-toggle__desc Đánh dấu chương có tỷ lệ đúng Quiz dưới 60%.
-            input#opt-weak-alert(type="checkbox" checked)
+        //- Panel 3: Giao diện & Nhắc học (lưu vào bảng user_settings)
+        section.set-card.set-panel(data-panel="appearance" hidden)
+          h2.set-card__title Giao diện &amp; Nhắc học
+          p.set-card__sub Chuyển đổi chế độ Sáng / Tối ngay lập tức và tùy chỉnh lịch nhắc học cá nhân.
+          .set-fields-2
+            label.set-field
+              span.set-field__label Giao diện (Theme)
+              select#set-theme.set-field__input
+                option(value="light") Sáng (Light)
+                option(value="dark") Tối (Dark)
+            label.set-field
+              span.set-field__label Ngôn ngữ hiển thị
+              select#set-language.set-field__input
+                option(value="vi") Tiếng Việt
+                option(value="en") English
+          .set-toggles
+            label.set-toggle-row
+              div
+                span.set-toggle__title Nhắc học hằng ngày
+                span.set-toggle__desc Hiện nhắc nhở duy trì chuỗi ngày học (streak).
+              input#set-daily-reminder.set-switch(type="checkbox")
+            label.set-field
+              span.set-field__label Giờ nhắc học hằng ngày
+              input#set-reminder-time.set-field__input(type="time")
+            label.set-toggle-row
+              div
+                span.set-toggle__title Nhắc ôn tập Flashcard đến hạn
+                span.set-toggle__desc Ưu tiên thông báo khi có thẻ đến hạn SM-2.
+              input#set-fc-reminder.set-switch(type="checkbox")
+            label.set-toggle-row
+              div
+                span.set-toggle__title Báo cáo tiến độ hằng tuần qua email
+                span.set-toggle__desc Nhận tổng kết thời gian học và điểm kiểm tra mỗi cuối tuần.
+              input#set-weekly-email.set-switch(type="checkbox")
 
 block scripts
-  script(src="/js/settings.js")
+  script(src="/client/js/settings.js")

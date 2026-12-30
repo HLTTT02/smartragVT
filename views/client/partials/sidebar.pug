@@ -38,7 +38,7 @@ aside.sidebar
         path(d="M12 2l2.2 6.6L21 11l-6.8 2.4L12 20l-2.2-6.6L3 11l6.8-2.4z")
       p.promo-box__title Học thông minh hơn
       p.promo-box__desc Biến tài liệu của bạn thành kiến thức cùng AI.
-      a.promo-box__link(href="#")
+      a.promo-box__link(href="/documents/qa")
         | Khám phá ngay 
         span(aria-hidden="true") →
 
@@ -53,8 +53,14 @@ aside.sidebar
           circle(cx="12" cy="12" r="10")
           path(d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01")
         | Trợ giúp &amp; hỗ trợ
+      button#client-logout-btn.nav-item.nav-item--sm.nav-item--logout(type="button")
+        svg(width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true")
+          path(d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4")
+          polyline(points="16 17 21 12 16 7")
+          line(x1="21" y1="12" x2="9" y2="12")
+        | Đăng xuất
 
-    a.user-card(href="/settings")
+    a.user-card(href="/profile" class=(current === 'profile' ? 'is-active' : ''))
       span
         span.user-card__name #{user ? user.name : 'Minh Anh'}
         span.user-card__plan #{user ? user.plan : 'Tài khoản cá nhân'}

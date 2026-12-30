@@ -1,0 +1,36 @@
+/* Design Tokens - SmartRag (Lumio) — testFE01
+ * Điều chỉnh theo phê duyệt:
+ * - Primary: #5B47E0 (khớp subjects.color_theme mặc định)
+ * - Canvas trung tính: #F6F6FA (không ngả hồng-tím)
+ * - Accent Cyan #0891B2: chỉ dùng cho thành phần AI (chat, chip trích dẫn)
+ */
+
+:root {
+  /* Semantic Brand & AI */
+  --color-primary: #5B47E0;
+  --color-on-primary: #FFFFFF;
+  --color-secondary: #8170EA;
+  --color-on-secondary: #FFFFFF;
+  --color-accent: #0891B2;
+  --color-on-accent: #FFFFFF;
+
+  /* Neutral Surfaces */
+  --color-background: #F6F6FA;
+  --color-foreground: #1E1B39;
+  --color-card: #FFFFFF;
+  --color-card-foreground: #1E1B39;
+  --color-muted: #EEEBFD;
+  --color-muted-foreground: #5B5870;
+  --color-border: #ECEBF3;
+
+  /* Status & Focus */
+  --color-destructive: #DC2626;
+  --color-on-destructive: #FFFFFF;
+  --color-success: #059669;
+  --color-warning: #D97706;
+  --color-ring: #5B47E0;
+
+  /* Typography */
+  --font-heading: 'Be Vietnam Pro', system-ui, -apple-system, sans-serif;
+  --font-body: 'Be Vietnam Pro', system-ui, -apple-system, sans-serif;
+}

@@ -1,15 +1,56 @@
 header.topbar
-  label.search-box
-    svg(width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true")
-      circle(cx="11" cy="11" r="7")
-      path(d="M21 21l-4.3-4.3")
-    span.sr-only Tìm kiếm
-    input.search-box__input(type="search" placeholder="Tìm môn học, tài liệu, ghi chú...")
+  //- Tạm ẩn thanh tìm kiếm toàn cục cho đến khi xây dựng API /api/search ở bước cuối
+  //- label.search-box ...
 
-  .topbar__actions
+  .topbar__actions(style="margin-left:auto;")
     span.topbar__semester #{semester || 'Học kỳ I, 2026 – 2027'}
-    button(aria-label="Thông báo")
-      svg(width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true")
-        path(d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9")
-        path(d="M10.3 21a1.9 1.9 0 0 0 3.4 0")
+
+    .topbar-notif#topbar-notif-wrap
+      button#topbar-notif-btn.topbar-notif__btn(
+        type="button"
+        aria-label="Thông báo"
+        aria-haspopup="true"
+        aria-expanded="false"
+        aria-controls="topbar-notif-panel"
+        title="Thông báo hoạt động"
+      )
+        svg.topbar-notif__bell(width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true")
+          path(d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9")
+          path(d="M10.3 21a1.9 1.9 0 0 0 3.4 0")
+        span#topbar-notif-badge.topbar-notif__badge.num-tabular(hidden) 0
+
+      //- Popup thông báo nhanh 5 giây ngay dưới chuông
+      #topbar-notif-toast.topbar-notif__toast(hidden role="status" aria-live="polite")
+        .topbar-notif__toast-body
+          span#topbar-notif-toast-icon.topbar-notif__toast-icon(aria-hidden="true")
+          .topbar-notif__toast-content
+            strong#topbar-notif-toast-title.topbar-notif__toast-title
+            p#topbar-notif-toast-desc.topbar-notif__toast-desc
+          button#topbar-notif-toast-close.topbar-notif__toast-close(type="button" aria-label="Đóng thông báo") ×
+        .topbar-notif__toast-bar
+          span#topbar-notif-toast-progress
+
+      //- Bảng danh sách tất cả thông báo khi ấn vào chuông
+      #topbar-notif-panel.topbar-notif__panel(hidden role="dialog" aria-label="Trung tâm thông báo")
+        header.topbar-notif__head
+          .topbar-notif__head-left
+            h3.topbar-notif__title Thông báo
+            span#topbar-notif-unread-pill.topbar-notif__pill.num-tabular(hidden) 0 mới
+          .topbar-notif__head-actions
+            button#topbar-notif-read-all.topbar-notif__link(type="button") Đọc hết
+            button#topbar-notif-clear-all.topbar-notif__link.topbar-notif__link--danger(type="button") Xóa tất cả
+
+        .topbar-notif__filters(role="tablist" aria-label="Lọc thông báo")
+          button.topbar-notif__filter.is-active(type="button" data-notif-filter="all" role="tab" aria-selected="true") Tất cả
+          button.topbar-notif__filter(type="button" data-notif-filter="unread" role="tab" aria-selected="false") Chưa đọc
+          button.topbar-notif__filter(type="button" data-notif-filter="study" role="tab" aria-selected="false") Học tập
+          button.topbar-notif__filter(type="button" data-notif-filter="document" role="tab" aria-selected="false") Tài liệu
+          button.topbar-notif__filter(type="button" data-notif-filter="assessment" role="tab" aria-selected="false") Kiểm tra &amp; Thẻ
+
+        #topbar-notif-list.topbar-notif__list
+        #topbar-notif-empty.topbar-notif__empty(hidden)
+          span.topbar-notif__empty-icon(aria-hidden="true") 🔔
+          p.topbar-notif__empty-title Chưa có thông báo nào
+          p.topbar-notif__empty-desc Các hoạt động tạo môn học, tải tài liệu, tạo bài kiểm tra, ôn Flashcard sẽ hiện ở đây.
+
     span.topbar__greeting Chào, #{user ? user.name : 'Minh Anh'}
