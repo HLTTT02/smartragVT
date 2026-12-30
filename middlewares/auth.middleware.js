@@ -1,6 +1,6 @@
 const { verifyToken } = require('../helpers/jwt.helper');
 const UserModel = require('../models/user.model');
-const { UnauthorizedError } = require('../core/response/error-response');
+const { UnauthorizedError, ForbiddenError } = require('../core/response/error-response');
 const asyncHandler = require('../helpers/asyncHandler');
 
 function extractToken(req) {
@@ -31,6 +31,9 @@ const authenticate = asyncHandler(async (req, res, next) => {
   if (!user) {
     throw new UnauthorizedError('User no longer exists');
   }
+  if (user.status && user.status !== 'ACTIVE') {
+    throw new ForbiddenError('Tài khoản của bạn đang bị khóa');
+  }
 
   req.user = user;
   res.locals.currentUser = user;
@@ -43,7 +46,7 @@ const optionalAuth = async (req, res, next) => {
     if (token) {
       const decoded = verifyToken(token);
       const user = await UserModel.findById(decoded.id);
-      if (user) {
+      if (user && (!user.status || user.status === 'ACTIVE')) {
         req.user = user;
         res.locals.currentUser = user;
       }

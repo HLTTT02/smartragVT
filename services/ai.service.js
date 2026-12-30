@@ -1,7 +1,14 @@
 const { GoogleGenAI } = require('@google/genai');
 const OpenAI = require('openai');
 const config = require('../config');
+const AiUsageLogModel = require('../models/aiUsageLog.model');
 const { InternalServerError } = require('../core/response/error-response');
+
+function safeLogUsage(payload) {
+  AiUsageLogModel.create(payload).catch((err) => {
+    console.warn('[AIService] Failed to write ai_usage_logs:', err.message);
+  });
+}
 
 let geminiClient = null;
 let openaiClient = null;
@@ -34,29 +41,66 @@ const AIService = {
 
   async embedBatch(texts) {
     if (!texts.length) return [];
+    const started = Date.now();
+    const modelName =
+      config.ai.provider === 'openai' ? config.ai.openai.embedModel : config.ai.gemini.embedModel;
 
-    if (config.ai.provider === 'openai') {
-      const openai = getOpenAI();
-      const res = await openai.embeddings.create({
-        model: config.ai.openai.embedModel,
-        input: texts,
-        dimensions: config.ai.embeddingDim,
+    try {
+      if (config.ai.provider === 'openai') {
+        const openai = getOpenAI();
+        const res = await openai.embeddings.create({
+          model: modelName,
+          input: texts,
+          dimensions: config.ai.embeddingDim,
+        });
+        safeLogUsage({
+          actionType: 'EMBEDDING',
+          modelName,
+          inputTokens: res.usage?.prompt_tokens || 0,
+          outputTokens: 0,
+          latencyMs: Date.now() - started,
+          status: 'SUCCESS',
+        });
+        return res.data.map((d) => d.embedding);
+      }
+
+      const ai = getGemini();
+      const res = await ai.models.embedContent({
+        model: modelName,
+        contents: texts,
+        config: {
+          outputDimensionality: config.ai.embeddingDim,
+        },
       });
-      return res.data.map((d) => d.embedding);
+      safeLogUsage({
+        actionType: 'EMBEDDING',
+        modelName,
+        inputTokens: res.usageMetadata?.promptTokenCount || 0,
+        outputTokens: 0,
+        latencyMs: Date.now() - started,
+        status: 'SUCCESS',
+      });
+      return (res.embeddings || []).map((e) => e.values);
+    } catch (err) {
+      safeLogUsage({
+        actionType: 'EMBEDDING',
+        modelName,
+        latencyMs: Date.now() - started,
+        status: 'ERROR',
+        errorMessage: err?.message,
+      });
+      throw err;
     }
-
-    const ai = getGemini();
-    const res = await ai.models.embedContent({
-      model: config.ai.gemini.embedModel,
-      contents: texts,
-      config: {
-        outputDimensionality: config.ai.embeddingDim,
-      },
-    });
-    return (res.embeddings || []).map((e) => e.values);
   },
 
-  async generateJSON(prompt) {
+  async generateJSON(prompt, actionType = 'SUMMARY') {
+    const started = Date.now();
+    const modelName =
+      config.ai.provider === 'openai' ? config.ai.openai.chatModel : config.ai.gemini.chatModel;
+    const validAction = ['CHAT', 'EMBEDDING', 'SUMMARY', 'GENERATE_QUIZ', 'GENERATE_FLASHCARD'].includes(actionType)
+      ? actionType
+      : 'SUMMARY';
+
     const parseSafeJson = (rawText) => {
       const cleaned = String(rawText || '')
         .trim()
@@ -70,26 +114,49 @@ const AIService = {
       if (config.ai.provider === 'openai') {
         const openai = getOpenAI();
         const res = await openai.chat.completions.create({
-          model: config.ai.openai.chatModel,
+          model: modelName,
           response_format: { type: 'json_object' },
           messages: [
             { role: 'system', content: 'You are a helpful academic assistant. Always respond with valid JSON.' },
             { role: 'user', content: prompt },
           ],
         });
+        safeLogUsage({
+          actionType: validAction,
+          modelName,
+          inputTokens: res.usage?.prompt_tokens || 0,
+          outputTokens: res.usage?.completion_tokens || 0,
+          latencyMs: Date.now() - started,
+          status: 'SUCCESS',
+        });
         return parseSafeJson(res.choices[0].message.content);
       }
 
       const ai = getGemini();
       const result = await ai.models.generateContent({
-        model: config.ai.gemini.chatModel,
+        model: modelName,
         contents: prompt,
         config: {
           responseMimeType: 'application/json',
         },
       });
+      safeLogUsage({
+        actionType: validAction,
+        modelName,
+        inputTokens: result.usageMetadata?.promptTokenCount || 0,
+        outputTokens: result.usageMetadata?.candidatesTokenCount || 0,
+        latencyMs: Date.now() - started,
+        status: 'SUCCESS',
+      });
       return parseSafeJson(result.text);
     } catch (err) {
+      safeLogUsage({
+        actionType: validAction,
+        modelName,
+        latencyMs: Date.now() - started,
+        status: 'ERROR',
+        errorMessage: err?.message,
+      });
       const msg = String(err?.message || '');
       if (msg.includes('429') || msg.includes('RESOURCE_EXHAUSTED') || msg.toLowerCase().includes('quota')) {
         const quotaErr = new InternalServerError(

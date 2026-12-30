@@ -7,6 +7,8 @@ function errorHandler(err, req, res, next) {
 
   if (err.name === 'MulterError') {
     error = new ErrorResponse(err.message, HTTP_STATUS.BAD_REQUEST);
+  } else if (err.code === '22P02') {
+    error = new ErrorResponse('Tham số ID không hợp lệ', HTTP_STATUS.BAD_REQUEST);
   } else if (!(err instanceof ErrorResponse)) {
     const statusCode = err.statusCode || HTTP_STATUS.INTERNAL_SERVER_ERROR;
     const message =
@@ -20,22 +22,19 @@ function errorHandler(err, req, res, next) {
     console.error(`[Error ${error.statusCode}]`, err);
   }
 
-  if (req.originalUrl.startsWith('/api')) {
+  if (String(req.originalUrl || '').startsWith('/api')) {
     return res.status(error.statusCode).json(error.toJSON());
   }
 
-  // Tạm comment phần render view client/error để test FE khi chưa có file error.pug
-  // if (error.statusCode === HTTP_STATUS.UNAUTHORIZED) {
-  //   return res.redirect('/login');
-  // }
-  //
-  // return res.status(error.statusCode).render('client/error', {
-  //   title: `Error ${error.statusCode}`,
-  //   statusCode: error.statusCode,
-  //   message: error.message,
-  // });
+  if (error.statusCode === HTTP_STATUS.UNAUTHORIZED) {
+    return res.redirect('/login');
+  }
 
-  return res.status(error.statusCode).json(error.toJSON());
+  return res.status(error.statusCode).render('client/error', {
+    title: `Error ${error.statusCode}`,
+    statusCode: error.statusCode,
+    message: error.message,
+  });
 }
 
 module.exports = errorHandler;

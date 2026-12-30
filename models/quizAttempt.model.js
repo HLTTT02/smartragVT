@@ -1,7 +1,7 @@
 const { query } = require('../config/database');
 
 const QuizAttemptModel = {
-  async create({ quizId, totalQuestions, correctAnswers, scorePercent = null }, client = null) {
+  async create({ userId = null, quizId, totalQuestions, correctAnswers, scorePercent = null }, client = null) {
     const exec = client ? client.query.bind(client) : query;
     const total = Math.max(1, Number(totalQuestions));
     const correct = Math.max(0, Math.min(total, Number(correctAnswers) || 0));
@@ -11,10 +11,10 @@ const QuizAttemptModel = {
         : Number(((correct / total) * 100).toFixed(2));
 
     const res = await exec(
-      `INSERT INTO quiz_attempts (quiz_id, total_questions, correct_answers, score_percent)
-       VALUES ($1, $2, $3, $4)
-       RETURNING id, quiz_id, total_questions, correct_answers, score_percent::float AS score_percent, completed_at`,
-      [Number(quizId), total, correct, pct]
+      `INSERT INTO quiz_attempts (user_id, quiz_id, total_questions, correct_answers, score_percent)
+       VALUES ($1, $2, $3, $4, $5)
+       RETURNING id, user_id, quiz_id, total_questions, correct_answers, score_percent::float AS score_percent, completed_at`,
+      [userId || null, Number(quizId), total, correct, pct]
     );
     return res.rows[0];
   },
@@ -73,9 +73,12 @@ const QuizAttemptModel = {
     return res.rows;
   },
 
-  async getOverviewMetrics({ subjectId = null } = {}) {
+  async getOverviewMetrics({ userId = null, subjectId = null } = {}) {
     const params = [];
-    const whereClause = subjectId ? `WHERE q.subject_id = $${params.push(Number(subjectId))}` : '';
+    const conds = [];
+    if (userId) conds.push(`qa.user_id = $${params.push(Number(userId))}`);
+    if (subjectId) conds.push(`q.subject_id = $${params.push(Number(subjectId))}`);
+    const whereClause = conds.length ? `WHERE ${conds.join(' AND ')}` : '';
     const res = await query(
       `SELECT COUNT(qa.id)::int AS total_attempts,
               ROUND(AVG(qa.score_percent)::numeric, 1)::float AS avg_score_percent,
@@ -88,9 +91,12 @@ const QuizAttemptModel = {
     return res.rows[0] || { total_attempts: 0, avg_score_percent: null, best_score_percent: null };
   },
 
-  async listRecent({ subjectId = null, limit = 12 } = {}) {
+  async listRecent({ userId = null, subjectId = null, limit = 12 } = {}) {
     const params = [];
-    const whereClause = subjectId ? `WHERE q.subject_id = $${params.push(Number(subjectId))}` : '';
+    const conds = [];
+    if (userId) conds.push(`qa.user_id = $${params.push(Number(userId))}`);
+    if (subjectId) conds.push(`q.subject_id = $${params.push(Number(subjectId))}`);
+    const whereClause = conds.length ? `WHERE ${conds.join(' AND ')}` : '';
     params.push(Math.max(1, Math.min(30, Number(limit) || 12)));
     const res = await query(
       `SELECT * FROM (

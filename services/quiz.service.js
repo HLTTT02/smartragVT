@@ -46,7 +46,7 @@ function normalizeQuestionOptions(rawOptions, rawCorrect) {
 }
 
 const QuizService = {
-  async createWithQuestions({ subjectId, chapterId = null, documentId = null, title, questions = [] }) {
+  async createWithQuestions({ userId = null, subjectId, chapterId = null, documentId = null, title, questions = [] }) {
     if (!questions.length) {
       throw new BadRequestError('Bài kiểm tra cần ít nhất 1 câu hỏi');
     }
@@ -79,6 +79,7 @@ const QuizService = {
       await client.query('BEGIN');
       const quiz = await QuizModel.create(
         {
+          userId,
           subjectId,
           chapterId: safeQuizChapterId,
           documentId,
@@ -102,6 +103,7 @@ const QuizService = {
   },
 
   async generate({
+    userId = null,
     subjectId = null,
     documentId = null,
     chapterId = null,
@@ -185,6 +187,7 @@ ${context}`;
     }
 
     return this.createWithQuestions({
+      userId,
       subjectId: resolvedSubjectId,
       chapterId: resolvedChapterId,
       documentId: documentId ? Number(documentId) : null,
@@ -193,21 +196,21 @@ ${context}`;
     });
   },
 
-  async listAll({ subjectId = null, documentId = null } = {}) {
-    return QuizModel.listAll({ subjectId, documentId });
+  async listAll({ userId = null, subjectId = null, documentId = null } = {}) {
+    return QuizModel.listAll({ userId, subjectId, documentId });
   },
 
-  async getOverview({ subjectId = null, documentId = null } = {}) {
+  async getOverview({ userId = null, subjectId = null, documentId = null } = {}) {
     const activeSubjectId = subjectId ? Number(subjectId) : null;
     const [totalInDb, quizzes, metrics, scoreHistory, weakChapters, subjects, documents] =
       await Promise.all([
-        QuizModel.countAll(),
-        QuizModel.listAll({ subjectId: activeSubjectId, documentId }),
-        QuizAttemptModel.getOverviewMetrics({ subjectId: activeSubjectId }),
-        QuizAttemptModel.listRecent({ subjectId: activeSubjectId, limit: 12 }),
+        QuizModel.countAll(userId),
+        QuizModel.listAll({ userId, subjectId: activeSubjectId, documentId }),
+        QuizAttemptModel.getOverviewMetrics({ userId, subjectId: activeSubjectId }),
+        QuizAttemptModel.listRecent({ userId, subjectId: activeSubjectId, limit: 12 }),
         QuizAttemptAnswerModel.getWeakChapters({ subjectId: activeSubjectId, limit: 4 }),
-        SubjectModel.findAll(),
-        DocumentModel.findAll(),
+        SubjectModel.findAll({ userId }),
+        DocumentModel.findAll({ userId }),
       ]);
 
     return {
@@ -227,17 +230,21 @@ ${context}`;
     };
   },
 
-  async getByIdWithQuestions(quizId) {
+  async getByIdWithQuestions(quizId, userId = null) {
     const quiz = await QuizModel.findById(quizId);
-    if (!quiz) throw new NotFoundError('Không tìm thấy bài kiểm tra');
+    if (!quiz || (userId && quiz.user_id && Number(quiz.user_id) !== Number(userId))) {
+      throw new NotFoundError('Không tìm thấy bài kiểm tra');
+    }
     const questions = await QuizQuestionModel.listByQuiz(quiz.id);
     const attempts = await QuizAttemptModel.listByQuiz(quiz.id);
     return { ...quiz, questions, attempts };
   },
 
-  async submitAttempt({ quizId, answers = [], durationSeconds = null }) {
+  async submitAttempt({ userId = null, quizId, answers = [], durationSeconds = null }) {
     const quiz = await QuizModel.findById(quizId);
-    if (!quiz) throw new NotFoundError('Không tìm thấy bài kiểm tra');
+    if (!quiz || (userId && quiz.user_id && Number(quiz.user_id) !== Number(userId))) {
+      throw new NotFoundError('Không tìm thấy bài kiểm tra');
+    }
 
     const questions = await QuizQuestionModel.listByQuiz(quiz.id);
     if (!questions.length) {
@@ -245,7 +252,10 @@ ${context}`;
     }
 
     const answerMap = new Map(
-      answers.map((a) => [Number(a.questionId ?? a.question_id), a.chosenOption ?? a.chosen_option ?? null])
+      answers.map((a) => [
+        Number(a.questionId ?? a.question_id),
+        a.chosenOption ?? a.chosen_option ?? a.selectedOption ?? null,
+      ])
     );
 
     let correctAnswers = 0;
@@ -268,6 +278,7 @@ ${context}`;
       await client.query('BEGIN');
       const attempt = await QuizAttemptModel.create(
         {
+          userId,
           quizId: quiz.id,
           totalQuestions,
           correctAnswers,
@@ -302,10 +313,12 @@ ${context}`;
     return { ...attempt, answers };
   },
 
-  async deleteQuiz(quizId) {
-    const deleted = await QuizModel.delete(quizId);
-    if (!deleted) throw new NotFoundError('Không tìm thấy bài kiểm tra');
-    return deleted;
+  async deleteQuiz(quizId, userId = null) {
+    const existing = await QuizModel.findById(quizId);
+    if (!existing || (userId && existing.user_id && Number(existing.user_id) !== Number(userId))) {
+      throw new NotFoundError('Không tìm thấy bài kiểm tra');
+    }
+    return QuizModel.delete(quizId);
   },
 };
 

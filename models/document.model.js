@@ -2,6 +2,7 @@ const { query } = require('../config/database');
 
 const DocumentModel = {
   async create({
+    userId = null,
     subjectId,
     chapterId = null,
     title,
@@ -16,6 +17,7 @@ const DocumentModel = {
   }) {
     const res = await query(
       `INSERT INTO documents (
+         user_id,
          subject_id,
          chapter_id,
          title,
@@ -28,9 +30,10 @@ const DocumentModel = {
          processing_status,
          error_message
        )
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)
        RETURNING *`,
       [
+        userId || null,
         subjectId,
         chapterId || null,
         title.trim(),
@@ -47,10 +50,14 @@ const DocumentModel = {
     return this.findById(res.rows[0].id);
   },
 
-  async findAll({ subjectId = null, docType = null, search = null } = {}) {
-    const conditions = [];
+  async findAll({ userId = null, subjectId = null, docType = null, search = null } = {}) {
+    const conditions = ['d.deleted_at IS NULL'];
     const params = [];
 
+    if (userId) {
+      params.push(Number(userId));
+      conditions.push(`d.user_id = $${params.length}`);
+    }
     if (subjectId) {
       params.push(subjectId);
       conditions.push(`d.subject_id = $${params.length}`);
@@ -64,7 +71,7 @@ const DocumentModel = {
       conditions.push(`(d.title ILIKE $${params.length} OR s.name ILIKE $${params.length})`);
     }
 
-    const whereClause = conditions.length ? `WHERE ${conditions.join(' AND ')}` : '';
+    const whereClause = `WHERE ${conditions.join(' AND ')}`;
     const res = await query(
       `SELECT d.*,
               s.name AS subject_name,
@@ -99,28 +106,47 @@ const DocumentModel = {
     return res.rows[0] || null;
   },
 
-  async updateStatus(id, { processingStatus, contentText, previewExcerpt, errorMessage }) {
+  async updateStatus(
+    id,
+    { processingStatus, contentText, previewExcerpt, errorMessage, fileUrl, totalPages }
+  ) {
     const res = await query(
       `UPDATE documents
        SET processing_status = $2,
            content_text = COALESCE($3, content_text),
            preview_excerpt = COALESCE($4, preview_excerpt),
-           error_message = $5
+           error_message = $5,
+           file_url = COALESCE($6, file_url),
+           total_pages = COALESCE($7, total_pages)
        WHERE id = $1
        RETURNING id`,
-      [id, processingStatus, contentText ?? null, previewExcerpt ?? null, errorMessage ?? null]
+      [
+        id,
+        processingStatus,
+        contentText ?? null,
+        previewExcerpt ?? null,
+        errorMessage ?? null,
+        fileUrl ?? null,
+        totalPages ? Math.max(1, Number(totalPages)) : null,
+      ]
     );
     if (!res.rows[0]) return null;
     return this.findById(res.rows[0].id);
   },
 
-  async touchLastOpened(id) {
+  async touchLastOpened(id, { page = null } = {}) {
+    const safePage = page !== null && page !== undefined ? Math.max(1, parseInt(page, 10) || 1) : null;
     const res = await query(
       `UPDATE documents
-       SET last_opened_at = NOW()
+       SET last_opened_at = NOW(),
+           last_read_page = CASE
+             WHEN $2::int IS NULL THEN last_read_page
+             WHEN total_pages IS NOT NULL AND $2::int > total_pages THEN total_pages
+             ELSE $2::int
+           END
        WHERE id = $1
        RETURNING id`,
-      [id]
+      [id, safePage]
     );
     if (!res.rows[0]) return null;
     return this.findById(res.rows[0].id);

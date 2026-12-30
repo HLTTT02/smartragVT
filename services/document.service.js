@@ -1,6 +1,7 @@
 const path = require('path');
 const config = require('../config');
 const DocumentModel = require('../models/document.model');
+const SubjectModel = require('../models/subject.model');
 const ChapterModel = require('../models/chapter.model');
 const ChunkModel = require('../models/chunk.model');
 const ChatSessionModel = require('../models/chatSession.model');
@@ -53,14 +54,27 @@ async function indexDocumentChunks(doc, pages, defaultChapter = null) {
   const vectors = new Array(rawChunks.length).fill(null);
 
   try {
-    const BATCH = 20;
+    const BATCH = 64;
+    const EMBED_CONCURRENCY = 3;
+    const ranges = [];
     for (let i = 0; i < rawChunks.length; i += BATCH) {
-      const slice = rawChunks.slice(i, i + BATCH).map((c) => c.content);
-      const batchVectors = await AIService.embedBatch(slice);
-      for (let j = 0; j < batchVectors.length; j++) {
-        vectors[i + j] = batchVectors[j] || null;
-      }
+      ranges.push(i);
     }
+
+    let cursor = 0;
+    const workerCount = Math.min(EMBED_CONCURRENCY, ranges.length);
+    await Promise.all(
+      Array.from({ length: workerCount }, async () => {
+        while (cursor < ranges.length) {
+          const start = ranges[cursor++];
+          const slice = rawChunks.slice(start, start + BATCH).map((c) => c.content);
+          const batchVectors = await AIService.embedBatch(slice);
+          for (let j = 0; j < batchVectors.length; j++) {
+            vectors[start + j] = batchVectors[j] || null;
+          }
+        }
+      })
+    );
   } catch (err) {
     console.warn('Embedding skipped during chunk indexing (saved text chunks without vectors):', err.message);
   }
@@ -80,21 +94,149 @@ async function indexDocumentChunks(doc, pages, defaultChapter = null) {
   return rowsToInsert.length;
 }
 
+function buildPagesSummary(pages, previewPage) {
+  const fullText = pages
+    .map((p) => {
+      const pageNo = p.pageNo || p.pageNumber;
+      const src = p.source || 'extract';
+      return `<!-- page: ${pageNo} | source: ${src} -->\n\n${p.markdown || p.content}`;
+    })
+    .join('\n\n');
+  const targetPageIndex = Math.min(
+    Math.max(0, (Number(previewPage) || 1) - 1),
+    pages.length - 1
+  );
+  const excerptSource = (pages[targetPageIndex]?.markdown || pages[targetPageIndex]?.content || '')
+    .replace(/<!--\s*page:[^>]+-->/gi, '')
+    .replace(/[#*_`$]/g, '')
+    .trim();
+  return {
+    fullText,
+    previewExcerpt: excerptSource.slice(0, 280),
+    totalPages: pages.length,
+  };
+}
+
+async function processUploadedFileInBackground({ doc, file, previewPage, chapterTitle }) {
+  try {
+    const ext = path.extname(file.originalname).toLowerCase().replace('.', '');
+
+    // Chạy SONG SONG: upload file gốc lên Cloudinary + trích xuất văn bản cục bộ bằng pdfjs-dist
+    const cloudinaryPromise = isCloudinaryConfigured()
+      ? StorageService.uploadBuffer(file.buffer, { fileName: file.originalname })
+          .then((uploaded) => uploaded.url)
+          .catch((err) => {
+            console.warn('Cloudinary upload skipped:', err.message);
+            return null;
+          })
+      : Promise.resolve(null);
+
+    const extractPromise = extractPages(file.buffer, ext);
+
+    const [fileUrl, extractedPages] = await Promise.all([cloudinaryPromise, extractPromise]);
+    let pages = extractedPages;
+
+    // Kiểm tra xem tài liệu có bị xóa trong lúc đang xử lý không
+    const stillExists = await DocumentModel.findById(doc.id);
+    if (!stillExists) return;
+
+    const validLocalPages = pages.filter((p) => (p.markdown || p.content || '').trim().length > 0);
+    const weakPages =
+      ext === 'pdf' && pages.length && isGeminiPdfAvailable()
+        ? pages.filter((p) => p.needsAiOcr).map((p) => p.pageNo || p.pageNumber)
+        : [];
+
+    // Lưu sớm file_url + bản trích xuất cục bộ để user có thể đọc ngay lập tức
+    if (validLocalPages.length > 0 && weakPages.length > 0) {
+      const initial = buildPagesSummary(validLocalPages, previewPage);
+      await DocumentModel.updateStatus(doc.id, {
+        processingStatus: DOCUMENT_STATUS.PROCESSING,
+        contentText: initial.fullText,
+        previewExcerpt: initial.previewExcerpt,
+        fileUrl,
+        totalPages: initial.totalPages,
+        errorMessage: null,
+      });
+    }
+
+    // Bước 2: Gửi song song các trang kém chất lượng (lỗi font, scan, công thức) sang Gemini OCR
+    if (weakPages.length > 0) {
+      try {
+        const ocrMap = await extractSpecificPagesWithGemini(file.buffer, weakPages);
+        pages = pages.map((p) => {
+          const pageNo = p.pageNo || p.pageNumber;
+          if (ocrMap.has(pageNo)) {
+            return {
+              ...p,
+              content: ocrMap.get(pageNo),
+              markdown: ocrMap.get(pageNo),
+              source: 'ai_ocr',
+            };
+          }
+          return p;
+        });
+      } catch (aiErr) {
+        console.warn('Gemini selective page OCR fallback to local extract:', aiErr.message);
+      }
+    }
+
+    pages = pages.filter((p) => (p.markdown || p.content || '').trim().length > 0);
+    if (!pages.length) {
+      await DocumentModel.updateStatus(doc.id, {
+        processingStatus: DOCUMENT_STATUS.FAILED,
+        fileUrl,
+        errorMessage: 'Không trích xuất được văn bản từ tệp tải lên.',
+      });
+      return;
+    }
+
+    const finalSummary = buildPagesSummary(pages, previewPage);
+    const updatedDoc = await DocumentModel.updateStatus(doc.id, {
+      processingStatus: DOCUMENT_STATUS.INDEXED,
+      contentText: finalSummary.fullText,
+      previewExcerpt: finalSummary.previewExcerpt,
+      fileUrl,
+      totalPages: finalSummary.totalPages,
+      errorMessage: null,
+    });
+    if (!updatedDoc) return;
+
+    await indexDocumentChunks(updatedDoc, pages, chapterTitle || null).catch((err) => {
+      console.warn('indexDocumentChunks warning:', err.message);
+    });
+  } catch (err) {
+    console.error(`Background document processing failed (doc #${doc.id}):`, err.message);
+    await DocumentModel.updateStatus(doc.id, {
+      processingStatus: DOCUMENT_STATUS.FAILED,
+      errorMessage: err.message,
+    }).catch(() => {});
+  }
+}
+
 const DocumentService = {
-  async listAll({ subjectId, docType, search } = {}) {
+  assertOwner(doc, userId) {
+    if (userId && doc && doc.user_id && Number(doc.user_id) !== Number(userId)) {
+      throw new NotFoundError('Document not found');
+    }
+    return doc;
+  },
+
+  async listAll({ userId = null, subjectId, docType, search } = {}) {
     return DocumentModel.findAll({
+      userId,
       subjectId: subjectId ? Number(subjectId) : null,
       docType: docType || null,
       search: search || null,
     });
   },
 
-  async listBySubject(subjectId) {
-    await SubjectService.getOwnedSubject(subjectId);
+  async listBySubject(subjectId, user = null) {
+    await SubjectService.getOwnedSubject(subjectId, user);
     return DocumentModel.findBySubjectId(Number(subjectId));
   },
 
   async uploadAndIndex({
+    userId = null,
     subjectId,
     chapterId = null,
     chapterTitle = null,
@@ -109,7 +251,7 @@ const DocumentService = {
       throw new BadRequestError('Valid subjectId is required');
     }
 
-    await SubjectService.getOwnedSubject(resolvedSubjectId);
+    await SubjectService.getOwnedSubject(resolvedSubjectId, userId ? { id: userId } : null);
 
     // Tự tìm hoặc tạo chương mới trong bảng chapters nếu user nhập tên chương
     let resolvedChapterId = chapterId ? Number(chapterId) : null;
@@ -130,129 +272,61 @@ const DocumentService = {
       throw new BadRequestError('Document title is required');
     }
 
-    let fileUrl = null;
     const fileSizeBytes = file ? file.size : 0;
 
-    if (file && isCloudinaryConfigured()) {
-      try {
-        const uploaded = await StorageService.uploadBuffer(file.buffer, {
-          fileName: file.originalname,
-        });
-        fileUrl = uploaded.url;
-      } catch (err) {
-        console.warn('Cloudinary upload skipped:', err.message);
-      }
-    }
-
     const doc = await DocumentModel.create({
+      userId,
       subjectId: resolvedSubjectId,
       chapterId: resolvedChapterId,
       title: resolvedTitle,
       docType: ['PDF', 'NOTE', 'EXERCISE'].includes(docType) ? docType : 'PDF',
-      fileUrl,
+      fileUrl: null,
       fileSizeBytes,
       contentText: contentText || null,
       previewExcerpt: contentText ? contentText.slice(0, 260) : null,
       previewPage: Math.max(1, Number(previewPage) || 1),
-      processingStatus: DOCUMENT_STATUS.PENDING,
+      processingStatus: file ? DOCUMENT_STATUS.PROCESSING : DOCUMENT_STATUS.PENDING,
     });
 
     if (!file) {
       return doc;
     }
 
-    try {
-      const ext = path.extname(file.originalname).toLowerCase().replace('.', '');
-      // Bước 1: Trích xuất cục bộ từng trang bằng pdfjs-dist (có chấm điểm chất lượng)
-      let pages = await extractPages(file.buffer, ext);
-
-      // Bước 2: Chỉ gửi những trang kém chất lượng (lỗi font, scan, nhiều công thức) sang Gemini
-      if (ext === 'pdf' && pages.length && isGeminiPdfAvailable()) {
-        const weakPages = pages.filter((p) => p.needsAiOcr).map((p) => p.pageNo || p.pageNumber);
-        if (weakPages.length > 0) {
-          try {
-            const ocrMap = await extractSpecificPagesWithGemini(file.buffer, weakPages);
-            pages = pages.map((p) => {
-              const pageNo = p.pageNo || p.pageNumber;
-              if (ocrMap.has(pageNo)) {
-                return {
-                  ...p,
-                  content: ocrMap.get(pageNo),
-                  markdown: ocrMap.get(pageNo),
-                  source: 'ai_ocr',
-                };
-              }
-              return p;
-            });
-          } catch (aiErr) {
-            console.warn('Gemini selective page OCR fallback to local extract:', aiErr.message);
-          }
-        }
-      }
-
-      pages = pages.filter((p) => (p.markdown || p.content || '').trim().length > 0);
-      if (!pages.length) {
-        return DocumentModel.updateStatus(doc.id, {
-          processingStatus: DOCUMENT_STATUS.FAILED,
-          errorMessage: 'Không trích xuất được văn bản từ tệp tải lên.',
-        });
-      }
-
-      const fullText = pages
-        .map((p) => {
-          const pageNo = p.pageNo || p.pageNumber;
-          const src = p.source || 'extract';
-          return `<!-- page: ${pageNo} | source: ${src} -->\n\n${p.markdown || p.content}`;
-        })
-        .join('\n\n');
-      const targetPageIndex = Math.min(
-        Math.max(0, (Number(previewPage) || 1) - 1),
-        pages.length - 1
-      );
-      const excerptSource = (pages[targetPageIndex]?.markdown || pages[targetPageIndex]?.content || '')
-        .replace(/<!--\s*page:[^>]+-->/gi, '')
-        .replace(/[#*_`$]/g, '')
-        .trim();
-      const previewExcerpt = excerptSource.slice(0, 280);
-
-      const updatedDoc = await DocumentModel.updateStatus(doc.id, {
-        processingStatus: DOCUMENT_STATUS.INDEXED,
-        contentText: fullText,
-        previewExcerpt,
-        errorMessage: null,
+    // Trả response ngay cho client (< 100ms), xử lý Cloudinary + OCR + Embedding ở nền
+    setImmediate(() => {
+      processUploadedFileInBackground({
+        doc,
+        file,
+        previewPage,
+        chapterTitle,
       });
+    });
 
-      await indexDocumentChunks(updatedDoc, pages, chapterTitle || null).catch((err) => {
-        console.warn('indexDocumentChunks warning:', err.message);
-      });
-
-      return updatedDoc;
-    } catch (err) {
-      return DocumentModel.updateStatus(doc.id, {
-        processingStatus: DOCUMENT_STATUS.FAILED,
-        errorMessage: err.message,
-      });
-    }
-  },
-
-  async markOpened(documentId) {
-    const doc = await DocumentModel.findById(documentId);
-    if (!doc) {
-      throw new NotFoundError('Document not found');
-    }
-    return DocumentModel.touchLastOpened(documentId);
-  },
-
-  async getById(documentId) {
-    const doc = await DocumentModel.findById(documentId);
-    if (!doc) {
-      throw new NotFoundError('Document not found');
-    }
     return doc;
   },
 
-  async fetchOriginalFileBuffer(documentId) {
-    const doc = await this.getById(documentId);
+  async markOpened(documentId, userId = null, { page = null } = {}) {
+    const existing = await this.getById(documentId, userId);
+    const parsedPage = page !== null && page !== undefined ? Math.max(1, parseInt(page, 10) || 1) : null;
+    const updated = await DocumentModel.touchLastOpened(documentId, { page: parsedPage });
+    const effectivePage = parsedPage || updated?.last_read_page || existing.last_read_page || 1;
+    await SubjectModel.updateLastReading(existing.subject_id, {
+      documentId: existing.id,
+      page: effectivePage,
+    }).catch(() => {});
+    return updated;
+  },
+
+  async getById(documentId, userId = null) {
+    const doc = await DocumentModel.findById(documentId);
+    if (!doc) {
+      throw new NotFoundError('Document not found');
+    }
+    return this.assertOwner(doc, userId);
+  },
+
+  async fetchOriginalFileBuffer(documentId, userId = null) {
+    const doc = await this.getById(documentId, userId);
     if (!doc.file_url) {
       throw new NotFoundError('Document does not have an uploaded file');
     }
@@ -588,14 +662,11 @@ ${context}`;
     };
   },
 
-  async update(documentId, { subjectId, chapterId, chapterTitle, title, docType, previewPage }) {
-    const existing = await DocumentModel.findById(documentId);
-    if (!existing) {
-      throw new NotFoundError('Document not found');
-    }
+  async update(documentId, { subjectId, chapterId, chapterTitle, title, docType, previewPage }, userId = null) {
+    const existing = await this.getById(documentId, userId);
 
     const resolvedSubjectId = subjectId ? Number(subjectId) : existing.subject_id;
-    await SubjectService.getOwnedSubject(resolvedSubjectId);
+    await SubjectService.getOwnedSubject(resolvedSubjectId, userId ? { id: userId } : null);
 
     let resolvedChapterId = existing.chapter_id;
     if (chapterTitle !== undefined) {
@@ -619,11 +690,8 @@ ${context}`;
     });
   },
 
-  async remove(documentId) {
-    const doc = await DocumentModel.findById(documentId);
-    if (!doc) {
-      throw new NotFoundError('Document not found');
-    }
+  async remove(documentId, userId = null) {
+    await this.getById(documentId, userId);
     return DocumentModel.delete(documentId);
   },
 };

@@ -3,21 +3,23 @@ const { query } = require('../config/database');
 const VALID_ACTIVITIES = ['READ_DOC', 'FLASHCARD', 'QUIZ', 'AI_CHAT'];
 
 const StudySessionModel = {
-  async create({ subjectId, activityType, durationSeconds, startedAt = null, endedAt = null }) {
+  async create({ userId = null, subjectId, activityType, durationSeconds, startedAt = null, endedAt = null }, client = null) {
+    const exec = client ? client.query.bind(client) : query;
     const normalizedActivity = String(activityType || '').toUpperCase();
     const safeDuration = Math.max(1, Math.round(Number(durationSeconds) || 0));
 
-    const res = await query(
+    const res = await exec(
       `INSERT INTO study_sessions (
+         user_id,
          subject_id,
          activity_type,
          duration_seconds,
          started_at,
          ended_at
        )
-       VALUES ($1, $2, $3, COALESCE($4, now()), $5)
-       RETURNING id, subject_id, activity_type, duration_seconds, started_at, ended_at`,
-      [Number(subjectId), normalizedActivity, safeDuration, startedAt, endedAt]
+       VALUES ($1, $2, $3, $4, COALESCE($5, now()), $6)
+       RETURNING id, user_id, subject_id, activity_type, duration_seconds, started_at, ended_at`,
+      [userId || null, Number(subjectId), normalizedActivity, safeDuration, startedAt, endedAt]
     );
     return res.rows[0];
   },

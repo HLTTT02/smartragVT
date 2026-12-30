@@ -7,6 +7,7 @@ const SubjectController = {
   list: asyncHandler(async (req, res) => {
     const subjects = await SubjectService.listAll({
       status: req.query.status,
+      userId: req.user?.id || null,
     });
     return sendSuccess(res, { data: subjects });
   }),
@@ -41,6 +42,14 @@ const SubjectController = {
     return sendSuccess(res, {
       message: 'Subject study timestamp updated',
       data: subject,
+    });
+  }),
+
+  continueStudy: asyncHandler(async (req, res) => {
+    const target = await SubjectService.resolveContinueStudyTarget(req.params.subjectId, req.user);
+    return sendSuccess(res, {
+      message: 'Resolved continue study target',
+      data: target,
     });
   }),
 

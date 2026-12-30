@@ -52,6 +52,12 @@ class ConflictError extends ErrorResponse {
   }
 }
 
+class InternalServerError extends ErrorResponse {
+  constructor(message = 'Internal Server Error') {
+    super(message, HTTP_STATUS.INTERNAL_SERVER_ERROR);
+  }
+}
+
 module.exports = {
   ErrorResponse,
   BadRequestError,
@@ -59,4 +65,5 @@ module.exports = {
   ForbiddenError,
   NotFoundError,
   ConflictError,
+  InternalServerError,
 };

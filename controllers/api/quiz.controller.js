@@ -6,6 +6,7 @@ const HTTP_STATUS = require('../../core/constants/httpStatus');
 const QuizController = {
   overview: asyncHandler(async (req, res) => {
     const data = await QuizService.getOverview({
+      userId: req.user?.id || null,
       subjectId: req.query.subjectId || null,
       documentId: req.query.documentId || null,
     });
@@ -14,6 +15,7 @@ const QuizController = {
 
   list: asyncHandler(async (req, res) => {
     const quizzes = await QuizService.listAll({
+      userId: req.user?.id || null,
       subjectId: req.query.subjectId || null,
       documentId: req.query.documentId || null,
     });
@@ -22,6 +24,7 @@ const QuizController = {
 
   generate: asyncHandler(async (req, res) => {
     const quiz = await QuizService.generate({
+      userId: req.user?.id || null,
       subjectId: req.body.subjectId || req.params.subjectId || null,
       documentId: req.body.documentId || null,
       chapterId: req.body.chapterId || null,
@@ -46,7 +49,7 @@ const QuizController = {
   }),
 
   getForTake: asyncHandler(async (req, res) => {
-    const quiz = await QuizService.getByIdWithQuestions(req.params.quizId);
+    const quiz = await QuizService.getByIdWithQuestions(req.params.quizId, req.user?.id || null);
     // Quy tắc bảo mật: KHÔNG gửi correct_option và explanation xuống trình duyệt trước khi nộp
     const safeQuestions = (quiz.questions || []).map((q) => ({
       id: q.id,
@@ -74,6 +77,7 @@ const QuizController = {
 
   submit: asyncHandler(async (req, res) => {
     const result = await QuizService.submitAttempt({
+      userId: req.user?.id || null,
       quizId: req.params.quizId,
       answers: req.body.answers || [],
       durationSeconds: req.body.durationSeconds || null,
@@ -85,7 +89,7 @@ const QuizController = {
   }),
 
   remove: asyncHandler(async (req, res) => {
-    await QuizService.deleteQuiz(req.params.quizId);
+    await QuizService.deleteQuiz(req.params.quizId, req.user?.id || null);
     return sendSuccess(res, {
       message: 'Đã xóa bài kiểm tra',
     });

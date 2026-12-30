@@ -2,6 +2,7 @@ const { query } = require('../config/database');
 
 const BASE_SELECT = `
   SELECT q.id,
+         q.user_id,
          q.subject_id,
          q.chapter_id,
          q.document_id,
@@ -22,13 +23,14 @@ const BASE_SELECT = `
 `;
 
 const QuizModel = {
-  async create({ subjectId, chapterId = null, documentId = null, title }, client = null) {
+  async create({ userId = null, subjectId, chapterId = null, documentId = null, title }, client = null) {
     const exec = client ? client.query.bind(client) : query;
     const res = await exec(
-      `INSERT INTO quizzes (subject_id, chapter_id, document_id, title)
-       VALUES ($1, $2, $3, $4)
-       RETURNING id, subject_id, chapter_id, document_id, title, created_at`,
+      `INSERT INTO quizzes (user_id, subject_id, chapter_id, document_id, title)
+       VALUES ($1, $2, $3, $4, $5)
+       RETURNING id, user_id, subject_id, chapter_id, document_id, title, created_at`,
       [
+        userId || null,
         Number(subjectId),
         chapterId ? Number(chapterId) : null,
         documentId ? Number(documentId) : null,
@@ -43,10 +45,14 @@ const QuizModel = {
     return res.rows[0] || null;
   },
 
-  async listAll({ subjectId = null, documentId = null } = {}) {
+  async listAll({ userId = null, subjectId = null, documentId = null } = {}) {
     const conditions = [];
     const params = [];
 
+    if (userId) {
+      params.push(Number(userId));
+      conditions.push(`q.user_id = $${params.length}`);
+    }
     if (subjectId) {
       params.push(Number(subjectId));
       conditions.push(`q.subject_id = $${params.length}`);
@@ -85,8 +91,10 @@ const QuizModel = {
     return res.rows[0] ? this.findById(res.rows[0].id) : null;
   },
 
-  async countAll() {
-    const res = await query('SELECT COUNT(*)::int AS total FROM quizzes');
+  async countAll(userId = null) {
+    const res = userId
+      ? await query('SELECT COUNT(*)::int AS total FROM quizzes WHERE user_id = $1', [Number(userId)])
+      : await query('SELECT COUNT(*)::int AS total FROM quizzes');
     return res.rows[0]?.total || 0;
   },
 

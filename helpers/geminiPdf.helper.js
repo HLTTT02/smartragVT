@@ -5,7 +5,8 @@ const { GoogleGenAI, createUserContent, createPartFromUri } = require('@google/g
 const config = require('../config');
 const { getPdfPageCount } = require('./pdfLayout.helper');
 
-const PAGES_PER_BATCH = 4;
+const PAGES_PER_BATCH = 8;
+const OCR_CONCURRENCY = 3;
 
 function isGeminiPdfAvailable() {
   const key = config.ai.gemini.apiKey || '';
@@ -102,21 +103,32 @@ async function extractSpecificPagesWithGemini(buffer, pageNumbers) {
       config: { mimeType: 'application/pdf' },
     });
 
+    const batches = [];
     for (let i = 0; i < uniquePages.length; i += PAGES_PER_BATCH) {
-      const batch = uniquePages.slice(i, i + PAGES_PER_BATCH);
-      const res = await ai.models.generateContent({
-        model: config.ai.gemini.pdfModel,
-        contents: createUserContent([
-          createPartFromUri(uploadedFile.uri, uploadedFile.mimeType),
-          buildSpecificPagesPrompt(batch),
-        ]),
-      });
-
-      const batchMap = parseSpecificPagesOutput(res.text || '', batch);
-      for (const [pageNo, md] of batchMap.entries()) {
-        pageMap.set(pageNo, md);
-      }
+      batches.push(uniquePages.slice(i, i + PAGES_PER_BATCH));
     }
+
+    let cursor = 0;
+    const workerCount = Math.min(OCR_CONCURRENCY, batches.length);
+    await Promise.all(
+      Array.from({ length: workerCount }, async () => {
+        while (cursor < batches.length) {
+          const batch = batches[cursor++];
+          const res = await ai.models.generateContent({
+            model: config.ai.gemini.pdfModel,
+            contents: createUserContent([
+              createPartFromUri(uploadedFile.uri, uploadedFile.mimeType),
+              buildSpecificPagesPrompt(batch),
+            ]),
+          });
+
+          const batchMap = parseSpecificPagesOutput(res.text || '', batch);
+          for (const [pageNo, md] of batchMap.entries()) {
+            pageMap.set(pageNo, md);
+          }
+        }
+      })
+    );
 
     return pageMap;
   } finally {

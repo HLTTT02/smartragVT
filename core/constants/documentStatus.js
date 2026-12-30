@@ -1,5 +1,6 @@
 const DOCUMENT_STATUS = Object.freeze({
   PENDING: 'PENDING',
+  PROCESSING: 'PROCESSING',
   INDEXED: 'INDEXED',
   FAILED: 'FAILED',
 });
