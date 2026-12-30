@@ -2,49 +2,204 @@ extends ../../layouts/default.pug
 include ../../mixins/box-head.pug
 
 block styles
-  link(rel="stylesheet" href="/css/statistics.css")
+  link(rel="stylesheet" href="/client/css/statistics.css")
 
 block main
   section#thong-ke-content.stats-page
-    //- 1. Tiêu đề trang
-    +box-head("Thống kê", "Phân tích tiến độ học tập và phát hiện chương kiến thức cần ôn lại.")
+    //- 1. Header + Thanh lọc 7 / 30 / 90 ngày & Chọn môn
+    .stats-top-row
+      +box-head("Thống kê học tập", "Theo dõi thời lượng học, mục tiêu tuần, điểm Quiz, trí nhớ Flashcard và các chương cần ôn.")
+      .stats-filters
+        .stats-range-group#stats-range-group(role="tablist" aria-label="Khoảng thời gian thống kê")
+          button.stats-range-btn.is-active(type="button" role="tab" aria-selected="true" data-days="7") 7 ngày
+          button.stats-range-btn(type="button" role="tab" aria-selected="false" data-days="30") 30 ngày
+          button.stats-range-btn(type="button" role="tab" aria-selected="false" data-days="90") 90 ngày
+        .stats-select-wrap
+          i.stats-select-icon(data-lucide="book-open" aria-hidden="true")
+          select#stats-subject-filter.stats-select(aria-label="Lọc theo môn học")
+            option(value="") Tất cả môn học
 
-    //- 2. Hàng chỉ số tổng quan (tính từ DB thật /api/subjects)
-    section.stats-summary
-      article.stat-tile.stat-tile--violet
-        span.stat-tile__icon(aria-hidden="true")
-          i(data-lucide="layers")
-        .stat-tile__info
-          span#stat-total.stat-tile__val 0
-          span.stat-tile__label Tổng môn học
+    //- Trạng thái lỗi tải API
+    #stats-error-box.stats-banner.stats-banner--error(hidden role="alert")
+      .stats-banner__left
+        i(data-lucide="alert-circle" aria-hidden="true")
+        span#stats-error-text Không thể tải dữ liệu thống kê. Vui lòng thử lại.
+      button#stats-retry-btn.stats-btn.stats-btn--ghost(type="button")
+        i(data-lucide="rotate-cw" aria-hidden="true")
+        span Thử lại
 
-      article.stat-tile.stat-tile--blue
-        span.stat-tile__icon(aria-hidden="true")
-          i(data-lucide="activity")
-        .stat-tile__info
-          span#stat-active.stat-tile__val 0
-          span.stat-tile__label Đang học
+    //- Trạng thái rỗng cho người mới (chưa từng có phiên học / quiz / flashcard)
+    #stats-new-user-empty.stats-onboarding-empty(hidden)
+      span.stats-onboarding-empty__icon(aria-hidden="true")
+        i(data-lucide="bar-chart-3")
+      h2.stats-onboarding-empty__title Chưa có dữ liệu, hãy bắt đầu một phiên học
+      p.stats-onboarding-empty__desc Khi bạn đọc tài liệu, ôn Flashcard, làm Quiz hoặc hỏi đáp AI, biểu đồ tiến độ sẽ tự động cập nhật tại đây.
+      a.stats-btn.stats-btn--primary(href="/subjects")
+        i(data-lucide="play" aria-hidden="true")
+        span Bắt đầu học ngay
 
-      article.stat-tile.stat-tile--emerald
-        span.stat-tile__icon(aria-hidden="true")
-          i(data-lucide="award")
-        .stat-tile__info
-          span#stat-rate.stat-tile__val 0%
-          span.stat-tile__label Tỷ lệ hoàn thành
+    //- Thông báo khi bộ lọc không ra dữ liệu (nhưng user đã có dữ liệu ở kỳ/môn khác)
+    #stats-filter-empty.stats-banner.stats-banner--info(hidden role="status")
+      .stats-banner__left
+        i(data-lucide="filter-x" aria-hidden="true")
+        span Không có dữ liệu trong khoảng thời gian hoặc môn học đã chọn.
+      button#stats-reset-filter-btn.stats-btn.stats-btn--ghost(type="button")
+        i(data-lucide="rotate-ccw" aria-hidden="true")
+        span Đặt lại bộ lọc
 
-    //- 3. Lưới 2 cột: Phân bổ trạng thái (trái) & Phát hiện chương yếu (phải)
-    section.stats-grid
-      article.stats-card
-        h2.stats-card__title Phân bổ trạng thái môn học
-        p.stats-card__sub Tỷ lệ giữa các môn Chưa học, Đang học và Đã hoàn thành.
-        #stats-breakdown.breakdown-list
-          .stats-empty Chưa có dữ liệu môn học để thống kê.
+    //- Nội dung chính thống kê
+    #stats-main-content.stats-content
+      //- 2. Hàng 1: 4 KPI chính
+      section.stats-kpi-grid(aria-label="Chỉ số học tập chính")
+        article.stat-tile.stat-tile--violet
+          span.stat-tile__icon(aria-hidden="true")
+            i(data-lucide="clock-3")
+          .stat-tile__info.metric.metric--violet.metric--primary.is-zero
+            span#stat-hours.metric__value(aria-label="0 giờ tổng thời gian học")
+              span.metric__num 0
+              span.metric__unit giờ
+            span.metric__label Tổng thời gian học
+            span#stat-avg-day.metric__hint 0 phút/ngày
 
-      article.stats-card
-        h2.stats-card__title Phát hiện chương yếu (AI)
-        p.stats-card__sub Tổng hợp từ kết quả Quiz và số lần quên Flashcards (SM-2).
-        #weak-chapters-box.weak-box
-          .stats-empty Chưa có dữ liệu bài kiểm tra hoặc flashcard. Hãy tải tài liệu và làm Quiz để AI phân tích chương yếu.
+        article.stat-tile.stat-tile--amber
+          span#stat-streak-icon.stat-tile__icon.is-inactive(aria-hidden="true")
+            i(data-lucide="flame")
+          .stat-tile__info.metric.metric--amber.is-zero
+            span#stat-streak.metric__value(aria-label="0 ngày chuỗi học")
+              span.metric__num 0
+              span.metric__unit ngày
+            span.metric__label Chuỗi ngày học
+            span#stat-streak-hint.metric__hint Chưa bắt đầu chuỗi hôm nay
+
+        article.stat-tile.stat-tile--sky
+          span.stat-tile__icon(aria-hidden="true")
+            i(data-lucide="award")
+          .stat-tile__info.metric.metric--sky.is-empty
+            span#stat-quiz-avg.metric__value(aria-label="Chưa có điểm Quiz trung bình") Chưa có
+            span.metric__label Điểm Quiz trung bình
+            span#stat-quiz-attempts.metric__hint Chưa có lượt làm bài
+
+        article.stat-tile.stat-tile--emerald
+          span.stat-tile__icon(aria-hidden="true")
+            i(data-lucide="brain")
+          .stat-tile__info.metric.metric--emerald.is-empty
+            span#stat-retention.metric__value(aria-label="Chưa có tỷ lệ nhớ Flashcard") Chưa có
+            span.metric__label.stats-label-with-tip
+              span Tỷ lệ nhớ Flashcard
+              button.stats-tip-btn(
+                type="button"
+                aria-label="Định nghĩa tỷ lệ nhớ Flashcard: tỷ lệ lượt ôn đạt mức nhớ (rating từ 3 trở lên: Khó, Được hoặc Dễ trên thang SM-2 0 đến 5)"
+                data-tip="Tỷ lệ lượt ôn đạt mức nhớ (rating ≥ 3: Khó / Được / Dễ trên thang SM-2 0–5)"
+              )
+                i(data-lucide="info" aria-hidden="true")
+            span#stat-fc-reviews.metric__hint Chưa có lượt ôn trong kỳ
+
+      //- 3. Hàng 2: Biểu đồ cột thời gian học theo ngày (trái) + Mục tiêu tuần (phải)
+      section.stats-row.stats-row--study
+        article.stats-card
+          header.stats-card__head
+            div
+              h2.stats-card__title Thời gian học theo ngày
+              p.stats-card__sub Chia theo 4 hoạt động (múi giờ Việt Nam). Di chuột hoặc chọn cột để xem chi tiết.
+            #stats-activity-legend.stats-legend(aria-label="Chú giải loại hoạt động")
+          .stats-chart-stage
+            #stats-daily-chart.daily-stacked-chart(role="img" aria-describedby="stats-daily-sr")
+              .stats-skeleton-block
+            p#stats-daily-sr.sr-only Đang tải biểu đồ thời gian học theo ngày.
+
+        article.stats-card.stats-card--goal
+          header.stats-card__head
+            div
+              h2.stats-card__title Mục tiêu tuần này
+              p.stats-card__sub So với mục tiêu đã thiết lập trong Cài đặt.
+            a.stats-inline-link(href="/settings" title="Chỉnh mục tiêu tuần")
+              i(data-lucide="sliders-horizontal" aria-hidden="true")
+              span Đổi mục tiêu
+          .goal-ring-wrap
+            svg.goal-ring-svg(viewBox="0 0 140 140" role="img" aria-labelledby="stats-goal-sr")
+              title#stats-goal-sr Tiến độ mục tiêu học tập tuần này
+              circle.goal-ring__track(cx="70" cy="70" r="56")
+              circle#stats-goal-arc.goal-ring__fill(cx="70" cy="70" r="56" stroke-dasharray="351.86" stroke-dashoffset="351.86")
+            .goal-ring__center
+              span#stats-goal-pct.goal-ring__pct 0%
+              span.goal-ring__cap hoàn thành
+          .goal-meta-row
+            .goal-meta-item
+              span.goal-meta-item__lbl Đã học tuần này
+              strong#stats-goal-studied.goal-meta-item__val 0 phút
+            .goal-meta-item
+              span.goal-meta-item__lbl Mục tiêu tuần
+              strong#stats-goal-target.goal-meta-item__val 480 phút
+          p#stats-goal-note.goal-note Chưa ghi nhận phiên học nào trong tuần này.
+
+      //- 4. Hàng 3: Biểu đồ đường Điểm Quiz (trái) + Phân tích Flashcard SM-2 (phải)
+      section.stats-row.stats-row--equal
+        article.stats-card
+          header.stats-card__head
+            div
+              h2.stats-card__title Điểm Quiz theo thời gian
+              p.stats-card__sub Xu hướng điểm (%) qua từng lượt làm bài trong khoảng thời gian đã chọn.
+            span#stats-quiz-best.stats-pill-meta(hidden) Cao nhất: --
+          .stats-chart-stage
+            #stats-quiz-line-chart.quiz-line-wrap(aria-describedby="stats-quiz-sr")
+              .stats-skeleton-block
+            p#stats-quiz-sr.sr-only Đang tải biểu đồ đường điểm Quiz.
+
+        article.stats-card
+          header.stats-card__head
+            div
+              h2.stats-card__title Phân tích Flashcard (SM-2)
+              p.stats-card__sub Phân bố trạng thái thẻ, số thẻ khó và tốc độ phản xạ trung bình.
+            span#stats-fc-total.stats-pill-meta 0 thẻ
+          #stats-fc-states.breakdown-list
+            .stats-skeleton-block
+          .fc-highlights
+            .fc-mini-box.fc-mini-box--amber
+              span.fc-mini-box__icon(aria-hidden="true")
+                i(data-lucide="alert-triangle")
+              div
+                span.fc-mini-box__lbl Thẻ khó (Leech)
+                strong#stats-fc-leech.fc-mini-box__val 0 thẻ
+                span#stats-fc-due.fc-mini-box__hint 0 thẻ đến hạn hôm nay
+            .fc-mini-box.fc-mini-box--sky
+              span.fc-mini-box__icon(aria-hidden="true")
+                i(data-lucide="zap")
+              div
+                span.fc-mini-box__lbl Phản xạ trung bình
+                strong#stats-fc-speed.fc-mini-box__val Chưa có
+                span.fc-mini-box__hint Thời gian lật &amp; chấm thẻ
+
+      //- 5. Hàng 4: Chương kiến thức cần ôn (nổi bật) + Bảng tiến độ theo môn
+      section.stats-row.stats-row--bottom
+        article.stats-card.stats-card--weak
+          header.stats-card__head
+            div
+              h2.stats-card__title
+                i.stats-title-icon(data-lucide="target" aria-hidden="true")
+                span Chương kiến thức cần ôn
+              p.stats-card__sub Top 5 chương có tỷ lệ trả lời sai Quiz cao nhất.
+          #weak-chapters-box.weak-box
+            .stats-skeleton-block
+
+        article.stats-card
+          header.stats-card__head
+            div
+              h2.stats-card__title Tiến độ theo môn học
+              p.stats-card__sub Chương hoàn thành, thời gian học trong kỳ và lần học gần nhất.
+          .stats-table-wrap
+            table.stats-table
+              thead
+                tr
+                  th Môn học
+                  th Hoàn thành chương
+                  th Thời gian học
+                  th Học gần nhất
+              tbody#stats-subject-tbody
+                tr
+                  td(colspan="4") Đang tải dữ liệu...
+
+    //- Tooltip nổi dùng chung cho biểu đồ
+    #stats-chart-tooltip.stats-tooltip(hidden role="tooltip")
 
 block scripts
-  script(src="/js/statistics.js")
+  script(src="/client/js/statistics.js")
