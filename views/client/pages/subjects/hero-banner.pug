@@ -1,25 +1,21 @@
-section.subject-hero(aria-label="Môn học nổi bật")
+section.subject-hero
   .subject-hero__content
-    .subject-hero__badges
-      span#hero-badge.subject-hero__badge ĐANG TẢI...
-      span#hero-progress-pill.subject-hero__pct.num-tabular 0%
-    h2#hero-title.subject-hero__title Đang tải môn học của bạn...
-    p#hero-chapter.subject-hero__chapter Đồng bộ danh sách môn học và tiến độ chương...
-    p#hero-desc.subject-hero__desc Tiếp tục bài học gần nhất hoặc quản lý danh sách chương và tài liệu.
-
-    .subject-hero__progress
-      .subject-hero__track
-        #hero-progress-bar.subject-hero__fill(style="width: 0%")
-
+    span#hero-badge.subject-hero__badge= featuredSubject ? "ĐANG HỌC" : "CHƯA CÓ MÔN HỌC"
+    h2#hero-title.subject-hero__title= featuredSubject ? featuredSubject.name : "Chưa có môn học nào"
+    .subject-hero__meta
+      p#hero-chapter.subject-hero__chapter= featuredSubject ? featuredSubject.chapter : "Hãy thêm môn học đầu tiên của bạn"
+      p#hero-desc.subject-hero__desc= featuredSubject ? featuredSubject.desc : "Tạo môn học và tải tài liệu lên để bắt đầu học tập cùng AI."
     .subject-hero__actions
-      button#hero-study-btn.sub-hero-cta(type="button" disabled)
-        i(data-lucide="play" aria-hidden="true")
-        span#hero-study-label Học tiếp
+      button.btn.btn--amber(type="button")
+        span Học tiếp
         i(data-lucide="arrow-right" aria-hidden="true")
-      button#hero-chapters-btn.sub-hero-ghost(type="button" disabled)
-        i(data-lucide="list-checks" aria-hidden="true")
+      button.btn.btn--white(type="button")
         span Xem các chương
 
   .subject-hero__decor(aria-hidden="true")
-    .subject-hero__icon-tile#hero-icon-tile
-      i(data-lucide="book-open")
+    .subject-hero__circle
+      .subject-hero__code-card &lt;/&gt;
+    svg.subject-hero__star.subject-hero__star--top(viewBox="0 0 24 24" fill="currentColor")
+      path(d="M12 2L14.2 9.8L22 12L14.2 14.2L12 22L9.8 14.2L2 12L9.8 9.8L12 2Z")
+    svg.subject-hero__star.subject-hero__star--bottom(viewBox="0 0 24 24" fill="currentColor")
+      path(d="M12 2L14.2 9.8L22 12L14.2 14.2L12 22L9.8 14.2L2 12L9.8 9.8L12 2Z")

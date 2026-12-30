@@ -1,21 +1,15 @@
-let SUBJECTS_DATA = [];
+﻿let SUBJECTS_DATA = [];
 
 const ALL_THEMES = ['violet', 'blue', 'teal', 'emerald', 'amber', 'orange', 'red', 'pink', 'slate'];
 
 let activeFilter = 'all';
-let searchTerm = '';
 let selectedTheme = 'violet';
 let selectedIcon = 'book-open';
 
+// State cho Modal Chi tiết & Chỉnh sửa môn học
 let currentDetailSubjectId = null;
-let featuredSubjectId = null;
 let editSelectedTheme = 'violet';
 let editSelectedIcon = 'book-open';
-
-const pageRoot = document.getElementById('mon-hoc-content');
-const errorBanner = document.getElementById('subjects-error-banner');
-const errorText = document.getElementById('subjects-error-text');
-const retryBtn = document.getElementById('subjects-retry-btn');
 
 function escapeHtml(str) {
   return String(str || '')
@@ -29,30 +23,47 @@ function formatShortDate(isoStr) {
   if (!isoStr) return '';
   const d = new Date(isoStr);
   if (Number.isNaN(d.getTime())) return '';
-  return `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}/${d.getFullYear()}`;
+  const day = String(d.getDate()).padStart(2, '0');
+  const month = String(d.getMonth() + 1).padStart(2, '0');
+  return `${day}/${month}/${d.getFullYear()}`;
 }
 
 function formatDateTime(isoStr) {
   if (!isoStr) return 'Chưa bắt đầu';
   const d = new Date(isoStr);
   if (Number.isNaN(d.getTime())) return 'Chưa bắt đầu';
-  return `${formatShortDate(isoStr)} · ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+  const day = String(d.getDate()).padStart(2, '0');
+  const month = String(d.getMonth() + 1).padStart(2, '0');
+  const hh = String(d.getHours()).padStart(2, '0');
+  const mm = String(d.getMinutes()).padStart(2, '0');
+  return `${day}/${month}/${d.getFullYear()} · ${hh}:${mm}`;
 }
 
 function computeProgress(row) {
   if (row.status === 'COMPLETED') return 100;
-  const totalChapters = Number(row.chapter_count || 0);
-  const completedChapters = Number(row.completed_chapters || 0);
-  if (totalChapters > 0) {
-    return Math.min(100, Math.round((completedChapters / totalChapters) * 100));
+  const totalCh = Number(row.chapter_count || 0);
+  const doneCh = Number(row.completed_chapters || 0);
+  if (totalCh > 0) {
+    return Math.round((doneCh / totalCh) * 100);
   }
-  return 0;
+  return Number(row.progress || 0);
 }
 
+/**
+ * Thuật toán phân loại 3 trạng thái tách bạch:
+ * - 'completed'   : Đã hoàn thành (status === 'COMPLETED' hoặc progress >= 100)
+ * - 'active'      : Đang học (status === 'IN_PROGRESS' VÀ có last_studied_at hoặc progress > 0)
+ * - 'not_started' : Chưa học (chưa hoàn thành VÀ chưa có last_studied_at, progress === 0)
+ */
 function getLearningState(row) {
   const progress = computeProgress(row);
-  if (row.status === 'COMPLETED' || progress >= 100) return 'completed';
-  if (row.last_studied_at || progress > 0) return 'active';
+  if (row.status === 'COMPLETED' || progress >= 100) {
+    return 'completed';
+  }
+  const hasStudied = Boolean(row.last_studied_at) || progress > 0;
+  if (row.status === 'IN_PROGRESS' && hasStudied) {
+    return 'active';
+  }
   return 'not_started';
 }
 
@@ -69,11 +80,13 @@ function normalizeSubjectFromApi(row) {
 
   let subtitle = 'Chưa bắt đầu học';
   if (learningState === 'completed') {
-    subtitle = `Đã hoàn thành · ${documentCount} tài liệu · ${completedChapters}/${chapterCount} chương`;
+    subtitle = row.last_studied_at
+      ? `Hoàn thành · ${documentCount} tài liệu`
+      : `Đã hoàn thành · ${documentCount} tài liệu`;
   } else if (learningState === 'active') {
-    subtitle = `Học gần nhất: ${formatShortDate(row.last_studied_at)} · ${documentCount} tài liệu · ${completedChapters}/${chapterCount} chương`;
+    subtitle = `Học gần nhất: ${formatShortDate(row.last_studied_at)} · ${documentCount} tài liệu`;
   } else if (row.created_at) {
-    subtitle = `Tạo ngày ${formatShortDate(row.created_at)} · ${documentCount} tài liệu · ${chapterCount} chương`;
+    subtitle = `Tạo ngày ${formatShortDate(row.created_at)} · ${documentCount} tài liệu`;
   }
 
   return {
@@ -95,16 +108,21 @@ function normalizeSubjectFromApi(row) {
 
 function sortSubjectsChronologically(list, filterMode = 'all') {
   return [...list].sort((a, b) => {
-    const timeA =
-      filterMode === 'active' || filterMode === 'completed'
-        ? new Date(a.lastStudiedAt || a.createdAt || 0).getTime()
-        : new Date(a.createdAt || 0).getTime();
-    const timeB =
-      filterMode === 'active' || filterMode === 'completed'
-        ? new Date(b.lastStudiedAt || b.createdAt || 0).getTime()
-        : new Date(b.createdAt || 0).getTime();
-    if (timeA !== timeB) return timeB - timeA;
-    return Number(b.id) - Number(a.id);
+    let timeA;
+    let timeB;
+
+    if (filterMode === 'active' || filterMode === 'completed') {
+      timeA = new Date(a.lastStudiedAt || a.createdAt || 0).getTime();
+      timeB = new Date(b.lastStudiedAt || b.createdAt || 0).getTime();
+    } else {
+      timeA = new Date(a.createdAt || 0).getTime();
+      timeB = new Date(b.createdAt || 0).getTime();
+    }
+
+    if (timeA !== timeB) {
+      return timeA - timeB;
+    }
+    return Number(a.id) - Number(b.id);
   });
 }
 
@@ -113,12 +131,6 @@ function updateHeroBanner(sortedSubjects) {
   const chapterEl = document.getElementById('hero-chapter');
   const descEl = document.getElementById('hero-desc');
   const badgeEl = document.getElementById('hero-badge');
-  const pctPillEl = document.getElementById('hero-progress-pill');
-  const barEl = document.getElementById('hero-progress-bar');
-  const studyBtn = document.getElementById('hero-study-btn');
-  const studyLbl = document.getElementById('hero-study-label');
-  const chapBtn = document.getElementById('hero-chapters-btn');
-  const iconTile = document.getElementById('hero-icon-tile');
   if (!titleEl || !chapterEl) return;
 
   const activeSubject = sortedSubjects.find((s) => s.learningState === 'active');
@@ -126,38 +138,29 @@ function updateHeroBanner(sortedSubjects) {
   const featured = activeSubject || firstNotStarted || sortedSubjects[0];
 
   if (!featured) {
-    featuredSubjectId = null;
     if (badgeEl) badgeEl.textContent = 'CHƯA CÓ MÔN HỌC';
-    if (pctPillEl) pctPillEl.textContent = '0%';
-    if (barEl) barEl.style.width = '0%';
     titleEl.textContent = 'Chưa có môn học nào';
     chapterEl.textContent = 'Hãy thêm môn học đầu tiên của bạn';
     if (descEl) descEl.textContent = 'Tạo môn học và tải tài liệu lên để bắt đầu học tập cùng AI.';
-    if (studyBtn) studyBtn.disabled = true;
-    if (chapBtn) chapBtn.disabled = true;
     return;
   }
 
-  featuredSubjectId = featured.id;
-  if (studyBtn) studyBtn.disabled = false;
-  if (chapBtn) chapBtn.disabled = false;
-  if (pctPillEl) pctPillEl.textContent = `${featured.progress}%`;
-  if (barEl) barEl.style.width = `${featured.progress}%`;
-  if (iconTile) {
-    iconTile.innerHTML = `<i data-lucide="${escapeHtml(featured.icon || 'book-open')}"></i>`;
+  if (featured.learningState === 'active') {
+    if (badgeEl) badgeEl.textContent = 'ĐANG HỌC';
+    titleEl.textContent = featured.name;
+    chapterEl.textContent = featured.subtitle;
+    if (descEl) descEl.textContent = 'Tiếp tục bài học và kiểm tra kiến thức cùng AI.';
+  } else if (featured.learningState === 'not_started') {
+    if (badgeEl) badgeEl.textContent = 'CHƯA HỌC';
+    titleEl.textContent = featured.name;
+    chapterEl.textContent = featured.subtitle;
+    if (descEl) descEl.textContent = 'Bấm vào môn học để xem chi tiết, tài liệu hoặc bắt đầu học.';
+  } else {
+    if (badgeEl) badgeEl.textContent = 'ĐÃ HOÀN THÀNH';
+    titleEl.textContent = featured.name;
+    chapterEl.textContent = featured.subtitle;
+    if (descEl) descEl.textContent = 'Bạn đã hoàn thành môn này. Có thể ôn tập lại bất cứ lúc nào.';
   }
-
-  const labelMap = {
-    active: { badge: 'ĐANG HỌC', cta: 'Học tiếp', desc: 'Tiếp tục đúng tài liệu & trang bạn đang đọc dở.' },
-    not_started: { badge: 'CHƯA HỌC', cta: 'Bắt đầu học', desc: 'Bấm Bắt đầu học để kích hoạt môn và theo dõi tiến độ.' },
-    completed: { badge: 'ĐÃ HOÀN THÀNH', cta: 'Ôn tập lại', desc: 'Bạn đã hoàn thành môn này. Có thể mở lại tài liệu ôn tập bất cứ lúc nào.' },
-  };
-  const info = labelMap[featured.learningState] || labelMap.active;
-  if (badgeEl) badgeEl.textContent = info.badge;
-  if (studyLbl) studyLbl.textContent = info.cta;
-  titleEl.textContent = featured.name;
-  chapterEl.textContent = featured.subtitle;
-  if (descEl) descEl.textContent = info.desc;
 }
 
 function renderSubjects() {
@@ -165,6 +168,7 @@ function renderSubjects() {
   if (!listEl) return;
 
   const allSorted = sortSubjectsChronologically(SUBJECTS_DATA, 'all');
+
   const notStartedCount = allSorted.filter((s) => s.learningState === 'not_started').length;
   const activeCount = allSorted.filter((s) => s.learningState === 'active').length;
   const completedCount = allSorted.filter((s) => s.learningState === 'completed').length;
@@ -185,37 +189,23 @@ function renderSubjects() {
 
   updateHeroBanner(allSorted);
 
-  const q = searchTerm.trim().toLowerCase();
   const filteredRaw = SUBJECTS_DATA.filter((item) => {
-    const matchFilter =
-      activeFilter === 'all' || item.learningState === activeFilter;
-    const matchSearch = !q || item.name.toLowerCase().includes(q);
-    return matchFilter && matchSearch;
+    if (activeFilter === 'not_started') return item.learningState === 'not_started';
+    if (activeFilter === 'active') return item.learningState === 'active';
+    if (activeFilter === 'completed') return item.learningState === 'completed';
+    return true;
   });
 
   const filtered = sortSubjectsChronologically(filteredRaw, activeFilter);
 
   if (filtered.length === 0) {
     const emptyMap = {
-      all: q
-        ? `Không tìm thấy môn học nào khớp "${escapeHtml(searchTerm)}".`
-        : 'Chưa có môn học nào. Hãy tạo môn học đầu tiên để bắt đầu.',
+      all: 'Chưa có môn học nào. Bấm "+ Thêm môn học" để bắt đầu.',
       not_started: 'Không có môn nào đang ở trạng thái Chưa học.',
       active: 'Chưa có môn nào đang học. Hãy bấm "Bắt đầu học" ở một môn mới tạo.',
       completed: 'Chưa có môn học nào hoàn thành.',
     };
-    listEl.innerHTML = `
-      <div class="subjects-list__empty">
-        <span>${emptyMap[activeFilter] || emptyMap.all}</span>
-        ${
-          !q && activeFilter === 'all'
-            ? '<button type="button" class="sub-btn sub-btn--primary sub-btn--sm js-empty-add-sub">Thêm môn học ngay</button>'
-            : ''
-        }
-      </div>
-    `;
-    listEl.querySelector('.js-empty-add-sub')?.addEventListener('click', openAddModal);
-    if (window.lucide) window.lucide.createIcons();
+    listEl.innerHTML = `<div class="subjects-list__empty">${emptyMap[activeFilter] || emptyMap.all}</div>`;
     return;
   }
 
@@ -225,18 +215,14 @@ function renderSubjects() {
     completed: { label: 'Đã hoàn thành', tagClass: 'status-tag--completed', cta: 'Ôn tập lại', btnClass: 'btn--soft' },
   };
 
-  const M = window.MetricUI;
   listEl.innerHTML = filtered
     .map((s, idx) => {
       const meta = statusMeta[s.learningState];
       const orderNum = String(idx + 1).padStart(2, '0');
-      const pct = Math.max(0, Math.min(100, Number(s.progress) || 0));
-      const pctHtml = M ? M.pctChipHtml(pct) : `<span>${pct}%</span>`;
-      const barZero = pct <= 0 ? ' is-zero' : '';
       return `
-        <div class="course-item course-item--${escapeHtml(s.theme)} js-subject-row" data-subject-id="${escapeHtml(s.id)}" title="Bấm để xem chi tiết, chương học, tài liệu hoặc chỉnh sửa">
+        <div class="course-item course-item--${escapeHtml(s.theme)} js-subject-row" data-subject-id="${escapeHtml(s.id)}" title="Bấm để xem chi tiết, tài liệu, chỉnh sửa hoặc xóa">
           <div class="course-item__info">
-            <span class="course-item__order num-tabular">${orderNum}</span>
+            <span class="course-item__order">${orderNum}</span>
             <span class="course-item__icon">
               <i data-lucide="${escapeHtml(s.icon || 'book-open')}" aria-hidden="true"></i>
             </span>
@@ -252,10 +238,10 @@ function renderSubjects() {
             <div class="course-item__progress">
               <div class="course-item__progress-head">
                 <span>Tiến độ</span>
-                ${pctHtml}
+                <span class="course-item__percent">${s.progress}%</span>
               </div>
               <div class="course-item__track">
-                <div class="course-item__bar metric-bar-fill${barZero}" style="width: ${pct}%;"></div>
+                <div class="course-item__bar" style="width: ${s.progress}%;"></div>
               </div>
             </div>
             <button type="button" class="btn ${meta.btnClass} js-study-btn" data-id="${escapeHtml(s.id)}">
@@ -277,25 +263,29 @@ function renderSubjects() {
 
   listEl.querySelectorAll('.js-subject-row').forEach((row) => {
     row.addEventListener('click', () => {
-      openSubjectDetailModal(row.getAttribute('data-subject-id'), 'overview');
+      openSubjectDetailModal(row.getAttribute('data-subject-id'));
     });
   });
 
-  if (window.lucide) window.lucide.createIcons();
+  if (window.lucide) {
+    window.lucide.createIcons();
+  }
 }
 
 async function handleStartOrContinueStudy(subjectId) {
   if (!subjectId) return;
   const subject = SUBJECTS_DATA.find((s) => String(s.id) === String(subjectId));
 
-  // Lần đầu bấm "Bắt đầu học": chuyển sang Đang học để hiện nút "Học tiếp"
+  // Lần đầu bấm "Bắt đầu học": xác nhận chuyển sang trạng thái Đang học để hiện nút "Học tiếp"
   if (!subject || subject.learningState === 'not_started') {
     try {
-      const res = await fetch(`/api/subjects/${subjectId}/study`, { method: 'PATCH' });
+      const res = await fetch(`/api/subjects/${subjectId}/study`, {
+        method: 'PATCH',
+      });
       if (!res.ok) return;
       await loadSubjects();
       if (currentDetailSubjectId && String(currentDetailSubjectId) === String(subjectId)) {
-        openSubjectDetailModal(subjectId, 'overview');
+        openSubjectDetailModal(subjectId);
       }
     } catch (err) {
       console.error('markStudied error:', err);
@@ -303,7 +293,7 @@ async function handleStartOrContinueStudy(subjectId) {
     return;
   }
 
-  // Đã bắt đầu học ("Học tiếp" / "Ôn tập lại"): điều hướng 5 trường hợp
+  // Đã bắt đầu học ("Học tiếp" / "Ôn tập lại"): gọi API điều hướng thông minh 5 trường hợp
   try {
     const res = await fetch(`/api/subjects/${subjectId}/continue`);
     const json = await res.json().catch(() => ({}));
@@ -315,95 +305,39 @@ async function handleStartOrContinueStudy(subjectId) {
   }
 }
 
-async function loadSideWidgets() {
-  try {
-    const res = await fetch('/api/dashboard/overview');
-    const json = await res.json().catch(() => ({}));
-    if (!res.ok || !json.data) return;
-
-    const { kpis, weeklyGoal } = json.data;
-    const M = window.MetricUI;
-
-    const wgSub = document.getElementById('sub-wg-sub');
-    const goalHours = (weeklyGoal.goalMinutes / 60).toFixed(1).replace(/\.0$/, '');
-    if (wgSub && M) {
-      wgSub.innerHTML = `${M.fractionHtml(weeklyGoal.studiedMinutes, weeklyGoal.goalMinutes, 'phút')} (${escapeHtml(goalHours)} giờ/tuần)`;
-    }
-    if (M) {
-      M.applyPctChip(document.getElementById('sub-wg-pct'), weeklyGoal.percent);
-      M.applyProgressBar(document.getElementById('sub-wg-fill'), weeklyGoal.percent);
-    }
-
-    const due = Number(kpis.dueFlashcardsToday || 0);
-    const remTitle = document.getElementById('sub-rem-title');
-    const remCount = document.getElementById('sub-rem-count');
-    const remIcon = document.getElementById('sub-rem-icon');
-    if (remTitle) remTitle.textContent = due > 0 ? 'Đến giờ ôn tập rồi!' : 'Chưa có thẻ cần ôn';
-    if (remCount) remCount.textContent = M ? M.formatNumber(due) : String(due);
-    if (remIcon) remIcon.classList.toggle('metric-icon--inactive', due === 0);
-  } catch (err) {
-    console.error('loadSideWidgets error:', err);
-  }
-}
-
 async function loadSubjects() {
-  if (pageRoot) pageRoot.setAttribute('aria-busy', 'true');
-  if (errorBanner) errorBanner.hidden = true;
   try {
     const res = await fetch('/api/subjects');
-    const json = await res.json().catch(() => ({}));
-    if (!res.ok) throw new Error(json.message || 'Không thể tải danh sách môn học');
+    const json = await res.json();
+    if (!res.ok) {
+      throw new Error(json.message || 'Không thể tải danh sách môn học');
+    }
     const rows = Array.isArray(json.data) ? json.data : [];
-    SUBJECTS_DATA = rows.map(normalizeSubjectFromApi);
+    SUBJECTS_DATA = rows.map((row) => normalizeSubjectFromApi(row));
     renderSubjects();
   } catch (err) {
     console.error('loadSubjects error:', err);
-    if (errorText) errorText.textContent = err.message || 'Không thể tải danh sách môn học.';
-    if (errorBanner) errorBanner.hidden = false;
     renderSubjects();
-  } finally {
-    if (pageRoot) pageRoot.setAttribute('aria-busy', 'false');
   }
 }
 
-// Hero CTA buttons
-document.getElementById('hero-study-btn')?.addEventListener('click', () => {
-  if (featuredSubjectId) handleStartOrContinueStudy(featuredSubjectId);
-});
-document.getElementById('hero-chapters-btn')?.addEventListener('click', () => {
-  if (featuredSubjectId) openSubjectDetailModal(featuredSubjectId, 'chapters');
-});
-retryBtn?.addEventListener('click', () => {
-  loadSubjects();
-  loadSideWidgets();
-});
-
 // =========================================================
-// MODAL CHI TIẾT 3 TAB (THÔNG TIN & TÀI LIỆU · CHƯƠNG HỌC · CHỈNH SỬA)
+// MODAL CHI TIẾT, TÀI LIỆU, CHỈNH SỬA & XÓA MÔN HỌC
 // =========================================================
 const detailModal = document.getElementById('subject-detail-modal');
 const closeDetailBtn = document.getElementById('close-detail-modal-btn');
 const detailTabs = document.querySelectorAll('.detail-tab');
 const detailPanelOverview = document.getElementById('detail-panel-overview');
-const detailPanelChapters = document.getElementById('detail-panel-chapters');
 const detailPanelEdit = document.getElementById('detail-panel-edit');
 const editSubjectForm = document.getElementById('edit-subject-form');
 const deleteSubjectBtn = document.getElementById('delete-subject-btn');
 const detailStudyBtn = document.getElementById('detail-study-btn');
 
-const addChapterForm = document.getElementById('add-chapter-form');
-const newChapterTitleInput = document.getElementById('new-chapter-title');
-const newChapterNoteInput = document.getElementById('new-chapter-note');
-const chaptersFeedbackEl = document.getElementById('chapters-feedback');
-
 function switchDetailTab(tabName) {
   detailTabs.forEach((t) => {
-    const active = t.getAttribute('data-detail-tab') === tabName;
-    t.classList.toggle('is-active', active);
-    t.setAttribute('aria-selected', String(active));
+    t.classList.toggle('is-active', t.getAttribute('data-detail-tab') === tabName);
   });
   detailPanelOverview?.classList.toggle('is-hidden', tabName !== 'overview');
-  detailPanelChapters?.classList.toggle('is-hidden', tabName !== 'chapters');
   detailPanelEdit?.classList.toggle('is-hidden', tabName !== 'edit');
 }
 
@@ -428,209 +362,78 @@ function setEditIcon(iconKey) {
 document.querySelectorAll('.js-edit-color').forEach((pill) => {
   pill.addEventListener('click', () => setEditTheme(pill.getAttribute('data-theme')));
 });
+
 document.querySelectorAll('.js-edit-icon').forEach((btn) => {
   btn.addEventListener('click', () => setEditIcon(btn.getAttribute('data-icon')));
 });
-
-function showChapterFeedback(msg, isError = false) {
-  if (!chaptersFeedbackEl) return;
-  chaptersFeedbackEl.hidden = !msg;
-  chaptersFeedbackEl.textContent = msg || '';
-  chaptersFeedbackEl.classList.toggle('is-error', Boolean(isError));
-}
 
 async function loadSubjectDocumentsInDetail(subjectId) {
   const docsListEl = document.getElementById('detail-docs-list');
   const docsBadgeEl = document.getElementById('detail-docs-badge');
   const docsCountSubEl = document.getElementById('detail-docs-count-sub');
-  const uploadLinkEl = document.getElementById('detail-upload-link');
-  if (uploadLinkEl) uploadLinkEl.setAttribute('href', `/documents?subjectId=${encodeURIComponent(subjectId)}`);
   if (!docsListEl) return;
 
   docsListEl.innerHTML = '<div class="detail-docs-empty">Đang tải danh sách tài liệu...</div>';
+
   try {
     const res = await fetch(`/api/documents/subject/${subjectId}`);
     const json = await res.json();
     const docs = res.ok && Array.isArray(json.data) ? json.data : [];
 
-    if (docsBadgeEl) docsBadgeEl.textContent = String(docs.length);
+    if (docsBadgeEl) docsBadgeEl.textContent = docs.length;
     if (docsCountSubEl) docsCountSubEl.textContent = `${docs.length} tài liệu đã tải`;
 
     if (!docs.length) {
-      docsListEl.innerHTML = '<div class="detail-docs-empty">Môn học này chưa có tài liệu nào. Hãy bấm "Tải thêm tài liệu" để thêm PDF hoặc ghi chú.</div>';
+      docsListEl.innerHTML =
+        '<div class="detail-docs-empty">Môn học này chưa có tài liệu nào. Bấm "Tải thêm tài liệu" để bổ sung.</div>';
       return;
     }
 
     const typeLabels = { PDF: 'PDF', NOTE: 'Ghi chú', EXERCISE: 'Bài tập' };
+    const statusLabels = { PENDING: 'Đang chờ', INDEXED: 'Đã lập chỉ mục', FAILED: 'Lỗi' };
+
     docsListEl.innerHTML = docs
-      .map((doc) => {
-        const badge = typeLabels[doc.doc_type] || 'PDF';
-        const page = Math.max(1, Number(doc.last_read_page) || 1);
-        const chapterInfo = doc.chapter_title ? ` · ${doc.chapter_title}` : '';
+      .map((d) => {
+        const badgeClass =
+          d.doc_type === 'PDF'
+            ? 'detail-doc-row__badge'
+            : 'detail-doc-row__badge detail-doc-row__badge--note';
+        const openLink = `<a class="detail-doc-row__open" href="/documents/${escapeHtml(d.id)}/read">Đọc tài liệu →</a>`;
+        const chapterInfo = d.chapter_title ? `${d.chapter_title} · ` : '';
         return `
-          <div class="detail-doc-item">
-            <div class="detail-doc-item__left">
-              <span class="detail-doc-item__badge">${escapeHtml(badge)}</span>
-              <div>
-                <span class="detail-doc-item__title">${escapeHtml(doc.title)}</span>
-                <span class="detail-doc-item__meta">Đang đọc trang ${page}${escapeHtml(chapterInfo)}</span>
+          <div class="detail-doc-row" data-read-url="/documents/${escapeHtml(d.id)}/read" style="cursor:pointer;">
+            <div class="detail-doc-row__left">
+              <span class="${badgeClass}">${escapeHtml(typeLabels[d.doc_type] || d.doc_type)}</span>
+              <div class="detail-doc-row__text">
+                <span class="detail-doc-row__title">${escapeHtml(d.title)}</span>
+                <span class="detail-doc-row__meta">${escapeHtml(chapterInfo)}${escapeHtml(statusLabels[d.processing_status] || d.processing_status)}</span>
               </div>
             </div>
-            <a class="detail-doc-item__open" href="/documents/${doc.id}/read?page=${page}">Đọc →</a>
+            ${openLink}
           </div>
         `;
       })
       .join('');
+
+    docsListEl.querySelectorAll('.detail-doc-row').forEach((row) => {
+      row.addEventListener('click', (e) => {
+        if (e.target.closest('a')) return;
+        const url = row.getAttribute('data-read-url');
+        if (url) window.location.href = url;
+      });
+    });
   } catch (err) {
     console.error('loadSubjectDocumentsInDetail error:', err);
-    docsListEl.innerHTML = '<div class="detail-docs-empty">Không tải được danh sách tài liệu.</div>';
+    docsListEl.innerHTML = '<div class="detail-docs-empty">Không thể tải danh sách tài liệu.</div>';
   }
 }
 
-async function loadSubjectChaptersInDetail(subjectId) {
-  const listEl = document.getElementById('detail-chapters-list');
-  const badgeEl = document.getElementById('detail-chapters-badge');
-  if (!listEl) return;
-
-  listEl.innerHTML = '<div class="detail-docs-empty">Đang tải danh sách chương...</div>';
-  try {
-    const res = await fetch(`/api/chapters/subject/${subjectId}`);
-    const json = await res.json();
-    const chapters = res.ok && Array.isArray(json.data) ? json.data : [];
-
-    if (badgeEl) badgeEl.textContent = String(chapters.length);
-
-    if (!chapters.length) {
-      listEl.innerHTML = '<div class="detail-docs-empty">Chưa có chương học nào. Hãy thêm chương ở ô phía trên để theo dõi % hoàn thành môn học.</div>';
-      return;
-    }
-
-    listEl.innerHTML = chapters
-      .map((ch) => {
-        const doneCls = ch.is_completed ? ' is-done' : '';
-        const checkedAttr = ch.is_completed ? ' checked' : '';
-        return `
-          <div class="chapter-row${doneCls}" data-chapter-id="${ch.id}">
-            <label class="chapter-row__check">
-              <input type="checkbox" class="js-chapter-toggle" data-id="${ch.id}"${checkedAttr} aria-label="Đánh dấu hoàn thành chương ${escapeHtml(ch.title)}">
-              <div>
-                <span class="chapter-row__title">${escapeHtml(ch.title)}</span>
-                ${ch.summary_note ? `<span class="chapter-row__note">${escapeHtml(ch.summary_note)}</span>` : ''}
-              </div>
-            </label>
-            <button type="button" class="chapter-row__del js-chapter-del" data-id="${ch.id}" title="Xóa chương" aria-label="Xóa chương ${escapeHtml(ch.title)}">
-              <i data-lucide="trash-2" aria-hidden="true"></i>
-            </button>
-          </div>
-        `;
-      })
-      .join('');
-
-    listEl.querySelectorAll('.js-chapter-toggle').forEach((cb) => {
-      cb.addEventListener('change', async () => {
-        const id = cb.getAttribute('data-id');
-        cb.disabled = true;
-        try {
-          const r = await fetch(`/api/chapters/${id}`, {
-            method: 'PATCH',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ isCompleted: cb.checked }),
-          });
-          if (!r.ok) throw new Error('Không thể cập nhật trạng thái chương');
-          await loadSubjects();
-          syncDetailHeaderStats(subjectId);
-          cb.closest('.chapter-row')?.classList.toggle('is-done', cb.checked);
-        } catch (err) {
-          cb.checked = !cb.checked;
-          showChapterFeedback(err.message, true);
-        } finally {
-          cb.disabled = false;
-        }
-      });
-    });
-
-    listEl.querySelectorAll('.js-chapter-del').forEach((btn) => {
-      btn.addEventListener('click', async () => {
-        const id = btn.getAttribute('data-id');
-        if (!window.confirm('Xóa chương học này khỏi môn?')) return;
-        try {
-          const r = await fetch(`/api/chapters/${id}`, { method: 'DELETE' });
-          if (!r.ok) throw new Error('Không thể xóa chương');
-          await loadSubjects();
-          syncDetailHeaderStats(subjectId);
-          await loadSubjectChaptersInDetail(subjectId);
-          showChapterFeedback('Đã xóa chương học.');
-        } catch (err) {
-          showChapterFeedback(err.message, true);
-        }
-      });
-    });
-
-    if (window.lucide) window.lucide.createIcons();
-  } catch (err) {
-    console.error('loadSubjectChaptersInDetail error:', err);
-    listEl.innerHTML = '<div class="detail-docs-empty">Không tải được danh sách chương học.</div>';
-  }
-}
-
-function syncDetailHeaderStats(subjectId) {
-  const subject = SUBJECTS_DATA.find((s) => String(s.id) === String(subjectId));
-  if (!subject) return;
-  const setText = (id, val) => {
-    const el = document.getElementById(id);
-    if (el) el.textContent = val;
-  };
-  setText('detail-progress-val', `${subject.progress}%`);
-  setText('detail-chapters-val', `${subject.completedChapters}/${subject.chapterCount} chương`);
-  const barEl = document.getElementById('detail-progress-bar');
-  if (barEl) barEl.style.width = `${subject.progress}%`;
-}
-
-addChapterForm?.addEventListener('submit', async (e) => {
-  e.preventDefault();
-  if (!currentDetailSubjectId) return;
-  const title = newChapterTitleInput?.value.trim() || '';
-  const summaryNote = newChapterNoteInput?.value.trim() || '';
-  if (!title) {
-    newChapterTitleInput?.classList.add('is-invalid');
-    newChapterTitleInput?.focus();
-    return;
-  }
-  newChapterTitleInput?.classList.remove('is-invalid');
-  const btn = document.getElementById('add-chapter-submit-btn');
-  if (btn) btn.disabled = true;
-  try {
-    const res = await fetch('/api/chapters', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        subjectId: Number(currentDetailSubjectId),
-        title,
-        summaryNote: summaryNote || null,
-      }),
-    });
-    const json = await res.json().catch(() => ({}));
-    if (!res.ok) throw new Error(json.message || 'Không thể thêm chương mới');
-    if (newChapterTitleInput) newChapterTitleInput.value = '';
-    if (newChapterNoteInput) newChapterNoteInput.value = '';
-    showChapterFeedback('Đã thêm chương học mới!');
-    await loadSubjects();
-    syncDetailHeaderStats(currentDetailSubjectId);
-    await loadSubjectChaptersInDetail(currentDetailSubjectId);
-  } catch (err) {
-    showChapterFeedback(err.message, true);
-  } finally {
-    if (btn) btn.disabled = false;
-  }
-});
-
-function openSubjectDetailModal(subjectId, initialTab = 'overview') {
+function openSubjectDetailModal(subjectId) {
   const subject = SUBJECTS_DATA.find((s) => String(s.id) === String(subjectId));
   if (!subject || !detailModal) return;
 
   currentDetailSubjectId = subject.id;
-  showChapterFeedback('');
-  switchDetailTab(initialTab);
+  switchDetailTab('overview');
 
   const iconEl = document.getElementById('detail-subject-icon');
   if (iconEl) {
@@ -656,13 +459,19 @@ function openSubjectDetailModal(subjectId, initialTab = 'overview') {
     const el = document.getElementById(id);
     if (el) el.textContent = val;
   };
+
   setText('detail-subject-title', subject.name);
   setText('detail-subject-meta', `Mã hệ thống #${subject.id}`);
+  setText('detail-progress-val', `${subject.progress}%`);
+  setText('detail-chapters-val', `${subject.completedChapters}/${subject.chapterCount} chương`);
   setText('detail-created-at', formatDateTime(subject.createdAt));
   setText('detail-last-studied', formatDateTime(subject.lastStudiedAt));
   setText('detail-study-label', st.cta);
-  syncDetailHeaderStats(subject.id);
 
+  const barEl = document.getElementById('detail-progress-bar');
+  if (barEl) barEl.style.width = `${subject.progress}%`;
+
+  // Fill Edit Tab fields
   const editIdEl = document.getElementById('edit-subject-id');
   const editNameEl = document.getElementById('edit-subject-name');
   const editStatusEl = document.getElementById('edit-subject-status');
@@ -676,7 +485,6 @@ function openSubjectDetailModal(subjectId, initialTab = 'overview') {
   if (window.lucide) window.lucide.createIcons();
 
   loadSubjectDocumentsInDetail(subject.id);
-  loadSubjectChaptersInDetail(subject.id);
 }
 
 function closeDetailModal() {
@@ -688,32 +496,43 @@ closeDetailBtn?.addEventListener('click', closeDetailModal);
 detailModal?.addEventListener('click', (e) => {
   if (e.target === detailModal) closeDetailModal();
 });
+
 detailStudyBtn?.addEventListener('click', () => {
-  if (currentDetailSubjectId) handleStartOrContinueStudy(currentDetailSubjectId);
+  if (currentDetailSubjectId) {
+    handleStartOrContinueStudy(currentDetailSubjectId);
+  }
 });
 
 editSubjectForm?.addEventListener('submit', async (e) => {
   e.preventDefault();
   if (!currentDetailSubjectId) return;
+
   const name = document.getElementById('edit-subject-name')?.value.trim() || '';
   const status = document.getElementById('edit-subject-status')?.value || 'IN_PROGRESS';
   if (!name) return;
 
   const saveBtn = document.getElementById('save-edit-subject-btn');
   if (saveBtn) saveBtn.disabled = true;
+
   try {
     const res = await fetch(`/api/subjects/${currentDetailSubjectId}`, {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ name, icon: editSelectedIcon, color_theme: editSelectedTheme, status }),
+      body: JSON.stringify({
+        name,
+        icon: editSelectedIcon,
+        color_theme: editSelectedTheme,
+        status,
+      }),
     });
     const json = await res.json();
     if (!res.ok) {
       alert(json.message || 'Không thể cập nhật môn học');
       return;
     }
+
     await loadSubjects();
-    openSubjectDetailModal(currentDetailSubjectId, 'overview');
+    openSubjectDetailModal(currentDetailSubjectId);
   } catch (err) {
     console.error('updateSubject error:', err);
     alert('Lỗi kết nối server khi cập nhật môn học');
@@ -725,11 +544,15 @@ editSubjectForm?.addEventListener('submit', async (e) => {
 deleteSubjectBtn?.addEventListener('click', async () => {
   if (!currentDetailSubjectId) return;
   const subject = SUBJECTS_DATA.find((s) => String(s.id) === String(currentDetailSubjectId));
-  if (!window.confirm(`Bạn có chắc muốn xóa môn "${subject?.name || ''}"?\nLưu ý: Tất cả chương và tài liệu thuộc môn này cũng sẽ bị xóa.`)) {
-    return;
-  }
+  const ok = window.confirm(
+    `Bạn có chắc muốn xóa môn "${subject?.name || ''}"?\nLưu ý: Tất cả chương và tài liệu thuộc môn này cũng sẽ bị xóa.`
+  );
+  if (!ok) return;
+
   try {
-    const res = await fetch(`/api/subjects/${currentDetailSubjectId}`, { method: 'DELETE' });
+    const res = await fetch(`/api/subjects/${currentDetailSubjectId}`, {
+      method: 'DELETE',
+    });
     if (!res.ok) {
       const json = await res.json();
       alert(json.message || 'Không thể xóa môn học');
@@ -743,22 +566,14 @@ deleteSubjectBtn?.addEventListener('click', async () => {
   }
 });
 
-// Filter pills & quick search
+// Filter pills
 document.querySelectorAll('.filter-pill').forEach((pill) => {
   pill.addEventListener('click', () => {
     activeFilter = pill.getAttribute('data-filter');
-    document.querySelectorAll('.filter-pill').forEach((p) => {
-      const active = p === pill;
-      p.classList.toggle('is-active', active);
-      p.setAttribute('aria-selected', String(active));
-    });
+    document.querySelectorAll('.filter-pill').forEach((p) => p.classList.remove('is-active'));
+    pill.classList.add('is-active');
     renderSubjects();
   });
-});
-
-document.getElementById('subject-search-input')?.addEventListener('input', (e) => {
-  searchTerm = e.target.value || '';
-  renderSubjects();
 });
 
 // =========================================================
@@ -781,11 +596,13 @@ const iconOptions = document.querySelectorAll('#add-subject-modal .icon-option')
 function setSelectedTheme(themeKey) {
   selectedTheme = themeKey || 'violet';
   if (themeInput) themeInput.value = selectedTheme;
+
   colorPills.forEach((pill) => {
     const isMatch = pill.getAttribute('data-theme') === selectedTheme;
     pill.classList.toggle('is-selected', isMatch);
     pill.setAttribute('aria-checked', isMatch ? 'true' : 'false');
   });
+
   if (iconTrigger) {
     ALL_THEMES.forEach((t) => iconTrigger.classList.remove(`theme-tint--${t}`));
     iconTrigger.classList.add(`theme-tint--${selectedTheme}`);
@@ -795,11 +612,13 @@ function setSelectedTheme(themeKey) {
 function setSelectedIcon(iconKey) {
   selectedIcon = iconKey || 'book-open';
   if (iconInput) iconInput.value = selectedIcon;
+
   iconOptions.forEach((btn) => {
     const isMatch = btn.getAttribute('data-icon') === selectedIcon;
     btn.classList.toggle('is-selected', isMatch);
     btn.setAttribute('aria-pressed', isMatch ? 'true' : 'false');
   });
+
   if (iconPreview) {
     iconPreview.innerHTML = `<i data-lucide="${escapeHtml(selectedIcon)}" aria-hidden="true"></i>`;
     if (window.lucide) window.lucide.createIcons();
@@ -808,70 +627,78 @@ function setSelectedIcon(iconKey) {
 
 function toggleIconPanel(forceOpen) {
   if (!iconPanel || !iconTrigger) return;
-  const shouldOpen = typeof forceOpen === 'boolean' ? forceOpen : iconPanel.classList.contains('is-hidden');
+  const shouldOpen =
+    typeof forceOpen === 'boolean' ? forceOpen : iconPanel.classList.contains('is-hidden');
   iconPanel.classList.toggle('is-hidden', !shouldOpen);
   iconTrigger.setAttribute('aria-expanded', shouldOpen ? 'true' : 'false');
 }
 
-function openAddModal() {
-  if (!modal) return;
-  modal.classList.remove('is-hidden');
-  setSelectedTheme('violet');
-  setSelectedIcon('book-open');
-  toggleIconPanel(false);
-  if (window.lucide) window.lucide.createIcons();
-  setTimeout(() => nameInput?.focus(), 40);
-}
-
-function closeAddModal() {
-  if (!modal) return;
-  modal.classList.add('is-hidden');
-  form?.reset();
-  nameInput?.classList.remove('is-invalid');
-  setSelectedTheme('violet');
-  setSelectedIcon('book-open');
-  toggleIconPanel(false);
-}
-
-openBtn?.addEventListener('click', openAddModal);
-closeBtn?.addEventListener('click', closeAddModal);
-cancelBtn?.addEventListener('click', closeAddModal);
-modal?.addEventListener('click', (e) => { if (e.target === modal) closeAddModal(); });
+colorPills.forEach((pill) => {
+  pill.addEventListener('click', () => {
+    setSelectedTheme(pill.getAttribute('data-theme'));
+  });
+});
 
 iconTrigger?.addEventListener('click', () => toggleIconPanel());
+
 iconOptions.forEach((btn) => {
   btn.addEventListener('click', () => {
     setSelectedIcon(btn.getAttribute('data-icon'));
     toggleIconPanel(false);
   });
 });
-colorPills.forEach((pill) => {
-  pill.addEventListener('click', () => setSelectedTheme(pill.getAttribute('data-theme')));
+
+function openModal() {
+  if (!modal) return;
+  modal.classList.remove('is-hidden');
+  nameInput?.classList.remove('is-invalid');
+  toggleIconPanel(false);
+  setTimeout(() => nameInput?.focus(), 20);
+}
+
+function closeModal() {
+  if (!modal) return;
+  modal.classList.add('is-hidden');
+  form?.reset();
+  nameInput?.classList.remove('is-invalid');
+  toggleIconPanel(false);
+  setSelectedTheme('violet');
+  setSelectedIcon('book-open');
+}
+
+openBtn?.addEventListener('click', openModal);
+closeBtn?.addEventListener('click', closeModal);
+cancelBtn?.addEventListener('click', closeModal);
+
+modal?.addEventListener('click', (e) => {
+  if (e.target === modal) closeModal();
 });
 
 document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape') {
+    if (modal && !modal.classList.contains('is-hidden')) closeModal();
     if (detailModal && !detailModal.classList.contains('is-hidden')) closeDetailModal();
-    else if (iconPanel && !iconPanel.classList.contains('is-hidden')) toggleIconPanel(false);
-    else if (modal && !modal.classList.contains('is-hidden')) closeAddModal();
   }
 });
 
 nameInput?.addEventListener('input', () => {
-  if (nameInput.value.trim()) nameInput.classList.remove('is-invalid');
+  if (nameInput.value.trim()) {
+    nameInput.classList.remove('is-invalid');
+  }
 });
 
 form?.addEventListener('submit', async (e) => {
   e.preventDefault();
-  const name = nameInput?.value.trim() || '';
+  const name = nameInput ? nameInput.value.trim() : '';
   if (!name) {
     nameInput?.classList.add('is-invalid');
     nameInput?.focus();
     return;
   }
 
-  const submitBtn = form.querySelector('.modal-btn--submit');
+  const submitBtn = form.querySelector('button[type="submit"]');
   if (submitBtn) submitBtn.disabled = true;
+
   try {
     const res = await fetch('/api/subjects', {
       method: 'POST',
@@ -880,7 +707,6 @@ form?.addEventListener('submit', async (e) => {
         name,
         icon: selectedIcon,
         color_theme: selectedTheme,
-        status: 'IN_PROGRESS',
       }),
     });
     const json = await res.json();
@@ -888,21 +714,15 @@ form?.addEventListener('submit', async (e) => {
       alert(json.message || 'Không thể lưu môn học vào cơ sở dữ liệu');
       return;
     }
-    closeAddModal();
-    activeFilter = 'all';
-    document.querySelectorAll('.filter-pill').forEach((p) => {
-      const isAll = p.getAttribute('data-filter') === 'all';
-      p.classList.toggle('is-active', isAll);
-      p.setAttribute('aria-selected', String(isAll));
-    });
+
+    closeModal();
     await loadSubjects();
   } catch (err) {
     console.error('createSubject error:', err);
-    alert('Lỗi kết nối server khi tạo môn học');
+    alert('Lỗi kết nối tới server khi thêm môn học');
   } finally {
     if (submitBtn) submitBtn.disabled = false;
   }
 });
 
 loadSubjects();
-loadSideWidgets();

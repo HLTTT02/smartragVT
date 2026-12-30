@@ -1,26 +1,19 @@
 -
   const tools = [
-    { href: "/documents/quiz/new", theme: "amber", icon: "clipboard-check", title: "Tạo bài kiểm tra", sub: "Luyện trắc nghiệm theo môn hoặc chương" },
-    { href: "/documents/flashcards", theme: "pink", icon: "layers", title: "Flashcard SM-2", sub: "Ôn lại kiến thức trọng tâm ngắt quãng" },
-    { href: "/documents", theme: "sky", icon: "folder-open", title: "Tài liệu môn học", sub: "Mở giáo trình, PDF và ghi chú" }
+    { href: "/documents/quiz/new", theme: "violet", icon: "auto_awesome", title: "Tạo bài kiểm tra", sub: "Luyện theo môn hoặc chương" },
+    { href: "/documents/flashcards", theme: "pink", icon: "style", title: "Flashcard", sub: "Ôn lại kiến thức trọng tâm" },
+    { href: "/documents", theme: "mint", icon: "folder", title: "Tài liệu môn học", sub: "Mở giáo trình và ghi chú" }
   ]
 
-section.sub-panel.study-tools(aria-label="Công cụ học tập")
-  header.sub-panel__head
-    .sub-panel__lead
-      span.sub-panel__ico.sub-panel__ico--indigo(aria-hidden="true")
-        i(data-lucide="compass")
-      div
-        h2.sub-panel__title Công cụ học tập nhanh
-        p.sub-panel__sub Chuyển nhanh sang kiểm tra kiến thức, ôn thẻ hoặc kho tài liệu.
-
+section.study-tools
+  h2.card-title Công cụ học tập
   .study-tools__grid
     each tool in tools
       a.tool-card(href=tool.href class=`tool-card--${tool.theme}`)
         .tool-card__left
-          span.tool-card__icon(aria-hidden="true")
-            i(data-lucide=tool.icon)
+          span.tool-card__icon
+            span.material-symbols-outlined(aria-hidden="true")= tool.icon
           .tool-card__text
             span.tool-card__title= tool.title
             span.tool-card__sub= tool.sub
-        i.tool-card__chevron(data-lucide="chevron-right" aria-hidden="true")
+        span.material-symbols-outlined.tool-card__chevron(aria-hidden="true") chevron_right
