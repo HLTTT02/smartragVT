@@ -1,0 +1,35 @@
+extends ../../layouts/default.pug
+
+block main
+  section.adm-page-stack(data-admin-page="configs")
+    article.adm-card
+      header.adm-card__head
+        div
+          h2.adm-card__title
+            i(data-lucide="key-round" aria-hidden="true")
+            span Trạng thái dịch vụ &amp; API Key (đã che bảo mật)
+          p.adm-card__sub Chỉ hiển thị 4 ký tự cuối để xác nhận cấu hình, tuyệt đối không xuất secret gốc.
+      #cfg-secrets-box.adm-kpi-grid.adm-kpi-grid--4
+
+    article.adm-card
+      header.adm-card__head
+        div
+          h2.adm-card__title
+            i(data-lucide="sliders-horizontal" aria-hidden="true")
+            span Tham số hệ thống &amp; Pipeline RAG (system_configs)
+          p.adm-card__sub Phân nhóm theo chủ đề, kiểm tra hợp lệ ở server (rag_chunk_overlap &lt; rag_chunk_size) và cho xem trước diff trước khi lưu.
+        .adm-toolbar
+          button#cfg-reset-dirty.adm-btn.adm-btn--outline(type="button" disabled) Hoàn tác
+          button#cfg-save-btn.adm-btn.adm-btn--primary(type="button" disabled)
+            i(data-lucide="save" aria-hidden="true")
+            span Xem trước &amp; Lưu
+
+      #cfg-reindex-warning.adm-alert.adm-alert--warn(hidden)
+        i(data-lucide="alert-triangle" aria-hidden="true")
+        span Bạn đang thay đổi mô hình embedding hoặc tham số chunk. Các tài liệu đã lập chỉ mục trước đó có thể cần chạy <strong>Re-index</strong> để đồng bộ.
+
+      #cfg-groups.adm-page-stack
+        .adm-skeleton-bar
+
+block scripts
+  script(src="/admin/js/admin-pages.js")

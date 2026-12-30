@@ -1,0 +1,59 @@
+extends ../../layouts/default.pug
+
+block main
+  section.adm-page-stack(data-admin-page="audit-logs")
+    article.adm-card
+      header.adm-card__head
+        div
+          h2.adm-card__title
+            i(data-lucide="scroll-text" aria-hidden="true")
+            span Nhật ký kiểm toán (admin_audit_logs)
+          p.adm-card__sub Chỉ đọc. Toàn bộ thao tác quản trị đều được ghi vết kèm người thực hiện và JSON chi tiết (đã tự che các trường nhạy cảm).
+        .adm-filter-bar
+          select#aud-admin.adm-select(aria-label="Lọc theo quản trị viên")
+            option(value="") Tất cả quản trị viên
+          select#aud-action.adm-select(aria-label="Hành động")
+            option(value="") Tất cả hành động
+            option(value="ADMIN_LOGIN") ADMIN_LOGIN
+            option(value="ADMIN_CHANGE_PASSWORD") ADMIN_CHANGE_PASSWORD
+            option(value="CREATE_ADMIN") CREATE_ADMIN
+            option(value="LOCK_ADMIN") LOCK_ADMIN
+            option(value="UNLOCK_ADMIN") UNLOCK_ADMIN
+            option(value="RESET_ADMIN_PASSWORD") RESET_ADMIN_PASSWORD
+            option(value="LOCK_USER") LOCK_USER
+            option(value="UNLOCK_USER") UNLOCK_USER
+            option(value="RESET_USER_PASSWORD") RESET_USER_PASSWORD
+            option(value="SOFT_DELETE_USER") SOFT_DELETE_USER
+            option(value="UPDATE_CONFIG") UPDATE_CONFIG
+            option(value="REINDEX_DOCUMENT") REINDEX_DOCUMENT
+            option(value="SOFT_DELETE_DOCUMENT") SOFT_DELETE_DOCUMENT
+            option(value="RESTORE_DOCUMENT") RESTORE_DOCUMENT
+            option(value="UPDATE_SUPPORT_TICKET") UPDATE_SUPPORT_TICKET
+          select#aud-target.adm-select(aria-label="Loại đối tượng")
+            option(value="") Tất cả đối tượng
+            option(value="ADMIN") ADMIN
+            option(value="USER") USER
+            option(value="DOCUMENT") DOCUMENT
+            option(value="SUPPORT_TICKET") SUPPORT_TICKET
+            option(value="SYSTEM_CONFIG") SYSTEM_CONFIG
+          input#aud-from.adm-input(type="date" aria-label="Từ ngày")
+          input#aud-to.adm-input(type="date" aria-label="Đến ngày")
+          button#aud-filter-btn.adm-btn.adm-btn--primary(type="button") Lọc
+
+      .adm-table-wrap
+        table.adm-table
+          thead
+            tr
+              th Thời gian
+              th Quản trị viên
+              th Hành động
+              th Đối tượng
+              th Chi tiết (JSON)
+          tbody#aud-tbody
+            tr
+              td(colspan="5")
+                .adm-skeleton-bar
+      #aud-pager.adm-pager
+
+block scripts
+  script(src="/admin/js/admin-pages.js")
