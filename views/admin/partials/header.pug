@@ -1,0 +1,30 @@
+- const admName = (admin && admin.name) ? admin.name : 'Quản trị viên';
+- const admDept = (admin && admin.department) ? admin.department : 'Quản trị hệ thống';
+- const admAvatar = (admin && admin.avatarUrl) ? admin.avatarUrl : null;
+- const admInitials = admName.trim().split(/\s+/).slice(-2).map(w => w[0]).join('').toUpperCase().slice(0, 2) || 'AD';
+
+header.adm-topbar
+  .adm-topbar__left
+    button#adm-menu-btn.adm-icon-btn.adm-mobile-only(type="button" aria-label="Mở menu điều hướng" aria-controls="adm-sidebar" aria-expanded="false")
+      i(data-lucide="menu" aria-hidden="true")
+    h1.adm-topbar__title= pageTitle || 'Tổng quan hệ thống'
+
+  .adm-topbar__right
+    button#adm-theme-btn.adm-icon-btn(type="button" aria-label="Chuyển chế độ sáng tối" title="Chuyển chế độ Sáng / Tối")
+      i(data-lucide="moon" aria-hidden="true")
+
+    .adm-profile-chip(title=(admin && admin.email) ? admin.email : admName)
+      if admAvatar
+        img.adm-profile-chip__avatar(src=admAvatar alt=admName)
+      else
+        span.adm-profile-chip__initials(aria-hidden="true")= admInitials
+      .adm-profile-chip__meta
+        strong.adm-profile-chip__name= admName
+        span.adm-profile-chip__dept= admDept
+
+    a.adm-icon-btn(href="/admin/change-password" aria-label="Đổi mật khẩu quản trị" title="Đổi mật khẩu")
+      i(data-lucide="key-round" aria-hidden="true")
+
+    button#adm-logout-btn.adm-btn.adm-btn--outline.adm-btn--sm(type="button")
+      i(data-lucide="log-out" aria-hidden="true")
+      span.adm-logout-lbl Đăng xuất

@@ -1,0 +1,69 @@
+doctype html
+html(lang="vi")
+  head
+    meta(charset="UTF-8")
+    meta(name="viewport" content="width=device-width, initial-scale=1.0")
+    title #{pageTitle ? `${pageTitle} · SmartRag Admin` : 'Đăng nhập Quản trị · SmartRag Admin'}
+    script.
+      (function(){try{var t=localStorage.getItem('smartrag_admin_theme');if(t==='dark'||t==='light'){document.documentElement.setAttribute('data-theme',t);}}catch(e){}})();
+    link(rel="preconnect" href="https://fonts.googleapis.com")
+    link(href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet")
+    link(rel="stylesheet" href="/shared/css/style.css")
+    link(rel="stylesheet" href="/admin/css/admin-login.css")
+    block styles
+
+  body.adml-body
+    main.adml-shell
+      aside.adml-panel(aria-label="Thông tin Cổng Quản Trị SmartRag")
+        .adml-panel__top
+          .adml-brand
+            span.adml-brand__mark(aria-hidden="true")
+              i(data-lucide="shield-check")
+            .adml-brand__text
+              .adml-brand__row
+                strong SmartRag
+                span.adml-brand__tag ADMIN
+              span Cổng điều hành hệ thống
+
+        .adml-panel__hero
+          span.adml-badge
+            i(data-lucide="lock" aria-hidden="true")
+            span Khu vực quản trị nội bộ · Xác thực JWT + CSRF
+          h1.adml-panel__title Giám sát hệ thống AI RAG, tài liệu và bảo mật tập trung.
+          p.adml-panel__desc Đăng nhập bằng tài khoản quản trị được cấp để theo dõi vận hành, xử lý phiếu hỗ trợ và kiểm soát cấu hình.
+
+          .adml-caps
+            .adml-cap
+              span.adml-cap__icon(aria-hidden="true")
+                i(data-lucide="file-search")
+              .adml-cap__text
+                strong Tài liệu &amp; Pipeline RAG
+                span Giám sát trạng thái lập chỉ mục, xem lỗi kỹ thuật và re-index an toàn.
+            .adml-cap
+              span.adml-cap__icon(aria-hidden="true")
+                i(data-lucide="cpu")
+              .adml-cap__text
+                strong Nhật ký AI &amp; Phân tích
+                span Theo dõi số token, độ trễ P95, tỷ lệ lỗi và hoạt động học tập tổng hợp.
+            .adml-cap
+              span.adml-cap__icon(aria-hidden="true")
+                i(data-lucide="scroll-text")
+              .adml-cap__text
+                strong Nhật ký kiểm toán (Audit Logs)
+                span Mọi thay đổi tài khoản, cấu hình và phiếu hỗ trợ đều được lưu vết.
+
+        footer.adml-panel__foot
+          span © 2026 SmartRag · Admin Portal
+          span Chỉ dành cho Quản trị viên
+
+      section.adml-stage
+        .adml-mobile-brand
+          span.adml-brand__mark(aria-hidden="true")
+            i(data-lucide="shield-check")
+          strong SmartRag Admin
+
+        .adml-card
+          block authContent
+
+    script(src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js")
+    block scripts

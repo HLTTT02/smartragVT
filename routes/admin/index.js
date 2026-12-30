@@ -1,13 +1,24 @@
 const express = require('express');
 const AdminController = require('../../controllers/admin/admin.controller');
-// const { authenticate } = require('../../middlewares/auth.middleware');
-// const { authorize } = require('../../middlewares/role.middleware');
-// const ROLES = require('../../core/constants/roles');
+const { requireAdminAuth } = require('../../middlewares/admin-auth.middleware');
 
 const router = express.Router();
 
-// FE Preview Mode: tạm bỏ check quyền admin để test giao diện /admin trực tiếp
-// router.use(authenticate, authorize(ROLES.ADMIN));
+// Trang đăng nhập Admin (công khai)
+router.get('/login', AdminController.login);
+
+// Mọi trang quản trị bắt buộc xác thực JWT từ bảng admins
+router.use(requireAdminAuth);
+
+router.get('/change-password', AdminController.changePassword);
 router.get('/', AdminController.dashboard);
+router.get('/documents', AdminController.documents);
+router.get('/ai-logs', AdminController.aiLogs);
+router.get('/analytics', AdminController.analytics);
+router.get('/tickets', AdminController.tickets);
+router.get('/configs', AdminController.configs);
+router.get('/audit-logs', AdminController.auditLogs);
+router.get('/admins', AdminController.admins);
+router.get('/users', AdminController.users);
 
 module.exports = router;

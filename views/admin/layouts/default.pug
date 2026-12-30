@@ -1,0 +1,63 @@
+doctype html
+html(lang="vi")
+  head
+    meta(charset="UTF-8")
+    meta(name="viewport" content="width=device-width, initial-scale=1.0")
+    title #{pageTitle ? `${pageTitle} · SmartRag Admin` : 'SmartRag Admin'}
+    script.
+      (function(){try{var t=localStorage.getItem('smartrag_admin_theme');if(t==='dark'||t==='light'){document.documentElement.setAttribute('data-theme',t);}}catch(e){}})();
+    link(rel="preconnect" href="https://fonts.googleapis.com")
+    link(href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet")
+    link(rel="stylesheet" href="/shared/css/style.css")
+    link(rel="stylesheet" href="/shared/css/components/metric.css")
+    link(rel="stylesheet" href="/admin/css/admin.css")
+    block styles
+
+  body.admin-body
+    .adm-shell
+      #adm-sidebar-backdrop.adm-sidebar-backdrop(hidden)
+      include ../partials/sidebar.pug
+
+      .adm-main-col
+        include ../partials/header.pug
+
+        main.adm-content
+          .adm-container
+            block main
+
+    //- Shared Slide-over Drawer (Chi tiết / Xử lý)
+    #adm-drawer-backdrop.adm-drawer-backdrop(hidden)
+      aside#adm-drawer.adm-drawer(role="dialog" aria-modal="true" aria-labelledby="adm-drawer-title")
+        header.adm-drawer__head
+          div.adm-drawer__head-text
+            h3#adm-drawer-title.adm-drawer__title Chi tiết
+            p#adm-drawer-sub.adm-drawer__sub(hidden)
+          button#adm-drawer-close.adm-icon-btn(type="button" aria-label="Đóng ngăn chi tiết")
+            i(data-lucide="x" aria-hidden="true")
+        #adm-drawer-body.adm-drawer__body
+        footer#adm-drawer-foot.adm-drawer__foot(hidden)
+
+    //- Shared Confirm Modal (Xác nhận hành động nguy hiểm & Diff preview)
+    #adm-confirm-backdrop.adm-modal-backdrop(hidden)
+      .adm-modal.adm-modal--sm(role="dialog" aria-modal="true" aria-labelledby="adm-confirm-title")
+        header.adm-modal__head
+          div.adm-modal__title-wrap
+            span#adm-confirm-icon.adm-modal__icon.adm-modal__icon--danger(aria-hidden="true")
+              i(data-lucide="alert-triangle")
+            h3#adm-confirm-title.adm-card__title Xác nhận thao tác
+          button#adm-confirm-close.adm-icon-btn(type="button" aria-label="Đóng hộp thoại")
+            i(data-lucide="x" aria-hidden="true")
+        .adm-modal__body
+          p#adm-confirm-message.adm-confirm__msg
+          #adm-confirm-extra(hidden)
+          #adm-confirm-warning.adm-alert.adm-alert--warn(hidden)
+        footer.adm-modal__foot
+          button#adm-confirm-cancel.adm-btn.adm-btn--outline(type="button") Hủy
+          button#adm-confirm-ok.adm-btn.adm-btn--danger(type="button") Xác nhận
+
+    #adm-toast.adm-toast(hidden role="status" aria-live="polite")
+
+    script(src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js")
+    script(src="/shared/js/metric-ui.js")
+    script(src="/admin/js/admin-common.js")
+    block scripts

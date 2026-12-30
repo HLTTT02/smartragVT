@@ -1,0 +1,58 @@
+extends ../../layouts/auth.pug
+
+block authContent
+  .adml-card__eyebrow
+    i(data-lucide="key-round" aria-hidden="true")
+    span Cổng Quản Trị Viên
+
+  header.adml-head
+    h2.adml-head__title Đăng nhập hệ thống
+    p.adml-head__sub Nhập tên đăng nhập hoặc email quản trị để tiếp tục.
+
+  form#admin-login-form.adml-form(novalidate)
+    .adml-field
+      label.adml-label(for="admin-username") Tên đăng nhập hoặc Email
+      .adml-input-wrap
+        i.adml-input-icon(data-lucide="user-cog" aria-hidden="true")
+        input#admin-username.adml-input(
+          type="text"
+          name="username"
+          autocomplete="username"
+          placeholder="VD: admin0001"
+          required
+        )
+      span.adml-error(data-error-for="username" role="alert")
+
+    .adml-field
+      label.adml-label(for="admin-password") Mật khẩu
+      .adml-input-wrap
+        i.adml-input-icon(data-lucide="lock" aria-hidden="true")
+        input#admin-password.adml-input.adml-input--pw(
+          type="password"
+          name="password"
+          autocomplete="current-password"
+          placeholder="Nhập mật khẩu quản trị"
+          required
+        )
+        button.adml-pw-toggle(type="button" aria-label="Hiện hoặc ẩn mật khẩu" data-toggle-pw="admin-password")
+          i(data-lucide="eye" aria-hidden="true")
+      span.adml-error(data-error-for="password" role="alert")
+
+    .adml-row
+      label.adml-check
+        input(type="checkbox" name="remember" checked)
+        span Duy trì phiên đăng nhập
+      span.adml-sec-note
+        i(data-lucide="shield" aria-hidden="true")
+        span HttpOnly JWT
+
+    #admin-login-feedback.adml-feedback(hidden role="alert" aria-live="polite")
+
+    button#admin-login-btn.adml-submit(type="submit")
+      span Đăng nhập Quản trị
+      i(data-lucide="arrow-right" aria-hidden="true")
+
+  p.adml-foot-note Nếu tài khoản bị khóa hoặc quên mật khẩu, liên hệ quản trị viên cấp cao để hỗ trợ.
+
+block scripts
+  script(src="/admin/js/admin-login.js")

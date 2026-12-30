@@ -1,0 +1,50 @@
+aside#adm-sidebar.adm-sidebar(aria-label="Điều hướng quản trị")
+  .adm-brand
+    span.adm-brand__logo(aria-hidden="true")
+      i(data-lucide="shield-check")
+    .adm-brand__text
+      .adm-brand__row
+        strong SmartRag
+        span.adm-brand__tag ADMIN
+      span Cổng điều hành hệ thống
+    button#adm-sidebar-close.adm-icon-btn.adm-icon-btn--dark.adm-mobile-only(type="button" aria-label="Đóng menu điều hướng")
+      i(data-lucide="x" aria-hidden="true")
+
+  nav.adm-nav
+    span.adm-nav__group Giám sát &amp; Vận hành
+    a.adm-nav__item(href="/admin" class=(activeNav === 'overview' ? 'is-active' : '') aria-current=(activeNav === 'overview' ? 'page' : false))
+      i(data-lucide="layout-dashboard" aria-hidden="true")
+      span Tổng quan
+    a.adm-nav__item(href="/admin/documents" class=(activeNav === 'documents' ? 'is-active' : '') aria-current=(activeNav === 'documents' ? 'page' : false))
+      i(data-lucide="file-text" aria-hidden="true")
+      span Tài liệu &amp; RAG
+    a.adm-nav__item(href="/admin/ai-logs" class=(activeNav === 'ai-logs' ? 'is-active' : '') aria-current=(activeNav === 'ai-logs' ? 'page' : false))
+      i(data-lucide="cpu" aria-hidden="true")
+      span Nhật ký AI
+    a.adm-nav__item(href="/admin/analytics" class=(activeNav === 'analytics' ? 'is-active' : '') aria-current=(activeNav === 'analytics' ? 'page' : false))
+      i(data-lucide="bar-chart-3" aria-hidden="true")
+      span Phân tích học tập
+
+    span.adm-nav__group Hỗ trợ &amp; Tài khoản
+    a.adm-nav__item(href="/admin/tickets" class=(activeNav === 'tickets' ? 'is-active' : '') aria-current=(activeNav === 'tickets' ? 'page' : false))
+      i(data-lucide="life-buoy" aria-hidden="true")
+      span Phiếu hỗ trợ
+    a.adm-nav__item(href="/admin/users" class=(activeNav === 'users' ? 'is-active' : '') aria-current=(activeNav === 'users' ? 'page' : false))
+      i(data-lucide="users" aria-hidden="true")
+      span Học viên
+    a.adm-nav__item(href="/admin/admins" class=(activeNav === 'admins' ? 'is-active' : '') aria-current=(activeNav === 'admins' ? 'page' : false))
+      i(data-lucide="user-cog" aria-hidden="true")
+      span Quản trị viên
+
+    span.adm-nav__group Hệ thống &amp; Bảo mật
+    a.adm-nav__item(href="/admin/configs" class=(activeNav === 'configs' ? 'is-active' : '') aria-current=(activeNav === 'configs' ? 'page' : false))
+      i(data-lucide="sliders-horizontal" aria-hidden="true")
+      span Cấu hình hệ thống
+    a.adm-nav__item(href="/admin/audit-logs" class=(activeNav === 'audit-logs' ? 'is-active' : '') aria-current=(activeNav === 'audit-logs' ? 'page' : false))
+      i(data-lucide="scroll-text" aria-hidden="true")
+      span Nhật ký kiểm toán
+
+  .adm-sidebar__foot
+    a.adm-back-link(href="/")
+      i(data-lucide="external-link" aria-hidden="true")
+      span Mở cổng học viên

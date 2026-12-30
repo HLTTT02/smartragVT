@@ -1,0 +1,10 @@
+mixin adm-kpi(opts)
+  - const tone = opts.tone || 'violet';
+  article.adm-kpi(class=opts.href ? 'adm-kpi--link' : '')
+    span.adm-kpi__icon(class=`adm-kpi__icon--${tone}` aria-hidden="true")
+      i(data-lucide=opts.icon || 'activity')
+    .adm-kpi__body.metric(class=`metric--${tone}${opts.primary ? ' metric--primary' : ''}`)
+      span.metric__value(id=opts.valId)= opts.initial || '0'
+      span.metric__label= opts.label
+      if opts.hintId || opts.hint
+        span.metric__hint(id=opts.hintId)= opts.hint || ''
