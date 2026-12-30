@@ -143,3 +143,13 @@ smartRag/
 ├── views/           # Giao diện Pug (layouts, partials, pages)
 └── index.js         # Điểm khởi chạy ứng dụng Express
 ```
+
+
+---
+
+## Khu vực Quản trị (Admin Dev Mode — Chỉ dùng nội bộ)
+
+> **CẢNH BÁO BẢO MẬT:** Chế độ `ADMIN_DEV_MODE=true` **CHỈ dùng để kiểm thử nội bộ trên máy cá nhân (localhost)** khi chưa bật đăng nhập (Nhóm A). **TUYỆT ĐỐI KHÔNG deploy lên môi trường production.**
+> - Server sẽ **tự động từ chối khởi động** (`exit 1`) nếu `NODE_ENV=production` mà `ADMIN_DEV_MODE=true`.
+> - Mọi request tới `/admin/*` và `/api/admin/*` không xuất phát từ `localhost` (`127.0.0.1` / `::1`) hoặc khi `ADMIN_DEV_MODE` khác `true` đều bị chặn với `HTTP 403 Forbidden`.
+> - Khi bật đăng nhập (Nhóm A), xem danh sách việc cần làm tại `docs/GROUP_A_TODO.md`.

@@ -13,22 +13,37 @@ const poolConfig = config.db.connectionString
     };
 
 const pool = new Pool(poolConfig);
+const registeredClients = new WeakSet();
 
-pool.on('connect', async (client) => {
+async function ensureVectorType(client) {
+  if (registeredClients.has(client)) return;
   try {
     await pgvector.registerType(client);
   } catch (err) {
     // vector extension may not exist yet before db:init
   }
-});
+  registeredClients.add(client);
+}
 
 pool.on('error', (err) => {
   console.error('Unexpected PostgreSQL pool error:', err);
 });
 
-const query = (text, params) => pool.query(text, params);
+const query = async (text, params) => {
+  const client = await pool.connect();
+  try {
+    await ensureVectorType(client);
+    return await client.query(text, params);
+  } finally {
+    client.release();
+  }
+};
 
-const getClient = () => pool.connect();
+const getClient = async () => {
+  const client = await pool.connect();
+  await ensureVectorType(client);
+  return client;
+};
 
 module.exports = {
   pool,

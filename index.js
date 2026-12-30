@@ -11,7 +11,11 @@ const apiRoutes = require('./routes/api');
 const adminRoutes = require('./routes/admin');
 const clientRoutes = require('./routes/client');
 const errorHandler = require('./middlewares/error.middleware');
+const { assertSafeAdminDevMode } = require('./middlewares/admin-auth.middleware');
 const { NotFoundError } = require('./core/response/error-response');
+
+assertSafeAdminDevMode();
+config.assertSafeJwtSecret();
 
 const app = express();
 
@@ -24,7 +28,7 @@ app.use(morgan('dev'));
 app.use(express.json({ limit: '2mb' }));
 app.use(express.urlencoded({ extended: true }));
 app.use(cookieParser());
-app.use(express.static(path.join(__dirname, 'public')));
+app.use(express.static(path.join(__dirname, 'public'), { redirect: false }));
 
 app.use('/api', apiRoutes);
 app.use('/admin', adminRoutes);

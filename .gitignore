@@ -1,4 +1,27 @@
+# Environment & Secrets
 .env
-# .env.*
+.env.*
 !.env.example
+
+# Dependencies & Runtime artifacts
 node_modules/
+uploads/
+*.log
+*.dump
+*.sql.bak
+
+# AI Agent / IDE local configs (Group 2)
+.agents/
+.claude/
+.codegraph/
+.codex/
+.gemini/
+.mcp.json
+.vscode/
+AGENTS.md
+CLAUDE.md
+GEMINI.md
+skills-lock.json
+
+# Legacy unused mixin
+views/admin/mixins/kpi-card.pug

@@ -1,5 +1,7 @@
 require('dotenv').config();
 
+const DEFAULT_DEV_JWT_SECRET = 'smartrag-dev-secret-change-in-prod';
+
 const config = {
   port: parseInt(process.env.PORT, 10) || 3000,
   env: process.env.NODE_ENV || 'development',
@@ -14,7 +16,7 @@ const config = {
   },
 
   jwt: {
-    secret: process.env.JWT_SECRET || 'smartrag-dev-secret-change-in-prod',
+    secret: process.env.JWT_SECRET || DEFAULT_DEV_JWT_SECRET,
     expiresIn: process.env.JWT_EXPIRES_IN || '7d',
   },
 
@@ -44,6 +46,31 @@ const config = {
   upload: {
     maxFileSizeBytes: (parseInt(process.env.MAX_FILE_SIZE_MB, 10) || 20) * 1024 * 1024,
   },
+
+  mail: {
+    host: process.env.SMTP_HOST || 'smtp.gmail.com',
+    port: parseInt(process.env.SMTP_PORT, 10) || 587,
+    secure: process.env.SMTP_SECURE === 'true',
+    user: process.env.SMTP_USER || '',
+    pass: process.env.SMTP_PASS || '',
+    from: process.env.SMTP_FROM || process.env.SMTP_USER || 'SmartRag <no-reply@smartrag.local>',
+  },
 };
+
+function assertSafeJwtSecret(options = { exitOnFailure: true }) {
+  const nodeEnv = String(process.env.NODE_ENV || 'development').toLowerCase();
+  const rawSecret = String(process.env.JWT_SECRET || '').trim();
+  if (nodeEnv === 'production' && (!rawSecret || rawSecret === DEFAULT_DEV_JWT_SECRET)) {
+    const msg =
+      '[FATAL] JWT_SECRET chưa được cấu hình an toàn cho NODE_ENV=production. Hãy đặt JWT_SECRET đủ mạnh trước khi khởi động.';
+    console.error(msg);
+    if (options.exitOnFailure !== false) {
+      process.exit(1);
+    }
+    throw new Error(msg);
+  }
+}
+
+config.assertSafeJwtSecret = assertSafeJwtSecret;
 
 module.exports = config;
